@@ -27,7 +27,13 @@ Le skill `/dev` orchestre une petite équipe :
 
 Utilisation : `/dev <fonctionnalité ou correction>` (ou `/dev-team:dev` si un autre skill porte le même nom).
 
-Déroulé : cadrage → plan technique → implémentation → revue + recette (2 itérations de correction max) → commit et compte rendu.
+Mode autonome :
+- l'advisor prépare en silence (exploration, cadrage du PO, vérification des accès) ;
+- il pose **toutes** ses questions et demandes d'accès **en une seule fois**, avant de commencer ;
+- il travaille ensuite seul, sans écrire ses réflexions, en créant autant de sous-agents que nécessaire avec le modèle et l'effort adaptés ;
+- il ne revient qu'avec le résultat : livrable, recette critère par critère, tests, hypothèses, limites.
+
+Déroulé : préparation → questions → plan technique → implémentation → revue + recette (3 itérations de correction max) → commit, push et compte rendu.
 
 ### `pc-insomnia`
 
