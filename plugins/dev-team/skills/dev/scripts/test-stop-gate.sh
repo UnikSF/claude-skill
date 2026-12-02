@@ -12,6 +12,13 @@ export CLAUDE_PLUGIN_DATA="$WORK/data"
 HAVE_PY=0
 command -v python3 >/dev/null 2>&1 && HAVE_PY=1
 
+# Garde-fou : un hook qui se bloquerait (ex. ouverture d'une FIFO) fait echouer le cas.
+if command -v timeout >/dev/null 2>&1; then
+  GUARD="timeout 10"
+else
+  GUARD=""
+fi
+
 PASS=0
 FAIL=0
 
@@ -21,7 +28,7 @@ bad() { FAIL=$((FAIL + 1)); echo "FAIL  $1 -- $2"; }
 # check <nom> <block|allow> <entree-stdin> : lance le hook et verifie le resultat.
 check() {
   local name=$1 expect=$2 input=$3 out rc
-  out=$(printf '%s' "$input" | bash "$GATE" 2>"$WORK/stderr")
+  out=$(printf '%s' "$input" | $GUARD bash "$GATE" 2>"$WORK/stderr")
   rc=$?
   if [ "$rc" -ne 0 ]; then
     bad "$name" "code de sortie $rc (attendu 0)"
@@ -48,7 +55,9 @@ check() {
   fi
 }
 
-MSG_VERT='Bilan\n\nAvec \"guillemets\" et retours.\n\n**Statut : VERT**\n\nDetails'
+# NB (tour 3) : le statut n'est reconnu qu'EN TETE du message ; MSG_VERT (jadis
+# "Bilan ... **Statut : VERT** ...") est donc reecrit avec le statut en premiere ligne.
+MSG_VERT='**Statut : VERT**\n\nBilan avec \"guillemets\" et retours.\n\nDetails'
 MSG_NONVERT='**Statut : NON VERT**\n- lint en echec'
 MSG_NONE='Une question pour la phase 1 : quel framework ?'
 
@@ -100,7 +109,7 @@ T_OK="$WORK/t-ok.jsonl"
 {
   printf '%s\n' '{"type":"user","message":{"role":"user","content":"go"}}'
   printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"debut"}]}}'
-  printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Bilan\n\n**Statut : VERT**"}]}}'
+  printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"**Statut : VERT**\n\nBilan"}]}}'
   printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"tool_use","name":"Bash","input":{}}]}}'
 } > "$T_OK"
 T_NO="$WORK/t-no.jsonl"
@@ -111,12 +120,88 @@ T_NO="$WORK/t-no.jsonl"
 
 check "transcript avec statut (sans last_assistant_message) -> blocage" block \
   "{\"session_id\":\"s-t1\",\"transcript_path\":\"$T_OK\",\"stop_hook_active\":false}"
-check "transcript, last_assistant_message vide -> blocage" block \
+# CHANGE (tour 3) : jadis "blocage" (repli transcript) ; la cle last_assistant_message
+# etant presente mais vide, il n'y a plus de repli -> pas de blocage.
+check "transcript + last_assistant_message vide -> pas de blocage (ancien: blocage)" allow \
   "{\"session_id\":\"s-t3\",\"transcript_path\":\"$T_OK\",\"last_assistant_message\":\"\"}"
 check "transcript sans statut dans le dernier message -> pas de blocage" allow \
   "{\"session_id\":\"s-t2\",\"transcript_path\":\"$T_NO\",\"stop_hook_active\":false}"
 check "transcript introuvable -> pas de blocage" allow \
   "{\"session_id\":\"s-t4\",\"transcript_path\":\"$WORK/absent.jsonl\"}"
+
+# --- Tour 3 : statut uniquement en tete du message ---
+check "statut mentionne en milieu de message (phase 1) -> pas de blocage" allow \
+  "$(json s-mid 'Mon compte rendu commencera par **Statut : VERT** une fois fini.')"
+check "citation \\\"Statut : VERT\\\" en milieu -> pas de blocage" allow \
+  "$(json s-quote 'Il affichera \"Statut : VERT\" plus tard.')"
+check "citation \\\"Statut : VERT\\\" en tete (guillemet) -> pas de blocage" allow \
+  "$(json s-quote2 '\"Statut : VERT\" est ce que je dirai.')"
+check "statut sur 2e ligne -> pas de blocage" allow \
+  "$(json s-line2 'Intro\n**Statut : VERT**')"
+check "\"Statut : VERTU\" (mot colle) -> pas de blocage" allow \
+  "$(json s-vertu '**Statut : VERTUEUX**')"
+check "**Statut :** VERT en tete -> blocage" block "$(json s-star '**Statut :** VERT\n\nBilan')"
+check "message commencant par \\n\\n**Statut : NON VERT** -> blocage" block \
+  "$(json s-nl '\n\n**Statut : NON VERT**\nreste')"
+NB=$(printf '\302\240')
+check "espace insecable UTF-8 brut avant ':' -> blocage" block "$(json s-nbsp1 "**Statut${NB}: VERT**")"
+check "espace insecable UTF-8 brut apres ':' -> blocage" block "$(json s-nbsp2 "**Statut :${NB}VERT**")"
+check "espace insecable \\u00a0 echappe -> blocage" block "$(json s-nbsp3 '**Statut\u00a0: VERT**')"
+check "espace insecable \\u00A0 apres ':' -> blocage" block "$(json s-nbsp4 '**Statut :\u00A0NON VERT**')"
+
+# --- Tour 3 : cle last_assistant_message et repli transcript ---
+check "last_assistant_message null (+ transcript avec statut) -> pas de blocage" allow \
+  "{\"session_id\":\"s-null\",\"transcript_path\":\"$T_OK\",\"last_assistant_message\":null}"
+if [ ! -e "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-null" ]; then
+  ok "last_assistant_message null : pas de repli transcript (aucun marqueur)"
+else
+  bad "null sans repli" "marqueur cree"
+fi
+check "last_assistant_message suivi d'autres cles -> blocage" block \
+  "{\"last_assistant_message\":\"**Statut : VERT**\\n\\nok\",\"session_id\":\"s-keys\",\"stop_hook_active\":false}"
+check "last_assistant_message suivi de cles, sans statut en tete -> pas de blocage" allow \
+  "{\"last_assistant_message\":\"Hello\",\"session_id\":\"s-keys2\",\"note\":\"**Statut : VERT**\"}"
+
+# Chemin Windows (backslashes doubles en JSON) : fichier nomme avec de vrais backslashes.
+WINF="$WORK/C:\\dir\\t.jsonl"
+cp "$T_OK" "$WINF" 2>/dev/null
+check "transcript_path Windows C:\\... (cle absente) -> blocage" block \
+  "{\"session_id\":\"s-win\",\"transcript_path\":\"$WORK/C:\\\\dir\\\\t.jsonl\"}"
+rm -f "$WINF"
+
+T_MID="$WORK/t-mid.jsonl"
+printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Je vais finir par **Statut : VERT** bientot"}]}}' > "$T_MID"
+check "transcript dont le dernier message cite le statut en milieu -> pas de blocage" allow \
+  "{\"session_id\":\"s-tmid\",\"transcript_path\":\"$T_MID\"}"
+
+# --- Tour 3 : marqueurs preexistants non reguliers (jamais d'attente ni d'echec) ---
+mkdir -p "$CLAUDE_PLUGIN_DATA"
+if ln -s "$WORK/nowhere" "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-dangling" 2>/dev/null; then
+  check "marqueur = lien symbolique pendouillant -> pas de blocage" allow "$(json s-dangling "$MSG_VERT")"
+else
+  echo "SKIP  lien symbolique indisponible"
+fi
+if mkfifo "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-fifo" 2>/dev/null; then
+  check "marqueur = FIFO -> pas de blocage, sans attente" allow "$(json s-fifo "$MSG_VERT")"
+else
+  echo "SKIP  mkfifo indisponible"
+fi
+
+# --- Tour 3 : menage des vieux marqueurs ---
+CLEAN="$WORK/clean"
+mkdir -p "$CLEAN"
+: > "$CLEAN/dev-stop-gate-vieux"
+: > "$CLEAN/dev-stop-gate-recent"
+: > "$CLEAN/autre-fichier"
+touch -t 202001010000 "$CLEAN/dev-stop-gate-vieux" "$CLEAN/autre-fichier" 2>/dev/null
+printf '%s' '' | CLAUDE_PLUGIN_DATA="$CLEAN" bash "$GATE" >/dev/null 2>&1
+rc=$?
+if [ "$rc" -eq 0 ] && [ ! -e "$CLEAN/dev-stop-gate-vieux" ] \
+   && [ -e "$CLEAN/dev-stop-gate-recent" ] && [ -e "$CLEAN/autre-fichier" ]; then
+  ok "menage : vieux marqueur supprime, recent et autres fichiers conserves"
+else
+  bad "menage" "rc=$rc ; vieux/recent/autre = $(ls "$CLEAN" | tr '\n' ' ')"
+fi
 
 # --- Entrees degradees ---
 check "entree vide -> pas de blocage" allow ""
