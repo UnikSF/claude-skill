@@ -33,7 +33,16 @@ Mode autonome :
 - il travaille ensuite seul, sans écrire ses réflexions, en créant autant de sous-agents que nécessaire avec le modèle et l'effort adaptés ;
 - il ne revient qu'avec le résultat : livrable, recette critère par critère, tests, hypothèses, limites.
 
-Déroulé : préparation → questions → plan technique → implémentation → revue + recette (3 itérations de correction max) → commit, push et compte rendu.
+Déroulé : préparation (dont l'état initial des tests, lint et build) → questions → plan technique → implémentation → boucle de vérification → commit, push et compte rendu.
+
+Boucle de vérification :
+- **état initial** : les commandes de test, lint/typage et build du dépôt sont lancées avant toute modification ; les échecs préexistants sont notés à part et ne comptent pas comme des régressions ;
+- **cinq portes** : P1 tests, P2 lint/typage, P3 build, P4 revue technique (advisor, plus un relecteur Opus indépendant si c'est risqué), P5 recette du PO. Une porte sans outil dans le dépôt est « N/A », jamais « OK » ;
+- **VERT** = toutes les portes applicables OK, aucune nouvelle régression, nouveaux tests verts. Chaque tour relance toutes les portes après la dernière modification ; la recette du PO est obligatoire au dernier tour ;
+- **5 tours maximum**. Si le même échec revient deux tours de suite, l'advisor escalade (développeur en effort élevé puis Opus, ou diagnostic par un relecteur Opus) ; s'il revient encore, la boucle s'arrête ;
+- **anti-triche** : supprimer, ignorer ou affaiblir un test, ou désactiver lint/typage pour obtenir le vert est interdit, et la revue le contrôle dans le diff. Un test instable est signalé, jamais masqué ;
+- **statut** : le message final commence par `**Statut : VERT**` ou `**Statut : NON VERT**` (portes en échec et extraits de sortie à l'appui) et suit le modèle `templates/compte-rendu.md` ;
+- **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque **une seule fois** l'arrêt pour faire confirmer que toutes les portes ont été relancées après la dernière modification.
 
 ### `pc-insomnia`
 
@@ -51,6 +60,12 @@ plugins/
   dev-team/
     .claude-plugin/plugin.json
     skills/dev/SKILL.md
+    skills/dev/checklists/verification.md
+    skills/dev/templates/brief-developpeur.md
+    skills/dev/templates/brief-correction.md
+    skills/dev/templates/compte-rendu.md
+    skills/dev/scripts/stop-gate.sh
+    skills/dev/scripts/test-stop-gate.sh
     agents/po-fonctionnel.md
     agents/developpeur.md
   pc-insomnia/

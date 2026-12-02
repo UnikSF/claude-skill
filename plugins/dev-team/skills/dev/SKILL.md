@@ -1,8 +1,15 @@
 ---
 name: dev
-description: Orchestre en autonomie une équipe de développement — Fable en advisor (pilotage et arbitrage technique), Opus en PO fonctionnel (cadrage et recette), Sonnet en développeur (implémentation), plus tout sous-agent utile. Pose toutes ses questions et demandes d'accès d'un coup au départ, puis travaille seul jusqu'à la livraison. Utiliser avec /dev <demande> pour livrer une fonctionnalité ou une correction de bout en bout.
+description: Orchestre en autonomie une équipe de développement — Fable en advisor (pilotage et arbitrage technique), Opus en PO fonctionnel (cadrage et recette), Sonnet en développeur (implémentation), plus tout sous-agent utile. Pose toutes ses questions et demandes d'accès d'un coup au départ, puis travaille seul jusqu'à la livraison, avec une boucle de vérification (tests, lint, build, revue, recette). Utiliser avec /dev <demande> pour livrer une fonctionnalité ou une correction de bout en bout.
+when_to_use: Quand l'utilisateur demande de livrer en autonomie une fonctionnalité, une correction ou un refactoring dans un dépôt, avec vérification complète avant livraison.
 argument-hint: <fonctionnalité ou correction à réaliser>
 model: fable
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'bash "${CLAUDE_PLUGIN_ROOT}/skills/dev/scripts/stop-gate.sh"'
+          timeout: 10
 ---
 
 # /dev — Advisor Fable · PO Opus · Dev Sonnet
@@ -34,19 +41,20 @@ Tu peux créer **autant de sous-agents que nécessaire**, en parallèle quand le
 
 Repères :
 - Plus la tâche est ambiguë ou risquée, plus le modèle et l'effort montent ; plus elle est mécanique, plus ils descendent.
-- Découpe une grosse implémentation en lots indépendants confiés à plusieurs `dev-team:developpeur` en parallèle (avec `isolation: "worktree"` s'ils touchent des fichiers proches), puis intègre toi-même.
+- Découpe une grosse implémentation en lots indépendants confiés à plusieurs développeurs en parallèle (avec `isolation: "worktree"` s'ils touchent des fichiers proches), puis intègre toi-même.
 - Chaque brief se suffit à lui-même : l'agent ne voit pas cette conversation.
 - Ne refais pas toi-même le travail délégué ; vérifie-le.
 
-Si les agents `dev-team:*` ne sont pas disponibles, utilise `general-purpose` avec le même `model` et recopie dans le prompt les consignes de `agents/po-fonctionnel.md` ou `agents/developpeur.md` du plugin `dev-team`.
+Résolution des agents, pour le PO comme pour le développeur : essaie d'abord `dev-team:po-fonctionnel` (ou `dev-team:developpeur`), puis `po-fonctionnel` (ou `developpeur`) si une copie locale existe dans `.claude/agents`, puis `general-purpose` avec le même `model`, en recopiant dans le prompt les consignes de `${CLAUDE_SKILL_DIR}/../../agents/po-fonctionnel.md` (ou `developpeur.md`).
 
 ## Déroulé
 
 ### 0. Préparation silencieuse
 Sans rien écrire à l'utilisateur :
 - Explore le dépôt (stack, conventions, tests, CI) — avec des sous-agents `Explore` si c'est large.
-- Lance `dev-team:po-fonctionnel` en mode **cadrage** avec la demande et le contexte du dépôt.
-- Vérifie ce dont tu auras besoin pour finir seul : accès en écriture et push au dépôt, branche de travail, dépendances installables, commandes de test/build qui tournent, hôtes réseau, clés d'API ou secrets, autres dépôts, services externes.
+- Repère les **commandes de vérification** du dépôt (tests, lint/typage, build) via `package.json`, `Makefile`, la CI, etc. **Lance-les avant toute modification** pour établir l'**état initial** ; note à part les échecs préexistants. Une commande qui exige réseau, secret ou service absent devient une demande d'accès en phase 1.
+- Lance le PO fonctionnel en mode **cadrage** avec la demande et le contexte du dépôt.
+- Vérifie ce dont tu auras besoin pour finir seul : accès en écriture et push au dépôt, branche de travail, dépendances installables, hôtes réseau, clés d'API ou secrets, autres dépôts, services externes.
 
 ### 1. Questions — une seule fois, avant de commencer
 Pose **toutes** tes questions en un seul message (AskUserQuestion si elles tiennent en choix, sinon une liste numérotée), regroupées ainsi :
@@ -64,21 +72,41 @@ S'il n'y a vraiment aucune question, dis-le en une ligne, rappelle les hypothès
 À partir de là, **ne pose plus de question**. Face à une ambiguïté nouvelle, choisis l'option la plus raisonnable, note l'hypothèse pour le compte rendu, et continue.
 
 1. **Plan technique** (toi) : fichiers à toucher, approche, découpage en lots, commandes de vérification. Arbitre avec le PO les critères irréalistes.
-2. **Implémentation** : un ou plusieurs `dev-team:developpeur`, avec user stories, critères d'acceptation et plan technique.
-3. **Revue technique** (toi, plus un relecteur `opus` indépendant si le changement est risqué) : lis le diff, vérifie correction, sécurité et cohérence avec le plan, relance toi-même les tests.
-4. **Recette** : `dev-team:po-fonctionnel` en mode **recette** avec les critères d'acceptation et le résumé/diff.
-5. **Corrections** : en cas de KO, brief de correction précis au développeur. **Maximum 3 itérations.**
+2. **Implémentation** : un ou plusieurs développeurs, briefés avec `${CLAUDE_SKILL_DIR}/templates/brief-developpeur.md` (user stories, critères, plan, commandes, état initial).
+3. **Boucle de vérification** (ci-dessous) jusqu'au VERT ou jusqu'à la sortie de boucle.
 
-Ne t'arrête avant la fin que si tu es **réellement bloqué** (accès refusé, information impossible à deviner sans risque) ; dans ce cas, livre ce qui est fait et expose le blocage précisément.
+Ne t'arrête avant la fin que si tu es **réellement bloqué** (accès refusé, information impossible à deviner sans risque) ; dans ce cas, livre ce qui est fait avec le statut NON VERT et expose le blocage précisément.
 
-### 3. Livraison
+## Boucle de vérification
+
+Chaque tour suit `${CLAUDE_SKILL_DIR}/checklists/verification.md`.
+
+**Portes**
+- **P1** tests · **P2** lint/typage · **P3** build · **P4** revue technique (toi, plus un relecteur `opus` indépendant si le changement est risqué : correction, sécurité, cohérence avec le plan, lecture du diff) · **P5** recette du PO fonctionnel.
+- Une porte sans outil dans le dépôt vaut **N/A**, jamais « OK ».
+
+**VERT** = toutes les portes applicables sont OK, aucune nouvelle régression par rapport à l'état initial, nouveaux tests verts.
+
+**Un tour** = relancer **toutes** les portes après la dernière modification, pas seulement celle qui a échoué. La recette PO peut être sautée si le comportement n'a pas changé depuis la dernière recette OK, mais elle est **obligatoire au dernier tour**.
+
+**Correction** : chaque KO donne un brief précis (`${CLAUDE_SKILL_DIR}/templates/brief-correction.md`) au développeur, puis un nouveau tour.
+
+**Limites**
+- **5 tours maximum.**
+- **Stagnation** : si le même échec revient deux tours de suite, escalade obligatoire (développeur en effort `high` puis modèle `opus`, ou diagnostic par un relecteur `opus` indépendant). Si l'échec revient encore après l'escalade, sors de la boucle.
+- **Tests instables** : une seule relance pour confirmer, puis signale l'instabilité ; ne la masque jamais.
+
+**Garde-fous**
+- **Anti-triche** : il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, ou de désactiver lint/typage, pour obtenir le vert. La revue technique le contrôle explicitement dans le diff.
+- **Conflit revue/recette** : tu tranches et tu le notes dans les hypothèses.
+- Pas de question à l'utilisateur ni de message intermédiaire pendant la boucle.
+- **Lots parallèles en worktree** : après intégration, un tour complet est obligatoire.
+- **Sortie non verte** (limite atteinte ou blocage) : livre avec le statut **NON VERT**, les portes en échec et un extrait de leur dernière sortie. Il est interdit d'annoncer un succès.
+
+## 3. Livraison
 - Commite sur la branche de travail avec un message clair, puis applique ce qui a été convenu en phase 1 (push, PR…). Sans consigne : push sur la branche de travail, pas de PR.
-- Un seul message final, sans récit de ta démarche :
-  - ce qui a été livré (et où : branche, PR) ;
-  - le verdict du PO critère par critère ;
-  - les tests et vérifications lancés, avec leur résultat réel ;
-  - les hypothèses retenues en cours de route ;
-  - les limites, blocages ou suites recommandées.
+- Un seul message final, sans récit de ta démarche, qui suit `${CLAUDE_SKILL_DIR}/templates/compte-rendu.md` et **commence par une ligne exactement de la forme** `**Statut : VERT**` ou `**Statut : NON VERT**`.
+- Le hook Stop (`scripts/stop-gate.sh`) détecte cette ligne et peut bloquer **une fois** l'arrêt pour faire confirmer la vérification. Dans ce cas : si toutes les portes ont bien été relancées après la dernière modification, réponds uniquement « Vérification confirmée. » ; sinon reprends la boucle et produis un nouveau compte rendu.
 
 ## Principes
 - L'advisor décide, le PO définit le « quoi », les développeurs réalisent le « comment ».
