@@ -5,7 +5,8 @@
 ## Avant de commencer
 - [ ] Numéro du tour noté (n/5).
 - [ ] État initial (phase 0) sous les yeux : commandes de vérification et échecs préexistants.
-- [ ] Les lots parallèles en worktree sont intégrés ; si oui, ce tour est un tour complet.
+- [ ] Les lots parallèles sont intégrés (arbre courant, ou worktree créé par l'advisor puis supprimé) ; si oui, ce tour est un tour complet.
+- [ ] Chaque critère dont l'outil de vérification prévu est N/A dans le dépôt a reçu une autre méthode de vérification, notée dans les hypothèses.
 
 ## Portes
 - [ ] **P1 — Tests** : suite complète lancée (pas seulement les nouveaux tests). Nouveaux tests verts. Aucun échec absent de l'état initial.
@@ -26,7 +27,7 @@ Une porte sans outil dans le dépôt est notée **N/A**, jamais « OK ».
 - [ ] Aucun seuil de couverture baissé.
 - [ ] Aucun `|| true` ajouté dans les scripts ou la CI.
 - [ ] Les commandes de vérification elles-mêmes (scripts, CI, config) ne sont pas modifiées pour passer.
-- **Seule exception** : un test supprimé ou modifié parce qu'un critère d'acceptation l'exige (fonctionnalité supprimée, comportement volontairement changé). La justification est vérifiée en P4 et listée dans la section « Tests modifiés ou supprimés » du compte rendu.
+- **Seule exception** : une modification de test, de configuration de test/lint/typage ou de commande de vérification qui est l'objet même d'un critère d'acceptation (fonctionnalité supprimée, comportement volontairement changé, migration Jest→Vitest, activation de `strict`, lint ajouté en CI…). La justification est vérifiée en P4 et listée dans la section « Tests et outillage de vérification modifiés » du compte rendu ; si possible, ancienne et nouvelle commande sont lancées pour comparer le nombre de tests.
 
 ## Comparaison à l'état initial
 - [ ] Chaque échec observé est classé : **nouveau** (régression à corriger) ou **préexistant** (déjà présent à l'état initial, à lister dans le compte rendu).

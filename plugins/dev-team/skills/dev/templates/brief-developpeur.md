@@ -40,7 +40,7 @@ Pour chacun, la façon de le vérifier est indiquée.
 ## Règles
 - Ne commite pas, ne pousse pas.
 - Change le minimum nécessaire pour satisfaire les critères.
-- **Anti-triche** : pour obtenir le vert, ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion ; ne désactive pas lint ni typage ; ne régénère pas de snapshots sans justification ; n'ajoute pas d'exclusion dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…) ; ne baisse pas un seuil de couverture ; n'ajoute pas de `|| true` dans un script ou la CI ; ne modifie pas les commandes de vérification. Seule exception : un test qu'un critère d'acceptation impose de supprimer ou modifier, à signaler explicitement avec sa justification.
+- **Anti-triche** : pour obtenir le vert, ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion ; ne désactive pas lint ni typage ; ne régénère pas de snapshots sans justification ; n'ajoute pas d'exclusion dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…) ; ne baisse pas un seuil de couverture ; n'ajoute pas de `|| true` dans un script ou la CI ; ne modifie pas les commandes de vérification. Seule exception : une modification de test, de configuration de test/lint/typage ou de commande de vérification qui est l'objet même d'un critère d'acceptation (fonctionnalité supprimée, comportement volontairement changé, migration d'outil, activation de `strict`, lint ajouté en CI…), à signaler avec sa justification.
 - Boucle interne : lance les commandes, corrige, relance jusqu'au vert, 3 essais maximum par échec, puis rends la main avec l'échec.
 - Critère ambigu ou irréalisable : signale-le, ne devine pas en silence.
 
@@ -48,5 +48,5 @@ Pour chacun, la façon de le vérifier est indiquée.
 1. Fichiers modifiés (chemin + rôle du changement).
 2. Correspondance critère d'acceptation → comment il est satisfait.
 3. Commandes lancées avec leur sortie brute (extrait pertinent) et leur résultat réel.
-4. Tests instables ou échecs préexistants, mentionnés explicitement ; tests supprimés ou modifiés, avec le critère qui l'exige.
+4. Tests instables ou échecs préexistants, mentionnés explicitement ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.
 5. Points d'attention / dette éventuelle.

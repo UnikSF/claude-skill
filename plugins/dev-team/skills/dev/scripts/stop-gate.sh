@@ -10,6 +10,11 @@
 # le gate doit donc etre tres precis et ne jamais gener les autres arrets
 # (questions de la phase 1, "Verification confirmee.", conversation ordinaire...).
 #
+# Marqueur : un REPERTOIRE dev-stop-gate-<session_id>, cree par mkdir (atomique,
+# ne suit pas les liens symboliques, n'ouvre jamais rien donc ne peut pas
+# bloquer sur une FIFO). Si quelque chose occupe deja ce chemin (repertoire,
+# fichier, lien, FIFO), la session est consideree "deja marquee".
+#
 # Contrat :
 #   - laisser s'arreter : exit 0, rien sur stdout ;
 #   - bloquer          : exit 0, stdout = {"decision":"block","reason":"..."} ;
@@ -39,9 +44,12 @@ NBSP=$(printf '\302\240')
 # Blancs tolerables autour de ':' : espace, NBSP brut, \u00a0 echappe en JSON
 # (+ etoiles markdown pour accepter "**Statut :** VERT" / "**Statut** : VERT").
 SPS='( |'"$NBSP"'|\\u00[aA]0|\*)*'
-# En tete de la valeur JSON brute : guillemet ouvrant, puis \n \r \t, blancs, etoiles.
-HEAD_RE='^"(\\n|\\r|\\t|[[:space:]]|\*)*'
-STATUS_RE="${HEAD_RE}Statut${SPS}:${SPS}(NON VERT|VERT)([^A-Za-z]|\$)"
+# En tete de la valeur JSON brute : guillemet ouvrant, puis \n \r \t, blancs,
+# etoiles et # (titre markdown "## Statut : VERT").
+HEAD_RE='^"(\\n|\\r|\\t|[[:space:]]|\*|#)*'
+# Espace(s) entre NON et VERT : espace, NBSP brut ou \u00a0 echappe.
+NV='NON( |'"$NBSP"'|\\u00[aA]0)+VERT'
+STATUS_RE="${HEAD_RE}Statut${SPS}:${SPS}(${NV}|VERT)([^A-Za-z]|\$)"
 
 REASON='Vérification finale /dev : avant de terminer, confirme que TOUTES les portes (tests, lint/typage, build, revue technique, recette PO) ont été relancées après la dernière modification et que le compte rendu reflète leurs dernières sorties. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, recommite et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
 
@@ -51,9 +59,11 @@ should_block() {
 
   marker_dir=${CLAUDE_PLUGIN_DATA:-${TMPDIR:-/tmp}}
 
-  # Menage : marqueurs residuels de plus de 7 jours (jamais d'echec).
-  find "$marker_dir" -maxdepth 1 -type f -name 'dev-stop-gate-*' -mtime +7 \
-    -exec rm -f {} \; >/dev/null 2>&1
+  # Menage : marqueurs residuels (repertoires ou anciens fichiers) de plus de
+  # 7 jours, directement sous marker_dir ; find ne suit pas les liens, donc
+  # rm -rf n'agit que sur ces entrees elles-memes. Jamais d'echec.
+  find "$marker_dir" -mindepth 1 -maxdepth 1 -name 'dev-stop-gate-*' -mtime +7 \
+    -exec rm -rf {} \; >/dev/null 2>&1
 
   input=$(cat 2>/dev/null) || return 1
   [ -n "$input" ] || return 1
@@ -100,7 +110,11 @@ should_block() {
   #    retirant le marqueur de la session, pour qu'un prochain /dev dans la
   #    meme session soit de nouveau controle, puis on laisse s'arreter.
   if [ -z "$text" ] || ! printf '%s\n' "$text" | grep -Eq "$STATUS_RE"; then
-    [ -n "$marker" ] && rm -f "$marker" 2>/dev/null
+    # (rmdir : le marqueur est un repertoire vide ; un fichier/lien/FIFO qui
+    # occuperait le chemin n'est ni ouvert ni touche.)
+    if [ -n "$marker" ] && [ -d "$marker" ] && [ ! -L "$marker" ]; then
+      rmdir "$marker" 2>/dev/null
+    fi
     return 1
   fi
 
@@ -112,17 +126,10 @@ should_block() {
   # 4. Marqueur par session (sans session_id -> laisser s'arreter).
   [ -n "$marker" ] || return 1
   mkdir -p "$marker_dir" 2>/dev/null || return 1
-  # Tout ce qui existe deja sous ce nom (fichier, FIFO, lien symbolique, meme
-  # pendouillant) compte comme "deja marque" : on ne l'ouvre jamais en ecriture
-  # (une FIFO bloquerait le hook).
-  if [ -e "$marker" ] || [ -L "$marker" ]; then
-    return 1
-  fi
-
-  # Creation atomique (noclobber) ; si elle echoue on ne bloque pas, pour ne
-  # jamais risquer un blocage repete faute de pouvoir memoriser le premier.
-  ( set -C; : > "$marker" ) 2>/dev/null || return 1
-  [ -f "$marker" ] || return 1
+  # mkdir est atomique : s'il echoue (existe deja sous une forme quelconque, ou
+  # erreur d'E/S) on ne bloque pas, pour ne jamais risquer un blocage repete
+  # faute de pouvoir memoriser le premier.
+  mkdir "$marker" 2>/dev/null || return 1
 
   return 0
 }

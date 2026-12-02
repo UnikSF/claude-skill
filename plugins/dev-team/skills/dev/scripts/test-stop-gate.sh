@@ -21,8 +21,10 @@ fi
 
 PASS=0
 FAIL=0
+SKIP=0
 
 ok()  { PASS=$((PASS + 1)); echo "PASS  $1"; }
+skip() { SKIP=$((SKIP + 1)); echo "SKIP  $1"; }
 bad() { FAIL=$((FAIL + 1)); echo "FAIL  $1 -- $2"; }
 
 # check <nom> <block|allow> <entree-stdin> : lance le hook et verifie le resultat.
@@ -86,8 +88,8 @@ check "stop_hook_active n'a pas pose de marqueur" block "$(json s-active "$MSG_V
 # --- Rearmement : sequence dans une meme session ---
 check "seq 1: statut -> blocage" block "$(json s-seq "$MSG_VERT")"
 check "seq 2: statut + stop_hook_active=true -> passe" allow "$(json s-seq "$MSG_VERT" true)"
-if [ -f "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-seq" ]; then
-  ok "seq 2: marqueur conserve"
+if [ -d "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-seq" ]; then
+  ok "seq 2: marqueur (repertoire) conserve"
 else
   bad "seq 2" "marqueur retire a tort"
 fi
@@ -164,10 +166,13 @@ check "last_assistant_message suivi de cles, sans statut en tete -> pas de bloca
 
 # Chemin Windows (backslashes doubles en JSON) : fichier nomme avec de vrais backslashes.
 WINF="$WORK/C:\\dir\\t.jsonl"
-cp "$T_OK" "$WINF" 2>/dev/null
-check "transcript_path Windows C:\\... (cle absente) -> blocage" block \
-  "{\"session_id\":\"s-win\",\"transcript_path\":\"$WORK/C:\\\\dir\\\\t.jsonl\"}"
-rm -f "$WINF"
+if cp "$T_OK" "$WINF" 2>/dev/null && [ -f "$WINF" ]; then
+  check "transcript_path Windows C:\\... (cle absente) -> blocage" block \
+    "{\"session_id\":\"s-win\",\"transcript_path\":\"$WORK/C:\\\\dir\\\\t.jsonl\"}"
+  rm -f "$WINF"
+else
+  skip "transcript_path Windows : fichier C:\\dir\\t.jsonl non creable sur ce systeme de fichiers"
+fi
 
 T_MID="$WORK/t-mid.jsonl"
 printf '%s\n' '{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"Je vais finir par **Statut : VERT** bientot"}]}}' > "$T_MID"
@@ -179,29 +184,46 @@ mkdir -p "$CLAUDE_PLUGIN_DATA"
 if ln -s "$WORK/nowhere" "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-dangling" 2>/dev/null; then
   check "marqueur = lien symbolique pendouillant -> pas de blocage" allow "$(json s-dangling "$MSG_VERT")"
 else
-  echo "SKIP  lien symbolique indisponible"
+  skip "lien symbolique indisponible"
 fi
 if mkfifo "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-fifo" 2>/dev/null; then
   check "marqueur = FIFO -> pas de blocage, sans attente" allow "$(json s-fifo "$MSG_VERT")"
 else
-  echo "SKIP  mkfifo indisponible"
+  skip "mkfifo indisponible"
 fi
 
-# --- Tour 3 : menage des vieux marqueurs ---
+# --- Tour 5 : marqueur-repertoire (occupants non repertoire) ---
+: > "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-file"
+check "marqueur = fichier regulier preexistant -> pas de blocage" allow "$(json s-file "$MSG_VERT")"
+if [ -f "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-file" ] && [ ! -s "$CLAUDE_PLUGIN_DATA/dev-stop-gate-s-file" ]; then
+  ok "fichier occupant le chemin laisse intact"
+else
+  bad "fichier occupant" "modifie ou supprime"
+fi
+
+# --- Tour 3/5 : menage des vieux marqueurs (fichiers ET repertoires) ---
 CLEAN="$WORK/clean"
-mkdir -p "$CLEAN"
-: > "$CLEAN/dev-stop-gate-vieux"
-: > "$CLEAN/dev-stop-gate-recent"
+mkdir -p "$CLEAN" "$CLEAN/dev-stop-gate-vieux-dir" "$CLEAN/dev-stop-gate-recent-dir" "$WORK/outside"
+: > "$CLEAN/dev-stop-gate-vieux-fichier"
 : > "$CLEAN/autre-fichier"
-touch -t 202001010000 "$CLEAN/dev-stop-gate-vieux" "$CLEAN/autre-fichier" 2>/dev/null
+: > "$WORK/outside/precieux"
+ln -s "$WORK/outside" "$CLEAN/dev-stop-gate-lien" 2>/dev/null
+touch -t 202001010000 "$CLEAN/dev-stop-gate-vieux-dir" "$CLEAN/dev-stop-gate-vieux-fichier" "$CLEAN/autre-fichier" 2>/dev/null
 printf '%s' '' | CLAUDE_PLUGIN_DATA="$CLEAN" bash "$GATE" >/dev/null 2>&1
 rc=$?
-if [ "$rc" -eq 0 ] && [ ! -e "$CLEAN/dev-stop-gate-vieux" ] \
-   && [ -e "$CLEAN/dev-stop-gate-recent" ] && [ -e "$CLEAN/autre-fichier" ]; then
-  ok "menage : vieux marqueur supprime, recent et autres fichiers conserves"
+if [ "$rc" -eq 0 ] && [ ! -e "$CLEAN/dev-stop-gate-vieux-dir" ] && [ ! -e "$CLEAN/dev-stop-gate-vieux-fichier" ] \
+   && [ -d "$CLEAN/dev-stop-gate-recent-dir" ] && [ -e "$CLEAN/autre-fichier" ] && [ -e "$WORK/outside/precieux" ]; then
+  ok "menage : vieux marqueurs (repertoire et fichier) supprimes ; recents, autres fichiers et cibles de liens conserves"
 else
-  bad "menage" "rc=$rc ; vieux/recent/autre = $(ls "$CLEAN" | tr '\n' ' ')"
+  bad "menage" "rc=$rc ; contenu: $(ls "$CLEAN" | tr '\n' ' ')"
 fi
+
+# --- Tour 5 : variantes de statut ---
+check "## Statut : VERT (titre markdown) -> blocage" block "$(json s-h2 '## Statut : VERT\n\nBilan')"
+check "# Statut : NON VERT (titre markdown) -> blocage" block "$(json s-h1 '#   Statut : NON VERT')"
+check "NBSP UTF-8 brut entre NON et VERT -> blocage" block "$(json s-nv1 "**Statut : NON${NB}VERT**")"
+check "\\u00a0 entre NON et VERT -> blocage" block "$(json s-nv2 '**Statut : NON\u00a0VERT**')"
+check "NONVERT colle -> pas de blocage" allow "$(json s-nv3 '**Statut : NONVERT**')"
 
 # --- Entrees degradees ---
 check "entree vide -> pas de blocage" allow ""
@@ -215,7 +237,7 @@ check "session_id vide/assaini a vide -> pas de blocage" allow \
 # session_id avec caracteres dangereux : assaini, marqueur reste dans le dossier.
 check "session_id avec ../ assaini -> blocage" block \
   "{\"session_id\":\"a/../b c\",\"last_assistant_message\":\"$MSG_VERT\"}"
-if [ -f "$CLAUDE_PLUGIN_DATA/dev-stop-gate-abc" ]; then
+if [ -d "$CLAUDE_PLUGIN_DATA/dev-stop-gate-abc" ]; then
   ok "marqueur assaini cree dans le dossier de donnees"
 else
   bad "marqueur assaini" "dev-stop-gate-abc absent de $CLAUDE_PLUGIN_DATA"
@@ -237,7 +259,7 @@ out=$(printf '%s' "$(json s-new "$MSG_VERT")" | CLAUDE_PLUGIN_DATA="$NEWDIR" bas
 rc=$?
 case "$out" in
   *'"decision":"block"'*)
-    if [ "$rc" -eq 0 ] && [ -f "$NEWDIR/dev-stop-gate-s-new" ]; then
+    if [ "$rc" -eq 0 ] && [ -d "$NEWDIR/dev-stop-gate-s-new" ]; then
       ok "dossier de donnees cree si besoin"
     else
       bad "dossier cree" "rc=$rc, marqueur absent"
@@ -249,7 +271,7 @@ out=$(printf '%s' "$(json s-tmp "$MSG_VERT")" | env -u CLAUDE_PLUGIN_DATA TMPDIR
 rc=$?
 case "$out" in
   *'"decision":"block"'*)
-    if [ "$rc" -eq 0 ] && [ -f "$WORK/tmpdir/dev-stop-gate-s-tmp" ]; then
+    if [ "$rc" -eq 0 ] && [ -d "$WORK/tmpdir/dev-stop-gate-s-tmp" ]; then
       ok "repli sur TMPDIR sans CLAUDE_PLUGIN_DATA"
     else
       bad "repli TMPDIR" "rc=$rc, marqueur absent"
@@ -258,5 +280,5 @@ case "$out" in
 esac
 
 echo
-echo "Resultat : $PASS PASS, $FAIL FAIL (python3: $([ "$HAVE_PY" -eq 1 ] && echo oui || echo non, validation JSON sautee))"
+echo "Resultat : $PASS PASS, $FAIL FAIL, $SKIP SKIP (python3: $([ "$HAVE_PY" -eq 1 ] && echo oui || echo non, validation JSON sautee))"
 [ "$FAIL" -eq 0 ]

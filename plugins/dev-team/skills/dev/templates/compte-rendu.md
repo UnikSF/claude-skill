@@ -35,8 +35,8 @@ Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de s
 ## Tests instables
 `<test, résultat des deux lancements, préexistant / sans lien avec le diff (signalé, ne bloque pas le VERT) ; « aucun » sinon>`. Une instabilité introduite par le diff est un KO et interdit le statut VERT.
 
-## Tests modifiés ou supprimés (justifiés)
-`<test, modification ou suppression, critère d'acceptation qui l'exige ; « aucun » sinon>`. Toute entrée ici a été contrôlée en P4.
+## Tests et outillage de vérification modifiés (justifiés)
+`<test, config de test/lint/typage ou commande modifié ou supprimé, critère d'acceptation dont c'est l'objet, comparaison ancienne/nouvelle commande si possible ; « aucun » sinon>`. Toute entrée ici a été contrôlée en P4.
 
 ## Verdict du PO critère par critère
 | Critère | Verdict | Justification |

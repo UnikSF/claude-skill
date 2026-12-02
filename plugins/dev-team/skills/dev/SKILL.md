@@ -41,7 +41,7 @@ Tu peux créer **autant de sous-agents que nécessaire**, en parallèle quand le
 
 Repères :
 - Plus la tâche est ambiguë ou risquée, plus le modèle et l'effort montent ; plus elle est mécanique, plus ils descendent.
-- Découpe une grosse implémentation en lots indépendants confiés à plusieurs développeurs en parallèle (avec `isolation: "worktree"` s'ils touchent des fichiers proches), puis intègre toi-même.
+- Découpe une grosse implémentation en lots indépendants confiés à plusieurs développeurs en parallèle, sur des **fichiers disjoints dans l'arbre courant, sans isolation**, puis intègre toi-même (voir « Implémentation » pour le cas où l'isolation est nécessaire).
 - Chaque brief se suffit à lui-même : l'agent ne voit pas cette conversation.
 - Ne refais pas toi-même le travail délégué ; vérifie-le.
 
@@ -73,8 +73,8 @@ Après les réponses, renvoie-les au PO pour qu'il mette le cadrage à jour (cri
 ### 2. Travail autonome
 À partir de là, **ne pose plus de question**. Face à une ambiguïté nouvelle, choisis l'option la plus raisonnable, note l'hypothèse pour le compte rendu, et continue.
 
-1. **Plan technique** (toi) : fichiers à toucher, approche, découpage en lots, commandes de vérification. Arbitre avec le PO les critères irréalistes.
-2. **Implémentation** : un ou plusieurs développeurs, briefés avec `${CLAUDE_SKILL_DIR}/templates/brief-developpeur.md` (critères définitifs, plan, commandes, état initial). Les développeurs ne commitent pas : en worktree, tu récupères leurs changements (ex. `git -C <worktree> add -N .` pour inclure les fichiers non suivis, puis `git -C <worktree> diff HEAD | git apply`), puis tu fais un tour complet.
+1. **Plan technique** (toi) : fichiers à toucher, approche, découpage en lots, commandes de vérification. Arbitre avec le PO les critères irréalistes. Si l'outil de vérification prévu pour un critère est N/A dans le dépôt (ex. « test automatique » sans framework de test), réaffecte une autre méthode de vérification et note-le dans les hypothèses.
+2. **Implémentation** : un ou plusieurs développeurs, briefés avec `${CLAUDE_SKILL_DIR}/templates/brief-developpeur.md` (critères définitifs, plan, commandes, état initial). Les développeurs ne commitent pas. Par défaut, les lots parallèles portent sur des fichiers disjoints dans l'arbre courant. Si une isolation est vraiment nécessaire : commit WIP sur la branche de travail, `git worktree add <chemin> HEAD` créé par toi, chemin donné au développeur (sans `isolation`), puis intégration par `git -C <chemin> add -N . && git -C <chemin> diff --binary HEAD | git apply --3way`, suppression du worktree et tour complet. N'utilise `isolation: "worktree"` que si la branche de travail est au niveau de la branche distante par défaut et l'arbre propre : l'agent part de cette dernière, pas de ton HEAD.
 3. **Boucle de vérification** (ci-dessous) jusqu'au VERT ou jusqu'à la sortie de boucle.
 
 Ne t'arrête avant la fin que si tu es **réellement bloqué** (accès refusé, information impossible à deviner sans risque) ; dans ce cas, livre ce qui est fait avec le statut NON VERT et expose le blocage précisément.
@@ -101,16 +101,16 @@ Chaque tour suit `${CLAUDE_SKILL_DIR}/checklists/verification.md`.
 - **Tests instables** : une seule relance pour confirmer. Une instabilité préexistante ou sans lien avec le diff est signalée dans le compte rendu (section « Tests instables ») mais ne bloque pas le VERT ; une instabilité introduite par le diff est un KO. Elle n'est jamais masquée.
 
 **Garde-fous**
-- **Anti-triche** : il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, de désactiver lint/typage, de régénérer des snapshots sans justification, d'ajouter des exclusions dans la config de test, de baisser un seuil de couverture, d'ajouter `|| true` dans un script ou la CI, ou de modifier les commandes de vérification elles-mêmes, pour obtenir le vert. **Seule exception** : supprimer ou modifier un test qu'**un critère d'acceptation exige** (fonctionnalité supprimée, comportement volontairement changé), avec justification listée dans le compte rendu (section « Tests modifiés ou supprimés ») et contrôle explicite dans le diff en P4.
+- **Anti-triche** : il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, de désactiver lint/typage, de régénérer des snapshots sans justification, d'ajouter des exclusions dans la config de test, de baisser un seuil de couverture, d'ajouter `|| true` dans un script ou la CI, ou de modifier les commandes de vérification elles-mêmes, pour obtenir le vert. **Seule exception** : une modification de test, de configuration de test/lint/typage ou de commande de vérification qui est **l'objet même d'un critère d'acceptation** (fonctionnalité supprimée, comportement volontairement changé, migration Jest→Vitest, activation de `strict`, lint ajouté en CI…), avec justification listée dans le compte rendu (section « Tests et outillage de vérification modifiés »), contrôle explicite dans le diff en P4 et, si possible, ancienne et nouvelle commande lancées pour comparer le nombre de tests.
 - **Conflit revue/recette** : tu tranches et tu le notes dans les hypothèses.
 - Pas de question à l'utilisateur ni de message intermédiaire pendant la boucle.
-- **Lots parallèles en worktree** : après intégration, un tour complet est obligatoire.
+- **Lots parallèles** : après intégration, un tour complet est obligatoire.
 - **Sortie non verte** (limite atteinte ou blocage) : livre avec le statut **NON VERT**, les portes en échec et un extrait de leur dernière sortie. Il est interdit d'annoncer un succès.
 
 ## 3. Livraison
 - Commite sur la branche de travail avec un message clair, puis applique ce qui a été convenu en phase 1 (push, PR…). Sans consigne : push sur la branche de travail, pas de PR.
 - Un seul message final, sans récit de ta démarche, qui suit `${CLAUDE_SKILL_DIR}/templates/compte-rendu.md` et **commence par une ligne exactement de la forme** `**Statut : VERT**` ou `**Statut : NON VERT**`. Ne commence **jamais** un autre message par « Statut : ».
-- Le hook Stop (`scripts/stop-gate.sh`) reste actif jusqu'à la fin de la session. Il ne réagit qu'à un message qui **commence** par la ligne de statut et ne bloque qu'**une fois par compte rendu**, pour faire confirmer la vérification. Dans ce cas : si toutes les portes ont bien été relancées après la dernière modification, réponds uniquement « Vérification confirmée. » ; sinon reprends la boucle (sans dépasser 5 tours au total), recommite et repousse si tu as modifié quelque chose, puis produis un nouveau compte rendu.
+- Le hook Stop (`scripts/stop-gate.sh`) reste actif jusqu'à la fin de la session. Il ne réagit qu'à un message qui **commence** par la ligne de statut et bloque **au plus une fois, puis se réarme après un message qui ne commence pas par la ligne de statut**, pour faire confirmer la vérification. Dans ce cas : si toutes les portes ont bien été relancées après la dernière modification, réponds uniquement « Vérification confirmée. » ; sinon reprends la boucle (sans dépasser 5 tours au total), recommite et repousse si tu as modifié quelque chose, puis produis un nouveau compte rendu.
 
 ## Principes
 - L'advisor décide, le PO définit le « quoi », les développeurs réalisent le « comment ».
