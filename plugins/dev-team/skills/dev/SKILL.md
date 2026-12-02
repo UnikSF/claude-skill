@@ -68,11 +68,13 @@ Termine par : « As-tu d'autres consignes avant que je démarre ? ». Puis atten
 
 S'il n'y a vraiment aucune question, dis-le en une ligne, rappelle les hypothèses retenues, et démarre.
 
+Après les réponses, renvoie-les au PO pour qu'il mette le cadrage à jour (critères d'acceptation définitifs) **avant** d'écrire le brief développeur.
+
 ### 2. Travail autonome
 À partir de là, **ne pose plus de question**. Face à une ambiguïté nouvelle, choisis l'option la plus raisonnable, note l'hypothèse pour le compte rendu, et continue.
 
 1. **Plan technique** (toi) : fichiers à toucher, approche, découpage en lots, commandes de vérification. Arbitre avec le PO les critères irréalistes.
-2. **Implémentation** : un ou plusieurs développeurs, briefés avec `${CLAUDE_SKILL_DIR}/templates/brief-developpeur.md` (user stories, critères, plan, commandes, état initial).
+2. **Implémentation** : un ou plusieurs développeurs, briefés avec `${CLAUDE_SKILL_DIR}/templates/brief-developpeur.md` (critères définitifs, plan, commandes, état initial). Les développeurs ne commitent pas : en worktree, tu récupères leurs changements (ex. `git -C <worktree> add -N .` pour inclure les fichiers non suivis, puis `git -C <worktree> diff HEAD | git apply`), puis tu fais un tour complet.
 3. **Boucle de vérification** (ci-dessous) jusqu'au VERT ou jusqu'à la sortie de boucle.
 
 Ne t'arrête avant la fin que si tu es **réellement bloqué** (accès refusé, information impossible à deviner sans risque) ; dans ce cas, livre ce qui est fait avec le statut NON VERT et expose le blocage précisément.
@@ -82,22 +84,24 @@ Ne t'arrête avant la fin que si tu es **réellement bloqué** (accès refusé, 
 Chaque tour suit `${CLAUDE_SKILL_DIR}/checklists/verification.md`.
 
 **Portes**
-- **P1** tests · **P2** lint/typage · **P3** build · **P4** revue technique (toi, plus un relecteur `opus` indépendant si le changement est risqué : correction, sécurité, cohérence avec le plan, lecture du diff) · **P5** recette du PO fonctionnel.
+- **P1** tests · **P2** lint/typage · **P3** build · **P4** revue technique (toi, plus un relecteur `opus` indépendant si le changement est risqué : correction, sécurité, cohérence avec le plan, lecture du diff, contrôle anti-triche) · **P5** recette du PO fonctionnel.
 - Une porte sans outil dans le dépôt vaut **N/A**, jamais « OK ».
+- Pour la recette, tu fournis au PO les sorties de P1 à P3. Un critère dont la vérification prévue est « test automatique » ou « commande » ne peut pas être « Non vérifiable » : le PO s'appuie sur ces sorties.
 
-**VERT** = toutes les portes applicables sont OK, aucune nouvelle régression par rapport à l'état initial, nouveaux tests verts.
+**VERT** = toutes les portes applicables sont OK, aucune nouvelle régression par rapport à l'état initial, nouveaux tests verts. Un « Non vérifiable » justifié par le PO n'empêche pas le VERT, mais il est listé dans le compte rendu.
 
-**Un tour** = relancer **toutes** les portes après la dernière modification, pas seulement celle qui a échoué. La recette PO peut être sautée si le comportement n'a pas changé depuis la dernière recette OK, mais elle est **obligatoire au dernier tour**.
+**Un tour** = relancer **toutes** les portes après la dernière modification, pas seulement celle qui a échoué. La recette PO peut être sautée si le comportement n'a pas changé depuis la dernière recette OK, mais elle est **obligatoire dans tout tour qui conclut VERT et dans le tour de sortie NON VERT**.
 
 **Correction** : chaque KO donne un brief précis (`${CLAUDE_SKILL_DIR}/templates/brief-correction.md`) au développeur, puis un nouveau tour.
 
-**Limites**
-- **5 tours maximum.**
-- **Stagnation** : si le même échec revient deux tours de suite, escalade obligatoire (développeur en effort `high` puis modèle `opus`, ou diagnostic par un relecteur `opus` indépendant). Si l'échec revient encore après l'escalade, sors de la boucle.
-- **Tests instables** : une seule relance pour confirmer, puis signale l'instabilité ; ne la masque jamais.
+**Limites et escalade** (toujours 5 tours au plus)
+- Échec identique aux tours n et n+1 : le tour n+2 se fait avec le développeur en effort `high`.
+- S'il persiste : le tour n+3 se fait avec le développeur en modèle `opus` (ou après un diagnostic d'un relecteur `opus` indépendant).
+- S'il persiste encore : sortie de boucle en NON VERT.
+- **Tests instables** : une seule relance pour confirmer. Une instabilité préexistante ou sans lien avec le diff est signalée dans le compte rendu (section « Tests instables ») mais ne bloque pas le VERT ; une instabilité introduite par le diff est un KO. Elle n'est jamais masquée.
 
 **Garde-fous**
-- **Anti-triche** : il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, ou de désactiver lint/typage, pour obtenir le vert. La revue technique le contrôle explicitement dans le diff.
+- **Anti-triche** : il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, de désactiver lint/typage, de régénérer des snapshots sans justification, d'ajouter des exclusions dans la config de test, de baisser un seuil de couverture, d'ajouter `|| true` dans un script ou la CI, ou de modifier les commandes de vérification elles-mêmes, pour obtenir le vert. **Seule exception** : supprimer ou modifier un test qu'**un critère d'acceptation exige** (fonctionnalité supprimée, comportement volontairement changé), avec justification listée dans le compte rendu (section « Tests modifiés ou supprimés ») et contrôle explicite dans le diff en P4.
 - **Conflit revue/recette** : tu tranches et tu le notes dans les hypothèses.
 - Pas de question à l'utilisateur ni de message intermédiaire pendant la boucle.
 - **Lots parallèles en worktree** : après intégration, un tour complet est obligatoire.
@@ -105,8 +109,8 @@ Chaque tour suit `${CLAUDE_SKILL_DIR}/checklists/verification.md`.
 
 ## 3. Livraison
 - Commite sur la branche de travail avec un message clair, puis applique ce qui a été convenu en phase 1 (push, PR…). Sans consigne : push sur la branche de travail, pas de PR.
-- Un seul message final, sans récit de ta démarche, qui suit `${CLAUDE_SKILL_DIR}/templates/compte-rendu.md` et **commence par une ligne exactement de la forme** `**Statut : VERT**` ou `**Statut : NON VERT**`.
-- Le hook Stop (`scripts/stop-gate.sh`) détecte cette ligne et peut bloquer **une fois** l'arrêt pour faire confirmer la vérification. Dans ce cas : si toutes les portes ont bien été relancées après la dernière modification, réponds uniquement « Vérification confirmée. » ; sinon reprends la boucle et produis un nouveau compte rendu.
+- Un seul message final, sans récit de ta démarche, qui suit `${CLAUDE_SKILL_DIR}/templates/compte-rendu.md` et **commence par une ligne exactement de la forme** `**Statut : VERT**` ou `**Statut : NON VERT**`. Ne commence **jamais** un autre message par « Statut : ».
+- Le hook Stop (`scripts/stop-gate.sh`) reste actif jusqu'à la fin de la session. Il ne réagit qu'à un message qui **commence** par la ligne de statut et ne bloque qu'**une fois par compte rendu**, pour faire confirmer la vérification. Dans ce cas : si toutes les portes ont bien été relancées après la dernière modification, réponds uniquement « Vérification confirmée. » ; sinon reprends la boucle (sans dépasser 5 tours au total), recommite et repousse si tu as modifié quelque chose, puis produis un nouveau compte rendu.
 
 ## Principes
 - L'advisor décide, le PO définit le « quoi », les développeurs réalisent le « comment ».

@@ -3,7 +3,7 @@
 Modèle à remplir pour chaque KO relevé pendant la boucle de vérification. Il se suffit à lui-même : le développeur ne voit pas la conversation.
 
 ## Tour
-Tour `<n>`/5 — `<premier échec | échec répété (escalade) | après escalade>`
+Tour `<n>`/5 — `<premier échec | échec identique aux tours n-1 et n (développeur effort high) | échec persistant (développeur opus)>`
 
 ## Porte en échec
 `<P1 tests | P2 lint/typage | P3 build | P4 revue technique | P5 recette PO>` — commande : `<commande exacte>`
@@ -23,7 +23,7 @@ Tour `<n>`/5 — `<premier échec | échec répété (escalade) | après escalad
 
 ## Rappels
 - Compare à l'état initial : `<échecs préexistants à ne pas traiter>`
-- **Anti-triche** : ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion, ne désactive pas lint ni typage pour obtenir le vert. Si le test est faux, explique pourquoi dans ta sortie au lieu de le modifier en silence.
+- **Anti-triche** : pour obtenir le vert, ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion ; ne désactive pas lint ni typage ; ne régénère pas de snapshots sans justification ; n'ajoute pas d'exclusion dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…) ; ne baisse pas un seuil de couverture ; n'ajoute pas de `|| true` dans un script ou la CI ; ne modifie pas les commandes de vérification. Seule exception : un test qu'un critère d'acceptation impose de supprimer ou modifier, à signaler explicitement avec sa justification. Si le test est faux, explique pourquoi dans ta sortie au lieu de le modifier en silence.
 - Ne commite pas, ne pousse pas.
 - 3 essais maximum, puis rends la main avec l'échec.
 
@@ -31,4 +31,4 @@ Tour `<n>`/5 — `<premier échec | échec répété (escalade) | après escalad
 1. Cause réelle identifiée.
 2. Fichiers modifiés (chemin + rôle).
 3. Commandes relancées avec leur sortie brute (extrait) et leur résultat réel.
-4. Tests instables ou échecs préexistants rencontrés.
+4. Tests instables ou échecs préexistants rencontrés ; tests supprimés ou modifiés, avec le critère qui l'exige.

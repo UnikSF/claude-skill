@@ -9,7 +9,7 @@ La **première ligne** du message est exactement l'une de ces deux formes (le ho
 **Statut : NON VERT**
 ```
 
-Il est interdit d'annoncer un succès si le statut est NON VERT.
+Il est interdit d'annoncer un succès si le statut est NON VERT. Aucun autre message ne commence par « Statut : ».
 
 ## Livrable
 - Ce qui a été livré : `<résumé en quelques lignes>`
@@ -30,12 +30,20 @@ Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de s
 `<n>`/5 tours. Escalade : `<oui (laquelle) | non>`.
 
 ## Échecs préexistants
-`<liste des échecs déjà présents à l'état initial, avec la commande ; « aucun » sinon>`. Tout test instable est signalé ici avec ses deux résultats.
+`<liste des échecs déjà présents à l'état initial, avec la commande ; « aucun » sinon>`.
+
+## Tests instables
+`<test, résultat des deux lancements, préexistant / sans lien avec le diff (signalé, ne bloque pas le VERT) ; « aucun » sinon>`. Une instabilité introduite par le diff est un KO et interdit le statut VERT.
+
+## Tests modifiés ou supprimés (justifiés)
+`<test, modification ou suppression, critère d'acceptation qui l'exige ; « aucun » sinon>`. Toute entrée ici a été contrôlée en P4.
 
 ## Verdict du PO critère par critère
 | Critère | Verdict | Justification |
 |---|---|---|
 | `<critère 1>` | OK / KO / Non vérifiable | `<une ligne ; pour « Non vérifiable » : pourquoi et comment l'utilisateur peut vérifier>` |
+
+Un « Non vérifiable » justifié n'empêche pas le VERT mais figure ici.
 
 ## Hypothèses retenues
 - `<hypothèse, y compris arbitrages revue/recette>`

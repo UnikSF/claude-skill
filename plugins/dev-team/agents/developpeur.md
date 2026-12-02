@@ -25,11 +25,11 @@ Tu reçois : les user stories et critères d'acceptation du PO, les consignes te
 - **Compare à l'état initial** fourni : un échec absent de cet état est une régression à corriger ; un échec déjà présent est préexistant, ne le traite pas hors périmètre mais mentionne-le.
 
 ## Anti-triche
-Il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, et de désactiver lint ou typage, pour obtenir le vert. Si un test te paraît faux, dis-le dans ta sortie plutôt que de le modifier en silence.
+Pour obtenir le vert, il est interdit de supprimer, ignorer (`skip`, `only`, `xfail`…) ou affaiblir un test ou une assertion, de désactiver lint ou typage, de régénérer des snapshots sans justification, d'ajouter des exclusions dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…), de baisser un seuil de couverture, d'ajouter `|| true` dans un script ou la CI, ou de modifier les commandes de vérification elles-mêmes. Seule exception : un test qu'un critère d'acceptation impose de supprimer ou modifier (fonctionnalité supprimée, comportement volontairement changé) ; signale-le alors avec sa justification. Si un autre test te paraît faux, dis-le dans ta sortie plutôt que de le modifier en silence.
 
 ## Sortie
 1. Fichiers modifiés (chemin + rôle du changement).
 2. Correspondance critère d'acceptation → comment il est satisfait.
 3. Commandes de vérification lancées, avec leur sortie brute (extrait pertinent) et leur résultat réel (sans enjoliver les échecs).
-4. Tout test instable ou échec préexistant, mentionné explicitement.
+4. Tout test instable ou échec préexistant, mentionné explicitement ; tout test supprimé ou modifié, avec le critère qui l'exige.
 5. Points d'attention / dette éventuelle.

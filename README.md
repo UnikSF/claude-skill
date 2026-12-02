@@ -38,11 +38,14 @@ Déroulé : préparation (dont l'état initial des tests, lint et build) → que
 Boucle de vérification :
 - **état initial** : les commandes de test, lint/typage et build du dépôt sont lancées avant toute modification ; les échecs préexistants sont notés à part et ne comptent pas comme des régressions ;
 - **cinq portes** : P1 tests, P2 lint/typage, P3 build, P4 revue technique (advisor, plus un relecteur Opus indépendant si c'est risqué), P5 recette du PO. Une porte sans outil dans le dépôt est « N/A », jamais « OK » ;
-- **VERT** = toutes les portes applicables OK, aucune nouvelle régression, nouveaux tests verts. Chaque tour relance toutes les portes après la dernière modification ; la recette du PO est obligatoire au dernier tour ;
-- **5 tours maximum**. Si le même échec revient deux tours de suite, l'advisor escalade (développeur en effort élevé puis Opus, ou diagnostic par un relecteur Opus) ; s'il revient encore, la boucle s'arrête ;
-- **anti-triche** : supprimer, ignorer ou affaiblir un test, ou désactiver lint/typage pour obtenir le vert est interdit, et la revue le contrôle dans le diff. Un test instable est signalé, jamais masqué ;
+- **VERT** = toutes les portes applicables OK, aucune nouvelle régression, nouveaux tests verts. Chaque tour relance toutes les portes après la dernière modification ; la recette du PO est obligatoire dans tout tour qui conclut VERT et dans le tour de sortie NON VERT ;
+- **5 tours maximum**. Un échec identique aux tours n et n+1 déclenche le tour n+2 avec le développeur en effort élevé ; s'il persiste, le tour n+3 se fait avec Opus (ou un diagnostic d'un relecteur Opus) ; s'il persiste encore, sortie en NON VERT ;
+- **anti-triche** : supprimer, ignorer ou affaiblir un test, désactiver lint/typage, régénérer des snapshots sans justification, ajouter des exclusions de test, baisser un seuil de couverture, ajouter `|| true` ou modifier les commandes de vérification pour obtenir le vert est interdit, et la revue le contrôle dans le diff. Seule exception : un test qu'un critère d'acceptation impose de modifier ou supprimer, justifié dans le compte rendu ;
+- **tests instables** : une instabilité préexistante ou sans lien avec le diff est signalée sans bloquer le VERT ; une instabilité introduite par le diff est un KO ;
 - **statut** : le message final commence par `**Statut : VERT**` ou `**Statut : NON VERT**` (portes en échec et extraits de sortie à l'appui) et suit le modèle `templates/compte-rendu.md` ;
-- **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque **une seule fois** l'arrêt pour faire confirmer que toutes les portes ont été relancées après la dernière modification.
+- **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque **une seule fois par compte rendu** l'arrêt pour faire confirmer que toutes les portes ont été relancées après la dernière modification. Il reste actif jusqu'à la fin de la session et ne réagit qu'à un message qui **commence** par la ligne de statut (aucun autre message ne doit commencer par « Statut : »).
+
+Limite connue : l'expansion de `${CLAUDE_PLUGIN_ROOT}` dans un hook de skill n'a pas pu être testée en session réelle ; à vérifier une fois avec `/hooks`.
 
 ### `pc-insomnia`
 
