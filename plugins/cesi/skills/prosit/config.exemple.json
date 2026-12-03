@@ -1,0 +1,6 @@
+{
+  "notion_parent": "<id de page Notion>",
+  "parents": {
+    "<nom du bloc>": "<id de page Notion>"
+  }
+}

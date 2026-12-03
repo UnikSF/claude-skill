@@ -11,6 +11,7 @@ Dans Claude Code :
 /plugin install dev-team@uniksf-skills
 /plugin install pc-insomnia@uniksf-skills
 /plugin install cuisine@uniksf-skills
+/plugin install cesi@uniksf-skills
 ```
 
 ## Plugins
@@ -45,6 +46,8 @@ Boucle de vérification :
 - **statut** : le message final commence par `**Statut : VERT**` ou `**Statut : NON VERT**` (portes en échec et extraits de sortie à l'appui) et suit le modèle `templates/compte-rendu.md` ;
 - **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque l'arrêt **au plus une fois, puis se réarme après un message qui ne commence pas par la ligne de statut**, pour faire confirmer que toutes les portes ont été relancées après la dernière modification. Il reste actif jusqu'à la fin de la session et ne réagit qu'à un message qui **commence** par la ligne de statut (aucun autre message ne doit commencer par « Statut : »).
 
+Le plugin fournit aussi le skill `plan-puis-critique` : pour une modification de code importante, cartographier le code, faire un plan puis le faire critiquer avant d'implémenter.
+
 Limite connue : l'expansion de `${CLAUDE_PLUGIN_ROOT}` dans un hook de skill n'a pas pu être testée en session réelle ; à vérifier une fois avec `/hooks`.
 
 ### `pc-insomnia`
@@ -54,6 +57,11 @@ Un mod qui garde le PC éveillé pendant que Claude travaille, et en option mêm
 ### `cuisine`
 
 Skill `stock-cuisine` : menus, plans batch cooking et listes de courses (drive E.Leclerc Pau Université) en partant du stock, et mise à jour du stock quand Maxime achète, cuisine ou annonce son stock. Les données (`cuisine/stock.md`, `cuisine/batch-cooking.md`) vivent dans le dépôt de mémoire privé [UnikSF/claude-memory](https://github.com/UnikSF/claude-memory), pas ici.
+
+### `cesi`
+
+- `prosit` : rédige le Cahier d'Études et de Recherche (CER) d'un prosit CESI dans Notion à partir d'une page Scenari (`/prosit <url>`, `/prosit cer`, `/prosit script`). Sa configuration (identifiants des pages Notion parentes) n'est pas versionnée : elle se lit dans `~/.claude/skills-data/prosit/config.json` (repli sur `config.json` dans le dossier du skill). Copier `skills/prosit/config.exemple.json` à cet endroit et remplacer les valeurs factices.
+- `relais-cesi` : relais du générateur de questions CESI. Il dépend d'outils locaux situés dans `%USERPROFILE%/relais-cesi`, qui ne sont pas fournis par ce plugin.
 
 ## Structure
 
@@ -69,6 +77,7 @@ plugins/
     skills/dev/templates/compte-rendu.md
     skills/dev/scripts/stop-gate.sh
     skills/dev/scripts/test-stop-gate.sh
+    skills/plan-puis-critique/SKILL.md
     agents/po-fonctionnel.md
     agents/developpeur.md
   pc-insomnia/
@@ -80,4 +89,9 @@ plugins/
   cuisine/
     .claude-plugin/plugin.json
     skills/stock-cuisine/SKILL.md
+  cesi/
+    .claude-plugin/plugin.json
+    .gitignore
+    skills/prosit/
+    skills/relais-cesi/
 ```

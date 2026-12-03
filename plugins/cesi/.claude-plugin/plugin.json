@@ -1,0 +1,8 @@
+{
+  "name": "cesi",
+  "version": "1.0.0",
+  "description": "Skills CESI : prosit (rédaction du CER dans Notion) et relais-cesi (relais du générateur de questions).",
+  "author": { "name": "UnikSF" },
+  "repository": "https://github.com/UnikSF/claude-skill",
+  "keywords": ["cesi", "prosit", "notion", "scenari"]
+}
