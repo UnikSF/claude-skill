@@ -24,7 +24,7 @@ Le skill `/dev` orchestre une petite équipe :
 |---|---|---|
 | Advisor | Fable | Pilote, fait le plan technique, relit le code, commite |
 | PO fonctionnel (`dev-team:po-fonctionnel`) | Opus | Cadrage (user stories, critères d'acceptation) puis recette. Ne code pas |
-| Développeur (`dev-team:developpeur`) | Sonnet | Implémente, teste, résume ses changements |
+| Développeur (`dev-team:developpeur`) | Sonnet | Implémente sa partie, fait une vérification rapide et ciblée sur ses fichiers (pas de suite globale), résume ses changements |
 
 Utilisation : `/dev <fonctionnalité ou correction>` (ou `/dev-team:dev` si un autre skill porte le même nom).
 
@@ -34,17 +34,19 @@ Mode autonome :
 - il travaille ensuite seul, sans écrire ses réflexions, en créant autant de sous-agents que nécessaire avec le modèle et l'effort adaptés ;
 - il ne revient qu'avec le résultat : livrable, recette critère par critère, tests, hypothèses, limites.
 
-Déroulé : préparation (dont l'état initial des tests, lint et build) → questions → plan technique → implémentation → boucle de vérification → commit, push et compte rendu.
+Déroulé : préparation (dont l'état initial des tests, lint et build) → questions → plan technique → implémentation par lots → vérification à la fin de chaque lot → passe finale complète → commit, push et compte rendu.
 
 Boucle de vérification :
 - **état initial** : les commandes de test, lint/typage et build du dépôt sont lancées avant toute modification ; les échecs préexistants sont notés à part et ne comptent pas comme des régressions ;
 - **cinq portes** : P1 tests, P2 lint/typage, P3 build, P4 revue technique (advisor, plus un relecteur Opus indépendant si c'est risqué), P5 recette du PO. Une porte sans outil dans le dépôt est « N/A », jamais « OK » ;
-- **VERT** = toutes les portes applicables OK, aucune nouvelle régression, nouveaux tests verts. Chaque tour relance toutes les portes après la dernière modification ; la recette du PO est obligatoire dans tout tour qui conclut VERT et dans le tour de sortie NON VERT ;
-- **5 tours maximum**. Un échec identique aux tours n et n+1 déclenche le tour n+2 avec le développeur en effort élevé ; s'il persiste, le tour n+3 se fait avec Opus (ou un diagnostic d'un relecteur Opus) ; s'il persiste encore, sortie en NON VERT ;
+- **vérification par lot** : un lot est une vague de développeurs lancés en parallèle. Les développeurs ne lancent ni la suite de tests, ni le lint/typage, ni le build globaux (une seule vérification rapide et ciblée sur leur partie, sans boucle). Quand tous ont rendu la main, l'advisor intègre si besoin puis lance **une** vérification du lot (P1 à P3 sur l'arbre intégré, puis P4) ;
+- **relance ciblée** : l'advisor attribue chaque échec au développeur ou à la partie concernée et ne relance **que les développeurs en échec**, avec un brief de correction ; ceux dont la partie est verte ne sont pas relancés. Un échec impossible à attribuer (ex. conflit entre deux parties) est corrigé par un seul développeur désigné ou tranché par l'advisor. Au tour suivant, seules les **portes qui avaient échoué** sont relancées ;
+- **VERT** = toutes les portes applicables OK, aucune nouvelle régression, nouveaux tests verts. Avant de conclure VERT, une **passe finale complète** de toutes les portes (P1 à P5) est obligatoire après la dernière modification, pour attraper les régressions ; si elle trouve un échec, on repart dans la boucle. La recette du PO est obligatoire dans tout tour qui conclut VERT et dans le tour de sortie NON VERT ;
+- **5 tours maximum** (un tour = la vérification d'un lot ou d'une vague de corrections ; la passe finale compte comme un tour). Un échec identique aux tours n et n+1 déclenche le tour n+2 avec le développeur concerné en effort élevé ; s'il persiste, le tour n+3 se fait avec lui en Opus (ou un diagnostic d'un relecteur Opus) ; s'il persiste encore, sortie en NON VERT ;
 - **anti-triche** : supprimer, ignorer ou affaiblir un test, désactiver lint/typage, régénérer des snapshots sans justification, ajouter des exclusions de test, baisser un seuil de couverture, ajouter `|| true` ou modifier les commandes de vérification pour obtenir le vert est interdit, et la revue le contrôle dans le diff. Seule exception : une modification de test, de config de test/lint/typage ou de commande de vérification qui est l'objet même d'un critère d'acceptation (ex. migrer Jest vers Vitest), justifiée dans le compte rendu et contrôlée en P4 ;
 - **tests instables** : une instabilité préexistante ou sans lien avec le diff est signalée sans bloquer le VERT ; une instabilité introduite par le diff est un KO ;
 - **statut** : le message final commence par `**Statut : VERT**` ou `**Statut : NON VERT**` (portes en échec et extraits de sortie à l'appui) et suit le modèle `templates/compte-rendu.md` ;
-- **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque l'arrêt **au plus une fois, puis se réarme après un message qui ne commence pas par la ligne de statut**, pour faire confirmer que toutes les portes ont été relancées après la dernière modification. Il reste actif jusqu'à la fin de la session et ne réagit qu'à un message qui **commence** par la ligne de statut (aucun autre message ne doit commencer par « Statut : »).
+- **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque l'arrêt **au plus une fois, puis se réarme après un message qui ne commence pas par la ligne de statut**, pour faire confirmer que la passe finale complète a été faite après la dernière modification. Il reste actif jusqu'à la fin de la session et ne réagit qu'à un message qui **commence** par la ligne de statut (aucun autre message ne doit commencer par « Statut : »).
 
 Le plugin fournit aussi le skill `plan-puis-critique` : pour une modification de code importante, cartographier le code, faire un plan puis le faire critiquer avant d'implémenter.
 

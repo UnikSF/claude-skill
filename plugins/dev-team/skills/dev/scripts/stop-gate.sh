@@ -2,9 +2,10 @@
 # stop-gate.sh - hook Stop du skill /dev.
 #
 # Quand l'agent s'apprete a terminer avec un compte rendu final qui COMMENCE
-# par une ligne "Statut : VERT" / "Statut : NON VERT", bloque l'arret UNE seule
-# fois par session pour lui faire confirmer que toutes les verifications ont
-# ete relancees apres la derniere modification.
+# par une ligne "Statut : VERT" / "Statut : NON VERT", bloque l'arret au plus une
+# fois, puis se rearme apres un message sans statut en tete, pour lui faire
+# confirmer que la passe finale complete a ete faite apres la derniere
+# modification.
 #
 # Les hooks declares dans un skill restent actifs jusqu'a la fin de la session :
 # le gate doit donc etre tres precis et ne jamais gener les autres arrets
@@ -51,7 +52,7 @@ HEAD_RE='^"(\\n|\\r|\\t|[[:space:]]|\*|#)*'
 NV='NON( |'"$NBSP"'|\\u00[aA]0)+VERT'
 STATUS_RE="${HEAD_RE}Statut${SPS}:${SPS}(${NV}|VERT)([^A-Za-z]|\$)"
 
-REASON='Vérification finale /dev : avant de terminer, confirme que TOUTES les portes (tests, lint/typage, build, revue technique, recette PO) ont été relancées après la dernière modification et que le compte rendu reflète leurs dernières sorties. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, recommite et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
+REASON='Vérification finale /dev : avant de terminer, confirme que la passe finale complète (toutes les portes : tests, lint/typage, build, revue technique, recette PO) a été faite après la dernière modification et que le compte rendu reflète leurs dernières sorties. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, recommite et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
 
 # Retourne 0 si le gate doit bloquer (et a pose le marqueur), 1 sinon.
 should_block() {

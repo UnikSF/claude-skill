@@ -26,27 +26,26 @@ Pour chacun, la façon de le vérifier est indiquée.
 - Fichiers à modifier ou créer : `<liste avec le rôle de chaque changement>`
 - Lot confié à ce développeur : `<périmètre exact, si découpage en lots>`
 
-## Commandes de vérification
-- Tests : `<commande>`
-- Lint / typage : `<commande>`
-- Build : `<commande>`
-- Une commande absente du dépôt est à signaler « N/A », pas à inventer.
+## Vérification ciblée autorisée
+- Commande ciblée sur ta partie : `<ex. compilation des fichiers du lot, fichier de test précis ; « à toi de choisir une commande rapide et ciblée » si inconnue>`
+- Tu ne lances **pas** la suite de tests complète, le lint/typage global ni le build global : l'advisor les lance à la fin du lot, sur l'arbre intégré.
+- Commandes globales du dépôt (pour information, lancées par l'advisor) : tests `<commande>` · lint / typage `<commande>` · build `<commande>`. Une commande absente du dépôt est « N/A », pas à inventer.
 
 ## État initial (avant toute modification)
-- Résultat de chaque commande ci-dessus : `<OK | KO + extrait>`
+- Résultat de chaque commande globale ci-dessus : `<OK | KO + extrait>`
 - Échecs préexistants connus : `<liste, ou « aucun »>`
-- Compare tes résultats à cet état : un échec qui n'y figure pas est une régression à corriger.
+- Compare ta vérification ciblée à cet état : un échec qui n'y figure pas est une régression de ta partie.
 
 ## Règles
 - Ne commite pas, ne pousse pas.
 - Change le minimum nécessaire pour satisfaire les critères.
 - **Anti-triche** : pour obtenir le vert, ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion ; ne désactive pas lint ni typage ; ne régénère pas de snapshots sans justification ; n'ajoute pas d'exclusion dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…) ; ne baisse pas un seuil de couverture ; n'ajoute pas de `|| true` dans un script ou la CI ; ne modifie pas les commandes de vérification. Seule exception : une modification de test, de configuration de test/lint/typage ou de commande de vérification qui est l'objet même d'un critère d'acceptation (fonctionnalité supprimée, comportement volontairement changé, migration d'outil, activation de `strict`, lint ajouté en CI…), à signaler avec sa justification.
-- Boucle interne : lance les commandes, corrige, relance jusqu'au vert, 3 essais maximum par échec, puis rends la main avec l'échec.
+- Une seule vérification ciblée, sans boucle : si elle échoue, corrige ce qui est évident, puis rends la main en signalant l'échec.
 - Critère ambigu ou irréalisable : signale-le, ne devine pas en silence.
 
 ## Format de sortie attendu
 1. Fichiers modifiés (chemin + rôle du changement).
 2. Correspondance critère d'acceptation → comment il est satisfait.
-3. Commandes lancées avec leur sortie brute (extrait pertinent) et leur résultat réel.
+3. La vérification ciblée lancée, avec sa sortie brute (extrait pertinent) et son résultat réel.
 4. Tests instables ou échecs préexistants, mentionnés explicitement ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.
 5. Points d'attention / dette éventuelle.

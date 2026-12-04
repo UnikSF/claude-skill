@@ -1,14 +1,16 @@
-# Checklist d'un tour de vérification
+# Checklist de vérification
 
-À dérouler à **chaque tour**, après la dernière modification du code. Toutes les portes sont relancées, pas seulement celle qui a échoué au tour précédent.
+Deux niveaux : la **vérification d'un lot** (à la fin de chaque lot, ou de chaque vague de corrections) et la **passe finale complète** (obligatoire avant de conclure VERT). Les développeurs ne lancent pas ces portes : ils font seulement une vérification ciblée sur leur partie.
 
-## Avant de commencer
-- [ ] Numéro du tour noté (n/5).
+## Avant de commencer (les deux niveaux)
+- [ ] Numéro du tour noté (n/5). Un tour = la vérification d'un lot ou d'une vague de corrections ; la passe finale complète compte comme un tour.
 - [ ] État initial (phase 0) sous les yeux : commandes de vérification et échecs préexistants.
-- [ ] Les lots parallèles sont intégrés (arbre courant, ou worktree créé par l'advisor puis supprimé) ; si oui, ce tour est un tour complet.
+- [ ] Tous les développeurs du lot ont rendu la main, et le lot est intégré (arbre courant, ou worktree créé par l'advisor puis supprimé).
 - [ ] Chaque critère dont l'outil de vérification prévu est N/A dans le dépôt a reçu une autre méthode de vérification, notée dans les hypothèses.
 
-## Portes
+## Vérification d'un lot
+Première vérification d'un lot : toutes les portes ci-dessous. Tours suivants : **seulement les portes qui avaient échoué**.
+
 - [ ] **P1 — Tests** : suite complète lancée (pas seulement les nouveaux tests). Nouveaux tests verts. Aucun échec absent de l'état initial.
 - [ ] **P2 — Lint / typage** : lancé sur tout le périmètre habituel du dépôt. Aucune nouvelle erreur par rapport à l'état initial.
 - [ ] **P3 — Build** : lancé et terminé sans erreur.
@@ -16,6 +18,19 @@
 - [ ] **P5 — Recette PO** : critères d'acceptation passés un par un, avec les sorties de P1 à P3 fournies au PO. Un critère à vérification « test automatique » ou « commande » ne peut pas être « Non vérifiable ». Peut être sautée si le comportement n'a pas changé depuis la dernière recette OK ; **obligatoire dans tout tour qui conclut VERT et dans le tour de sortie NON VERT**.
 
 Une porte sans outil dans le dépôt est notée **N/A**, jamais « OK ».
+
+### Attribution des échecs
+- [ ] Chaque échec est rattaché à un développeur ou à une partie (fichiers touchés, sortie de la commande).
+- [ ] Seuls les développeurs dont la partie a échoué sont relancés, chacun avec un brief de correction. Ceux dont la partie est verte ne sont pas relancés.
+- [ ] Un échec impossible à attribuer (ex. conflit entre deux parties) est confié à un seul développeur désigné, ou tranché par l'advisor.
+- [ ] Après les corrections, le tour suivant ne relance que les portes en échec.
+
+## Passe finale complète
+À faire une fois les portes du lot toutes vertes, **après la dernière modification** et avant de conclure VERT.
+
+- [ ] **Toutes** les portes P1 à P5 sont relancées, une par une, sur l'arbre final (pas seulement celles qui avaient échoué), pour attraper les régressions.
+- [ ] P5 est passée dans cette passe.
+- [ ] Si un échec apparaît : retour à la vérification d'un lot (attribution, correction ciblée, relance des portes en échec), puis nouvelle passe finale complète. Chaque passe compte comme un tour.
 
 ## Anti-triche (contrôlé dans le diff en P4)
 - [ ] Aucun test supprimé, ni ignoré (`skip`, `only`, `xfail`, `@Ignore`…).
@@ -40,8 +55,8 @@ Une porte sans outil dans le dépôt est notée **N/A**, jamais « OK ».
   - **introduite par le diff** : KO, à corriger.
 - [ ] Une instabilité n'est jamais masquée.
 
-## Verdict du tour
-- [ ] **VERT** : toutes les portes applicables OK, aucune nouvelle régression, nouveaux tests verts.
-- [ ] Sinon : un brief de correction par échec, puis tour suivant.
-- [ ] Échec identique aux tours n et n+1 : tour n+2 avec le développeur en effort `high` ; s'il persiste, tour n+3 avec le développeur en modèle `opus` (ou diagnostic d'un relecteur `opus`) ; s'il persiste encore, sortie en NON VERT.
+## Verdict
+- [ ] **VERT** : seulement après une passe finale complète où toutes les portes applicables sont OK, aucune nouvelle régression, nouveaux tests verts.
+- [ ] Sinon : un brief de correction par échec, adressé au seul développeur concerné, puis tour suivant.
+- [ ] Escalade **par échec et par développeur** : échec identique aux tours n et n+1 : tour n+2 avec le développeur concerné en effort `high` ; s'il persiste, tour n+3 avec lui en modèle `opus` (ou diagnostic d'un relecteur `opus`) ; s'il persiste encore, sortie en NON VERT.
 - [ ] Tour 5 atteint sans VERT : sortie de boucle en NON VERT (P5 passée dans ce tour).
