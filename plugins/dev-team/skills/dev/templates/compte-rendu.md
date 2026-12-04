@@ -37,11 +37,11 @@ Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de s
 | `<n>` | `<passe finale complète>` | `<portes, ou aucune>` | `<…>` |
 
 ## Signatures
-Tableau généré via `git log --name-only --format='%h %an' <base>..HEAD` :
+Tableau généré via `git log --name-only --format='%h %an' <base>..HEAD` (`<base>` vide : `git log --name-only --format='%h %an' HEAD`). La colonne « Commité par » vient du trailer `Commite-par` : `git log --format='%h %an %(trailers:key=Commite-par,valueonly,separator=)' <base>..HEAD` (`<base>` vide : sans plage, `… HEAD`) ; `advisor` si le trailer est présent, sinon l'agent lui-même.
 
-| Fichier | Agent(s) | SHA |
-|---|---|---|
-| `<fichier>` | `dev-team/<rôle>-L<lot>-<partie>` | `<sha>` |
+| Fichier | Agent(s) | SHA | Commité par |
+|---|---|---|---|
+| `<fichier>` | `dev-team/<rôle>-L<lot>-<partie>` | `<sha>` | `<agent lui-même ou advisor>` |
 
 Pour retrouver l'auteur d'un fichier : `git log --format='%h %an' -- <fichier>` ; pour une ligne : `git blame <fichier>`.
 
