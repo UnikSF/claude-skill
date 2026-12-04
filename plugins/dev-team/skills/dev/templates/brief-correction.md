@@ -6,7 +6,15 @@ Modèle à remplir **par développeur** en échec à la vérification d'un lot (
 Tour `<n>`/5 — `<premier échec | échec identique aux tours n-1 et n (développeur effort high) | échec persistant (développeur opus)>`
 
 ## Périmètre concerné
-Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développeur, et pourquoi les échecs lui sont attribués (diff de la vague, fichiers touchés, sortie)>`. Si l'échec n'était pas attribuable (ex. conflit entre deux parties), tu es le développeur désigné : `<périmètre élargi explicite>` ; c'est toi qui portes l'échec pour l'escalade.
+Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développeur, et pourquoi les échecs lui sont attribués (`git log`/`git blame` depuis le SHA noté avant la vague, fichiers touchés, sortie)>`. Si l'échec n'était pas attribuable (ex. conflit entre deux parties), tu es le développeur désigné : `<périmètre élargi explicite>` ; c'est toi qui portes l'échec pour l'escalade.
+
+## Signature
+- Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api`), e-mail `dev-team@noreply.invalid`
+- Trailers du commit : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>`
+- Tu commites toi-même, uniquement les fichiers de ta partie, par chemin explicite : `git add -- <fichiers>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>" -- <fichiers>`. Jamais `git add -A`, `git add .` ni `git commit -a` ; les fichiers non suivis de l'utilisateur ne sont jamais commités.
+- Si `index.lock` existe, réessaie jusqu'à 5 fois avec une courte attente. Ne jamais amender, rebaser, réécrire un commit ni pousser.
+- Si tu résous un conflit de cherry-pick (développeur désigné) : après résolution, `git add -- <fichiers résolus>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>"` (sans chemins : interdit en cours de cherry-pick), puis `git cherry-pick --continue` s'il reste des commits.
+- Ta sortie donne le SHA de tes commits.
 
 ## Portes en échec
 Une entrée par échec de ce développeur :
@@ -28,11 +36,10 @@ Une entrée par échec de ce développeur :
 ## Rappels
 - Compare à l'état initial : `<échecs préexistants à ne pas traiter>`
 - **Anti-triche** : pour obtenir le vert, ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion ; ne désactive pas lint ni typage ; ne régénère pas de snapshots sans justification ; n'ajoute pas d'exclusion dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…) ; ne baisse pas un seuil de couverture ; n'ajoute pas de `|| true` dans un script ou la CI ; ne modifie pas les commandes de vérification. Seule exception : une modification de test, de configuration de test/lint/typage ou de commande de vérification qui est l'objet même d'un critère d'acceptation (fonctionnalité supprimée, comportement volontairement changé, migration d'outil, activation de `strict`, lint ajouté en CI…), à signaler avec sa justification.
-- Ne commite pas, ne pousse pas.
 - Ne lance pas la suite complète, le lint/typage global ni le build global : l'advisor relance la porte en échec après ta correction. Tu as droit à **UNE vérification ciblée** (`<commande ciblée, si connue>`), sans boucle : si elle échoue, corrige ce qui est évident puis rends la main en le signalant.
 
 ## Format de sortie attendu
 1. Cause réelle identifiée.
-2. Fichiers modifiés (chemin + rôle).
+2. Fichiers modifiés (chemin + rôle) et SHA de tes commits.
 3. La vérification ciblée lancée, avec sa sortie brute (extrait) et son résultat réel.
 4. Tests instables ou échecs préexistants rencontrés ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.

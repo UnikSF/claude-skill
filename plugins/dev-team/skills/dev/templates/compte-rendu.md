@@ -13,7 +13,7 @@ Il est interdit d'annoncer un succès si le statut est NON VERT. Aucun autre mes
 
 ## Livrable
 - Ce qui a été livré : `<résumé en quelques lignes>`
-- Où : branche `<nom>`, PR `<lien ou « aucune »>`, commit `<hash>`
+- Où : branche `<nom>`, PR `<lien ou « aucune »>`, commits signés `<premier>..<dernier>` (gardés tels quels, sans squash)
 
 ## Portes à la passe finale complète (ou au dernier tour si NON VERT)
 | Porte | Résultat | Commande / preuve |
@@ -35,6 +35,15 @@ Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de s
 |---|---|---|---|
 | `<1>` | `<lot 1 : développeurs et parties>` | `<portes, ou aucune>` | `<qui a été relancé au tour suivant, ou aucun>` |
 | `<n>` | `<passe finale complète>` | `<portes, ou aucune>` | `<…>` |
+
+## Signatures
+Tableau généré via `git log --name-only --format='%h %an' <base>..HEAD` :
+
+| Fichier | Agent(s) | SHA |
+|---|---|---|
+| `<fichier>` | `dev-team/<rôle>-L<lot>-<partie>` | `<sha>` |
+
+Pour retrouver l'auteur d'un fichier : `git log --format='%h %an' -- <fichier>` ; pour une ligne : `git blame <fichier>`.
 
 ## Échecs préexistants
 `<liste des échecs déjà présents à l'état initial, avec la commande ; « aucun » sinon>`.

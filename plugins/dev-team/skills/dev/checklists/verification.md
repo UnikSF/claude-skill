@@ -4,26 +4,26 @@ Deux niveaux : la **vérification d'un lot intermédiaire ou d'une vague de corr
 
 ## Avant de commencer (les deux niveaux)
 - [ ] Numéro du tour noté (n/5). Un tour = la vérification d'un lot ou d'une vague de corrections ; la passe finale complète compte comme un tour.
-- [ ] Budget minimal tenu : k lots (3 au plus), k tours (la vérification du dernier lot est la passe finale) ; marge gardée pour les corrections. Si tours restants < lots restants + 1 : lots restants fusionnés en un seul (fichiers disjoints). S'il ne reste qu'un tour : passe finale, lots non faits listés comme non livrés (NON VERT).
+- [ ] Budget minimal tenu : k lots (3 au plus), k tours (la vérification du dernier lot est la passe finale) ; marge gardée pour les corrections. Si tours restants < lots restants + 1 : lots restants fusionnés en un seul (fichiers disjoints). S'il ne reste qu'un tour, le lot fusionné peut encore être implémenté puis vérifié comme passe finale au tour 5. Fusion impossible (lots dépendants) : sortie NON VERT, lots non livrés listés.
 - [ ] État initial (phase 0) sous les yeux : commandes de vérification et échecs préexistants.
-- [ ] Tous les développeurs du lot ont rendu la main, et le lot est intégré dans l'arbre courant. Un conflit d'intégration (`git apply --3way`) est confié avant la vérification au développeur de la partie concernée ou à un développeur désigné : ce n'est ni un échec de porte ni un tour. Un worktree éventuel est intégré puis supprimé (`git worktree remove --force <chemin>` et `git worktree prune`) **avant** la vérification ; les corrections se font ensuite dans l'arbre courant.
+- [ ] Tous les développeurs du lot ont rendu la main **après avoir commité eux-mêmes** (SHA donnés dans leur sortie), et le lot est intégré dans l'arbre courant. Un worktree éventuel est intégré par `git cherry-pick <sha>..dev-team/L<lot>-<partie>` (auteur conservé), puis supprimé (`git worktree remove --force <chemin>`, `git worktree prune`, `git branch -D dev-team/L<lot>-<partie>`) **avant** la vérification ; les corrections se font ensuite dans l'arbre courant. Un conflit de cherry-pick est confié avant la vérification au développeur de la partie concernée ou à un développeur désigné, qui le commite signé : ce n'est ni un échec de porte ni un tour.
 - [ ] Le lot précédent et ses corrections sont vérifiés avant de démarrer ce lot (pas de chevauchement).
-- [ ] Un instantané de l'arbre est pris avant **chaque** lot et chaque vague de corrections : `git add -A && snap=$(git write-tree)` (sans commit, sans stash).
+- [ ] `git rev-parse HEAD` est noté avant **chaque** lot et chaque vague de corrections (`<sha>`), ainsi que `<base>` en phase 0 avec `git status --porcelain` (fichiers de l'utilisateur à laisser intacts).
 - [ ] Chaque critère dont l'outil de vérification prévu est N/A dans le dépôt a reçu une autre méthode de vérification, notée dans les hypothèses.
 
 ## Vérification d'un lot intermédiaire ou d'une vague de corrections
-Lot intermédiaire : P1 à P4, sans P5. Tours suivants (après une vague de corrections) : **les portes en échec + P4 allégée**, ou directement la passe finale complète (qui les inclut ; obligatoire à partir du tour 4). Le dernier lot (ou lot unique) passe directement par la passe finale complète.
+Lot intermédiaire : P1 à P4, sans P5. Tours suivants (après une vague de corrections) : **les portes en échec + P4 allégée**, ou directement la passe finale complète (qui les inclut ; obligatoire à partir du tour 4 s'il ne reste plus de lot à faire). Le dernier lot (ou lot unique) passe directement par la passe finale complète.
 
 - [ ] **P1 — Tests** : suite complète lancée (pas seulement les nouveaux tests). Nouveaux tests verts. Aucun échec absent de l'état initial.
 - [ ] **P2 — Lint / typage** : lancé sur tout le périmètre habituel du dépôt. Aucune nouvelle erreur par rapport à l'état initial.
 - [ ] **P3 — Build** : lancé et terminé sans erreur.
-- [ ] **P4 — Revue technique** : complète au premier lot et en passe finale (diff relu en entier : correction, sécurité, cohérence avec le plan ; relecteur `opus` indépendant si le changement est risqué). À chaque autre tour : P4 allégée, lecture du diff de la vague + contrôle anti-triche.
+- [ ] **P4 — Revue technique** (avec le contrôle des signatures ci-dessous) : complète au premier lot et en passe finale (diff relu en entier : correction, sécurité, cohérence avec le plan ; relecteur `opus` indépendant si le changement est risqué). À chaque autre tour : P4 allégée, lecture du diff de la vague + contrôle anti-triche.
 - [ ] **P5 — Recette PO** : lancée seulement en passe finale, dans le tour de sortie NON VERT, ou si P5 avait échoué (pas de recette, ou limitée aux critères déjà couverts, pour un lot intermédiaire). Critères d'acceptation passés un par un, avec les dernières sorties de P1 à P3 et le tour où elles ont été produites. Un critère à vérification « test automatique » ou « commande » ne peut pas être « Non vérifiable ». **Obligatoire dans tout tour qui conclut VERT et dans le tour de sortie NON VERT**.
 
 Une porte sans outil dans le dépôt est notée **N/A**, jamais « OK ».
 
 ### Attribution des échecs
-- [ ] Attribution d'abord par le diff depuis l'instantané : `git add -A && git diff --cached --stat $snap` (détail : `git diff --cached $snap`) ; l'échec revient à l'auteur du changement qui l'a introduit, y compris un échec dans le code d'un lot précédent apparu après le lot suivant ; sinon par fichiers touchés et sortie de la commande.
+- [ ] Attribution d'abord par l'historique depuis `<sha>` : `git log --format='%h %an %s' <sha>..HEAD -- <fichier>`, puis `git blame` / `git log -L` ; l'échec revient à l'auteur du changement qui l'a introduit, y compris un échec dans le code d'un lot précédent apparu après le lot suivant ; sinon par fichiers touchés et sortie de la commande.
 - [ ] Seuls les développeurs en échec sont relancés, avec **un brief de correction par développeur** listant tous ses échecs ; dans une vague, chacun garde des fichiers distincts. Ceux dont la partie est verte ne sont pas relancés.
 - [ ] Un échec impossible à attribuer (ex. conflit entre deux parties) est confié à un seul développeur désigné (l'advisor ne code pas), avec un périmètre élargi explicite dans son brief ; il porte l'échec pour le décompte de l'escalade.
 - [ ] Après les corrections, le tour suivant relance les portes en échec (+ P4 allégée), ou directement la passe finale complète.
@@ -34,6 +34,11 @@ Une porte sans outil dans le dépôt est notée **N/A**, jamais « OK ».
 - [ ] **Toutes** les portes P1 à P5 sont relancées, une par une, sur l'arbre final (pas seulement celles qui avaient échoué), pour attraper les régressions. P4 complète, P5 passée.
 - [ ] Le tour 5 est toujours une passe finale complète.
 - [ ] Si un échec apparaît : retour à la vérification d'un lot (attribution, correction ciblée, relance des portes en échec + P4 allégée ou passe finale directe). Chaque passe compte comme un tour.
+
+## Signatures (contrôlé en P4)
+- [ ] `git diff --name-only <base>..HEAD` ne contient que des fichiers prévus au plan.
+- [ ] Chaque commit du travail est signé `dev-team/<rôle>-L<lot>-<partie>` avec ses trailers (`Agent`, `Modele`, `Lot`, `Tour`) ; aucun commit amendé, rebasé ou réécrit.
+- [ ] `git status --porcelain` ne montre aucun changement non commité des agents ; les fichiers préexistants de l'utilisateur (notés en phase 0) sont intacts et jamais commités.
 
 ## Anti-triche (contrôlé dans le diff en P4)
 - [ ] Aucun test supprimé, ni ignoré (`skip`, `only`, `xfail`, `@Ignore`…).

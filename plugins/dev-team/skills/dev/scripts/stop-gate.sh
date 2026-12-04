@@ -52,7 +52,7 @@ HEAD_RE='^"(\\n|\\r|\\t|[[:space:]]|\*|#)*'
 NV='NON( |'"$NBSP"'|\\u00[aA]0)+VERT'
 STATUS_RE="${HEAD_RE}Statut${SPS}:${SPS}(${NV}|VERT)([^A-Za-z]|\$)"
 
-REASON='Vérification finale /dev : avant de terminer, vérifie ton statut. Si le statut est VERT, confirme que la passe finale complète (toutes les portes : tests, lint/typage, build, revue technique, recette PO) a été faite après la dernière modification. Si le statut est NON VERT, confirme que les portes en échec et la recette PO ont été relancées après la dernière modification et que le compte rendu donne l'"'"'état réel. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, recommite et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
+REASON='Vérification finale /dev : avant de terminer, vérifie ton statut. Si le statut est VERT, confirme que la passe finale complète (toutes les portes : tests, lint/typage, build, revue technique, recette PO) a été faite après la dernière modification. Si le statut est NON VERT, confirme que les portes en échec et la recette PO ont été relancées après la dernière modification et que le compte rendu donne l'"'"'état réel. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, fais commiter par les agents et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
 
 # Retourne 0 si le gate doit bloquer (et a pose le marqueur), 1 sinon.
 should_block() {
