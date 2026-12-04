@@ -37,7 +37,7 @@ Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de s
 | `<n>` | `<passe finale complète>` | `<portes, ou aucune>` | `<…>` |
 
 ## Signatures
-Tableau généré via `git log --name-only --format='%h %an' <base>..HEAD` (`<base>` vide : `git log --name-only --format='%h %an' HEAD`). La colonne « Commité par » vient du trailer `Commite-par` : `git log --format='%h %an %(trailers:key=Commite-par,valueonly,separator=)' <base>..HEAD` (`<base>` vide : sans plage, `… HEAD`) ; `advisor` si le trailer est présent, sinon l'agent lui-même.
+Tableau généré via `git log --name-only --format='%h %an' <base>..HEAD` (`<base>` vide : `git log --name-only --format='%h %an' HEAD`). La colonne « Commité par » vient du trailer `Commite-par` ; méthode portable (tout Git) : pour chaque SHA de `git log --format='%h %an' <base>..HEAD`, `git show -s --format=%B <sha> | grep -q '^Commite-par: advisor$'` donne `advisor`, sinon l'agent lui-même ; ou, pour lister directement les commits de l'advisor : `git log --grep='^Commite-par: advisor$' --format='%h %an' <base>..HEAD` (`<base>` vide : `… HEAD`, sans plage). Raccourci Git ≥ 2.22 : `git log --format='%h %an %(trailers:key=Commite-par,valueonly,separator=)' <base>..HEAD`.
 
 | Fichier | Agent(s) | SHA | Commité par |
 |---|---|---|---|
