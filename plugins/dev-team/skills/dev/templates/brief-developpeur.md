@@ -27,10 +27,14 @@ Pour chacun, la façon de le vérifier est indiquée.
 - Partie confiée à ce développeur : `<périmètre exact (fichiers), si découpage en parties>` — lot `<n>`
 
 ## Signature
-- Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api`), e-mail `dev-team@noreply.invalid`
-- Trailers du commit : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>`
-- Tu commites toi-même, uniquement les fichiers de ta partie, par chemin explicite : `git add -- <fichiers>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>" -- <fichiers>`. Jamais `git add -A`, `git add .` ni `git commit -a` ; les fichiers non suivis de l'utilisateur ne sont jamais commités.
-- Si `index.lock` existe, réessaie jusqu'à 5 fois avec une courte attente. Ne jamais amender, rebaser, réécrire un commit ni pousser.
+- Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api` ; `mecanique` pour un sous-agent de tâche mécanique), e-mail `dev-team@noreply.invalid`
+- Mode de commit : `<tu commites toi-même | tu ne commites PAS (hooks de commit dans le dépôt) : rends la liste exacte de tes fichiers, anciens et nouveaux chemins ; l'advisor commite pour toi avec cette signature>`
+- Trailers : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>`, et tout autre (ex. `Co-Authored-By`), tous dans **un seul dernier paragraphe** du message.
+- Commande : `git add -- <fichiers>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>" -- <fichiers>`. Des **fichiers**, jamais des dossiers, uniquement ceux de ta partie. Renommage ou suppression : `mv` / `rm` (pas `git mv` / `git rm`), l'ancien ET le nouveau chemin dans `git add` et `git commit` (avec `git mv`, `git add` du seul nouveau chemin).
+- Avant de rendre la main, `git status --porcelain -- <tes fichiers>` doit être vide.
+- Jamais `git add -A`, `git add .` ni `git commit -a` ; les fichiers non suivis ou modifiés de l'utilisateur ne sont jamais commités.
+- Interdits sans accord de l'advisor : `--no-verify`, `--no-gpg-sign`, `-c commit.gpgsign=false`. Un hook ou une signature en échec est un échec à signaler (commande, sortie), jamais à contourner.
+- Si `index.lock` existe, réessaie jusqu'à 5 fois avec une courte attente ; ne le supprime jamais ; après 5 essais, signale l'échec. Ne jamais amender, rebaser, réécrire un commit ni pousser.
 - Ta sortie donne le SHA de tes commits.
 
 ## Vérification ciblée autorisée
