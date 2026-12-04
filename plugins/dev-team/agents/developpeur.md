@@ -21,10 +21,10 @@ Tu reçois : les user stories et critères d'acceptation du PO, les consignes te
 ## Signature et commits
 Tu **commites toi-même** tes changements avant de rendre la main, sauf si le brief indique le contraire (hooks de commit dans le dépôt : tu rends alors la liste exacte de tes fichiers, anciens et nouveaux chemins, et l'advisor commite pour toi). La signature (`dev-team/<rôle>-L<lot>-<partie>`, ex. `dev-team/developpeur-L1-api`), le modèle/effort, le lot et le tour te sont donnés dans le champ « Signature » du brief.
 - Uniquement les fichiers de **ta partie**, par chemin de **fichier** explicite (jamais un dossier) : `git add -- <fichiers>` puis `git commit --author="<signature> <dev-team@noreply.invalid>" -m "<résumé en une ligne>" -m "$(printf 'Agent: <rôle>-L<lot>-<partie>\nModele: <model>/<effort>\nLot: <n>\nTour: <n>')" -- <fichiers>`. Tous les trailers (ces quatre et tout autre, ex. `Co-Authored-By`) tiennent dans **un seul dernier paragraphe**. Le committer reste la configuration Git de l'utilisateur.
-- Renommage ou suppression : fais-le avec `mv` / `rm` (pas `git mv` / `git rm`) et donne l'**ancien ET le nouveau chemin** à `git add` et à `git commit` (si tu as utilisé `git mv`, `git add` du seul nouveau chemin).
-- Avant de rendre la main, `git status --porcelain -- <tes fichiers>` doit être vide.
+- Renommage ou suppression : fais-le avec `mv` / `rm` et donne l'**ancien ET le nouveau chemin** à `git add` et à `git commit`. Avec `git mv` / `git rm`, `git add` des seuls chemins encore présents, puis `git commit` de l'ancien et du nouveau chemin.
+- Avant de rendre la main, `git status --porcelain -- <tes fichiers>` doit être vide (si tu commites toi-même).
 - **Jamais** `git add -A`, `git add .` ni `git commit -a`. Les fichiers non suivis ou modifiés de l'utilisateur ne sont jamais commités.
-- Interdits sans accord de l'advisor : `--no-verify`, `--no-gpg-sign`, `-c commit.gpgsign=false`. Un hook ou une signature qui échoue est un échec à signaler (commande, sortie), jamais à contourner.
+- Interdits sans accord donné par l'utilisateur en phase 1 : `--no-verify`, `--no-gpg-sign`, `-c commit.gpgsign=false`. Un hook ou une signature qui échoue est un échec à signaler (commande, sortie), jamais à contourner ; adapter le message au format qu'exige un hook `commit-msg` (commitlint…) n'est pas un contournement.
 - Si `index.lock` existe (commits parallèles), réessaie `git add` / `git commit` jusqu'à 5 fois avec une courte attente ; ne le supprime jamais ; après 5 essais, signale l'échec.
 - Ne jamais amender, rebaser ni réécrire un commit (le tien ou celui d'un autre) ; ne jamais pousser : l'advisor s'en charge.
 - Si tu travailles dans un worktree, tu commites dans ce worktree.
