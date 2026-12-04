@@ -15,7 +15,7 @@ Il est interdit d'annoncer un succès si le statut est NON VERT. Aucun autre mes
 - Ce qui a été livré : `<résumé en quelques lignes>`
 - Où : branche `<nom>`, PR `<lien ou « aucune »>`, commit `<hash>`
 
-## Portes à la passe finale complète
+## Portes à la passe finale complète (ou au dernier tour si NON VERT)
 | Porte | Résultat | Commande / preuve |
 |---|---|---|
 | P1 Tests | OK / KO / N/A | `<commande>` — `<extrait ou compte des tests>` |

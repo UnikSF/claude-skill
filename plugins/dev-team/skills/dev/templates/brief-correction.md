@@ -1,23 +1,24 @@
 # Brief développeur — correction
 
-Modèle à remplir pour chaque développeur dont la partie a échoué à la vérification d'un lot. Il se suffit à lui-même : le développeur ne voit pas la conversation. Seul ce développeur est relancé, pour la partie indiquée ci-dessous ; les autres développeurs du lot (partie verte) ne sont pas relancés.
+Modèle à remplir **par développeur** en échec à la vérification d'un lot (un seul brief par développeur, qui liste tous ses échecs). Il se suffit à lui-même : le développeur ne voit pas la conversation. Seul ce développeur est relancé, pour le périmètre indiqué ci-dessous ; les autres développeurs (partie verte) ne sont pas relancés, et dans une vague de corrections chaque développeur garde des fichiers distincts.
 
 ## Tour
 Tour `<n>`/5 — `<premier échec | échec identique aux tours n-1 et n (développeur effort high) | échec persistant (développeur opus)>`
 
-## Partie concernée
-Tu es relancé seul, pour ta partie : `<fichiers ou périmètre attribués à ce développeur, et pourquoi l'échec lui est attribué>`.
+## Périmètre concerné
+Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développeur, et pourquoi les échecs lui sont attribués (diff de la vague, fichiers touchés, sortie)>`. Si l'échec n'était pas attribuable (ex. conflit entre deux parties), tu es le développeur désigné : `<périmètre élargi explicite>` ; c'est toi qui portes l'échec pour l'escalade.
 
-## Porte en échec
-`<P1 tests | P2 lint/typage | P3 build | P4 revue technique | P5 recette PO>` — commande : `<commande exacte>`
+## Portes en échec
+Une entrée par échec de ce développeur :
+- `<P1 tests | P2 lint/typage | P3 build | P4 revue technique | P5 recette PO>` — commande : `<commande exacte>`
 
-## Sortie brute
+## Sorties brutes
 ```
-<extrait de la sortie, assez long pour voir l'erreur et son contexte>
+<extrait de la sortie de chaque échec, assez long pour voir l'erreur et son contexte>
 ```
 
-## Cause supposée
-`<hypothèse de l'advisor ; à confirmer par le développeur avant de corriger>`
+## Causes supposées
+`<hypothèse de l'advisor pour chaque échec ; à confirmer par le développeur avant de corriger>`
 
 ## Périmètre de la correction
 - Fichiers autorisés : `<liste>`
