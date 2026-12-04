@@ -1,18 +1,18 @@
 # Checklist de vérification
 
-Deux niveaux : la **vérification d'un lot** (à la fin de chaque lot, ou de chaque vague de corrections) et la **passe finale complète** (obligatoire avant de conclure VERT). Les développeurs ne lancent pas ces portes : ils font seulement une vérification ciblée sur leur partie.
+Deux niveaux : la **vérification d'un lot intermédiaire ou d'une vague de corrections** et la **passe finale complète** (obligatoire avant de conclure VERT ; la vérification du dernier lot, ou du lot unique, en est une). Les développeurs ne lancent pas ces portes : ils font seulement une vérification ciblée sur leur partie.
 
 ## Avant de commencer (les deux niveaux)
 - [ ] Numéro du tour noté (n/5). Un tour = la vérification d'un lot ou d'une vague de corrections ; la passe finale complète compte comme un tour.
-- [ ] Budget minimal tenu : k lots (3 au plus) + 1 passe finale ; marge gardée pour les corrections.
+- [ ] Budget minimal tenu : k lots (3 au plus), k tours (la vérification du dernier lot est la passe finale) ; marge gardée pour les corrections. Si tours restants < lots restants + 1 : lots restants fusionnés en un seul (fichiers disjoints). S'il ne reste qu'un tour : passe finale, lots non faits listés comme non livrés (NON VERT).
 - [ ] État initial (phase 0) sous les yeux : commandes de vérification et échecs préexistants.
-- [ ] Tous les développeurs du lot ont rendu la main, et le lot est intégré dans l'arbre courant. Un worktree éventuel est intégré puis supprimé (`git worktree remove --force <chemin>` et `git worktree prune`) **avant** la vérification ; les corrections se font ensuite dans l'arbre courant.
-- [ ] Le lot précédent est vérifié et ses corrections relancées avant de démarrer ce lot (pas de chevauchement).
-- [ ] Un instantané de l'arbre est pris avant chaque vague de corrections, pour attribuer les échecs par `git diff`.
+- [ ] Tous les développeurs du lot ont rendu la main, et le lot est intégré dans l'arbre courant. Un conflit d'intégration (`git apply --3way`) est confié avant la vérification au développeur de la partie concernée ou à un développeur désigné : ce n'est ni un échec de porte ni un tour. Un worktree éventuel est intégré puis supprimé (`git worktree remove --force <chemin>` et `git worktree prune`) **avant** la vérification ; les corrections se font ensuite dans l'arbre courant.
+- [ ] Le lot précédent et ses corrections sont vérifiés avant de démarrer ce lot (pas de chevauchement).
+- [ ] Un instantané de l'arbre est pris avant **chaque** lot et chaque vague de corrections : `git add -A && snap=$(git write-tree)` (sans commit, sans stash).
 - [ ] Chaque critère dont l'outil de vérification prévu est N/A dans le dépôt a reçu une autre méthode de vérification, notée dans les hypothèses.
 
-## Vérification d'un lot
-Première vérification d'un lot : P1 à P4. Tours suivants : **seulement les portes qui avaient échoué**, ou directement la passe finale complète (qui les inclut ; obligatoire à partir du tour 4).
+## Vérification d'un lot intermédiaire ou d'une vague de corrections
+Lot intermédiaire : P1 à P4, sans P5. Tours suivants (après une vague de corrections) : **les portes en échec + P4 allégée**, ou directement la passe finale complète (qui les inclut ; obligatoire à partir du tour 4). Le dernier lot (ou lot unique) passe directement par la passe finale complète.
 
 - [ ] **P1 — Tests** : suite complète lancée (pas seulement les nouveaux tests). Nouveaux tests verts. Aucun échec absent de l'état initial.
 - [ ] **P2 — Lint / typage** : lancé sur tout le périmètre habituel du dépôt. Aucune nouvelle erreur par rapport à l'état initial.
@@ -23,18 +23,17 @@ Première vérification d'un lot : P1 à P4. Tours suivants : **seulement les po
 Une porte sans outil dans le dépôt est notée **N/A**, jamais « OK ».
 
 ### Attribution des échecs
-- [ ] Attribution d'abord par le diff de la vague de corrections (`git diff` entre deux tours) : l'auteur de la correction qui a introduit l'échec ; sinon par fichiers touchés et sortie de la commande.
+- [ ] Attribution d'abord par le diff depuis l'instantané : `git add -A && git diff --cached --stat $snap` (détail : `git diff --cached $snap`) ; l'échec revient à l'auteur du changement qui l'a introduit, y compris un échec dans le code d'un lot précédent apparu après le lot suivant ; sinon par fichiers touchés et sortie de la commande.
 - [ ] Seuls les développeurs en échec sont relancés, avec **un brief de correction par développeur** listant tous ses échecs ; dans une vague, chacun garde des fichiers distincts. Ceux dont la partie est verte ne sont pas relancés.
 - [ ] Un échec impossible à attribuer (ex. conflit entre deux parties) est confié à un seul développeur désigné (l'advisor ne code pas), avec un périmètre élargi explicite dans son brief ; il porte l'échec pour le décompte de l'escalade.
-- [ ] Après les corrections, le tour suivant relance les portes en échec, ou directement la passe finale complète.
+- [ ] Après les corrections, le tour suivant relance les portes en échec (+ P4 allégée), ou directement la passe finale complète.
 
 ## Passe finale complète
-À faire une fois les portes du lot toutes vertes, **après la dernière modification** et avant de conclure VERT.
+À faire **après la dernière modification** et avant de conclure VERT : c'est la vérification du dernier lot (ou du lot unique), ou la passe directe après une vague de corrections.
 
 - [ ] **Toutes** les portes P1 à P5 sont relancées, une par une, sur l'arbre final (pas seulement celles qui avaient échoué), pour attraper les régressions. P4 complète, P5 passée.
-- [ ] Une vérification de lot qui a lancé P1 à P5 sur l'arbre final, sans modification depuis, vaut passe finale (même tour, pas de seconde passe).
 - [ ] Le tour 5 est toujours une passe finale complète.
-- [ ] Si un échec apparaît : retour à la vérification d'un lot (attribution, correction ciblée, relance des portes en échec ou passe finale directe). Chaque passe compte comme un tour.
+- [ ] Si un échec apparaît : retour à la vérification d'un lot (attribution, correction ciblée, relance des portes en échec + P4 allégée ou passe finale directe). Chaque passe compte comme un tour.
 
 ## Anti-triche (contrôlé dans le diff en P4)
 - [ ] Aucun test supprimé, ni ignoré (`skip`, `only`, `xfail`, `@Ignore`…).

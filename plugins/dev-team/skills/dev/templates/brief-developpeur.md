@@ -27,7 +27,7 @@ Pour chacun, la façon de le vérifier est indiquée.
 - Partie confiée à ce développeur : `<périmètre exact (fichiers), si découpage en parties>` — lot `<n>`
 
 ## Vérification ciblée autorisée
-- Commande ciblée sur ta partie : `<ex. compilation des fichiers du lot, fichier de test précis ; « à toi de choisir une commande rapide et ciblée » si inconnue>`
+- Commande ciblée sur ta partie : `<ex. compilation des fichiers de ta partie, fichier de test précis ; « à toi de choisir une commande rapide et ciblée » si inconnue>`
 - Tu ne lances **pas** la suite de tests complète, le lint/typage global ni le build global : l'advisor les lance à la fin du lot, sur l'arbre intégré. Il n'y a pas de recette ni de revue de ta part.
 - Commandes globales du dépôt (pour information, lancées par l'advisor) : tests `<commande>` · lint / typage `<commande>` · build `<commande>`. Une commande absente du dépôt est « N/A », pas à inventer.
 
