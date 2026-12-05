@@ -1485,7 +1485,7 @@ test('the arrow, page and end keys scroll the window last clicked (Herdr)', asyn
   expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeDefined()
   expect(await last('a')).toBe(40 - 1 - 1)
   await ui.key({ key: 'pageup', in: 'grid' })
-  expect(await last('a')).toBeLessThan(40 - 10)
+  expect(await last('a')).toBeLessThan(40 - 8) // une page : les lignes de messages, moins la place du champ (INPUT_ROWS)
   await ui.key({ key: 'home', in: 'grid' })
   expect((await shownOf(ui, 'a'))[0]).toBe(1)
   await ui.key({ key: 'pagedown', in: 'grid' })

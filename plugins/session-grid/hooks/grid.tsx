@@ -4,7 +4,7 @@
 import type { ClientModule } from 'claude-code'
 
 import type { SessionGridProps, SessionGridSession } from '../types'
-import { COLORS, MIN_ROWS, bodyLines, bodyRows, cells, chatWidth, truncate, windowAt } from './layout'
+import { COLORS, INPUT_ROWS, MIN_ROWS, bodyLines, bodyRows, cells, chatWidth, truncate, windowAt } from './layout'
 import type { Cell } from './layout'
 
 type GridState = {
@@ -158,7 +158,13 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   }
 
   const messages = (s: SessionGridSession, c: Cell, rows: number) => {
-    if (s.isHistoryUnavailable) return <Text color={COLORS.dim}>Historique indisponible</Text>
+    if (s.isHistoryUnavailable) {
+      return (
+        <Text color={COLORS.dim} wrap="wrap">
+          {`Historique indisponible${s.historyWhy ? ` : ${s.historyWhy}` : ''}`}
+        </Text>
+      )
+    }
     if (s.messages.length === 0) return <Text color={COLORS.dim}>Aucun message pour l’instant</Text>
     // Every line of the messages, wrapped to the window; the window shows `rows` of them: the
     // end while it follows, else from the line the person scrolled to.
@@ -287,6 +293,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         </Text>
         <Input
           key={`input:${s.id}`}
+          rows={INPUT_ROWS}
           placeholder="Écrire à cette session…"
           submitLabel="envoyer"
           value={kept !== undefined && kept.clears === clears ? kept.text : ''}

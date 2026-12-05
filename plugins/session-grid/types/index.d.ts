@@ -27,6 +27,8 @@ export type SessionGridSession = {
   messages: SessionGridMessage[]
   /** True when neither the API nor the transcript file gave any history. */
   isHistoryUnavailable: boolean
+  /** Pourquoi l'historique n'a pas pu être lu (session distante), quand on le sait. */
+  historyWhy?: string
   origin: SessionGridOrigin
   /** Why nothing can be written to this window ('' when something can). */
   sendNote: string

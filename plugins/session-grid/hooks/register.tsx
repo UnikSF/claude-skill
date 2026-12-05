@@ -131,7 +131,7 @@ type RemoteRow = {
   to: { sessionId: string } | string
 }
 
-type Cached = { status: string; at: number; messages: SessionGridMessage[]; isUnavailable: boolean; size?: number }
+type Cached = { status: string; at: number; messages: SessionGridMessage[]; isUnavailable: boolean; why?: string; size?: number }
 
 /**
  * The windows that passed the filters in force: they stay drawn while those filters hold,
@@ -562,16 +562,19 @@ function cloudMessages(text: string): SessionGridMessage[] {
 const readRemote = async (
   $: Dollar,
   row: RemoteRow,
-): Promise<{ messages: SessionGridMessage[]; isUnavailable: boolean }> => {
+): Promise<{ messages: SessionGridMessage[]; isUnavailable: boolean; why?: string }> => {
+  // ponytail: la raison du refus est affichée telle quelle dans la fenêtre, pour voir ce qui bloque.
+  const failed = (why: unknown) => ({ messages: [], isUnavailable: true, why: clean(String(why ?? '')).slice(0, 160) })
   try {
     const ran = await $.tool.call({ tool: 'ReadCloudSession', session_id: row.sessionId || row.name })
     const { result } = ran
-    if (typeof ran.deny === 'string' || ran.isError === true || !isRecord(result)) throw new Error('unreadable')
-    if (result.ok !== true || typeof result.text !== 'string') throw new Error('unavailable')
+    if (typeof ran.deny === 'string') return failed(`refusé (${ran.deny})`)
+    if (!isRecord(result)) return failed(ran.isError === true ? 'erreur de lecture' : 'réponse vide')
+    if (ran.isError === true || result.ok !== true || typeof result.text !== 'string') return failed(result.text ?? 'erreur de lecture')
 
     return { messages: cloudMessages(result.text), isUnavailable: false }
-  } catch {
-    return { messages: [], isUnavailable: true }
+  } catch (error) {
+    return failed(error instanceof Error ? error.message : error)
   }
 }
 
@@ -719,6 +722,7 @@ const refreshOnce = async ($: Dollar): Promise<void> => {
     ...row,
     messages: fit(got?.messages ?? [], budget),
     isHistoryUnavailable: got?.isUnavailable ?? false,
+    ...(got?.why ? { historyWhy: got.why } : {}),
     ...(questions.has(row.id) ? { questions: questions.get(row.id) } : {}),
   })
   const remoteWindows = await Promise.all(
@@ -738,7 +742,7 @@ const refreshOnce = async ($: Dollar): Promise<void> => {
       let got = transcripts.get(one.key)
       if (got === undefined || (now > 0 && now - got.at >= REMOTE_HISTORY_MS)) {
         const history = await readRemote($, one)
-        got = { status: one.status, at: now, messages: history.messages, isUnavailable: history.isUnavailable }
+        got = { status: one.status, at: now, messages: history.messages, isUnavailable: history.isUnavailable, why: history.why }
         transcripts.set(one.key, got)
         const asked = askedIn(history.messages)
         if (asked === undefined) questions.delete(one.key)

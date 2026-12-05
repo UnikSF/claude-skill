@@ -201,7 +201,10 @@ export function bodyLines(messages: SessionGridMessage[], width: number): BodyLi
 /** Largeur à laquelle une fenêtre de `w` colonnes coupe ses messages : les bulles en prennent les 4/5. */
 export const chatWidth = (w: number): number => Math.max(8, Math.floor((w - 4) * 0.8))
 
-export const bodyRows = (h: number, hasInput: boolean): number => Math.max(0, h - 2 - 1 - (hasInput ? 2 : 1))
+/** Lignes du champ d'écriture d'une fenêtre : au-delà, le texte défile dedans. */
+export const INPUT_ROWS = 3
+
+export const bodyRows = (h: number, hasInput: boolean): number => Math.max(0, h - 2 - 1 - (hasInput ? 1 + INPUT_ROWS : 1))
 
 /** At most `max` characters, the last one an ellipsis when something was cut. */
 export function truncate(text: string, max: number): string {
