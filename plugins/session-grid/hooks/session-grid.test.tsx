@@ -2171,3 +2171,20 @@ test('glisser dans les messages d’une fenêtre la fait défiler (l’app ne do
   expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeUndefined()
   await ui.unmount()
 })
+
+test('la colonne de défilement : tout en haut, une page, trois lignes, et retour à la fin', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  for (const reg of ids('a', 'b')) w.addSession(reg)
+  w.transcript('a', numbered('a', 40))
+  const ui = await openGrid($, 'desktop', GRID)
+  for (const key of ['top', 'pgup', 'up', 'down', 'pgdn', 'end']) expect(await ui.find({ key: `bar:${key}:a`, in: 'grid' })).toBeDefined()
+  await ui.press({ key: 'bar:up:a' })
+  // trois lignes plus haut, et la ligne « ↓ » qui en prend une
+  expect((await ui.find({ key: 'end:a', in: 'grid' }))?.text).toContain('4 lignes')
+  await ui.press({ key: 'bar:top:a' })
+  expect(await shownOf(ui, 'a')).toContain(1)
+  await ui.press({ key: 'bar:end:a' })
+  expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeUndefined()
+  await ui.unmount()
+})

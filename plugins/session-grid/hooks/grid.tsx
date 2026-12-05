@@ -414,6 +414,33 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     )
   }
 
+  /**
+   * La colonne de défilement, à droite des messages : tout en haut, une page, trois lignes, puis
+   * vers le bas. Le bureau n'envoie à la grille ni la molette ni les clics : ces boutons, si.
+   */
+  const scrollBar = (s: SessionGridSession, c: Cell, rows: number) => {
+    if (s.isHistoryUnavailable || s.messages.length === 0) return null
+    const go = (by: number | 'end') => () => surface.post(by === 'end' ? { type: 'scroll', id: s.id, to: 'end' } : { type: 'scroll', id: s.id, by })
+    const all = [
+      { key: 'top', label: '⤒', by: -100000 },
+      { key: 'pgup', label: '⇞', by: -page(s, c) },
+      { key: 'up', label: '↑', by: -3 },
+      { key: 'down', label: '↓', by: 3 },
+      { key: 'pgdn', label: '⇟', by: page(s, c) },
+      { key: 'end', label: '⤓', by: 'end' as const },
+    ]
+    // Peu de place : les pages et les bouts d'abord.
+    const shown = rows >= 6 ? all : rows >= 4 ? all.filter(one => one.key !== 'up' && one.key !== 'down') : all.filter(one => one.key === 'pgup' || one.key === 'pgdn')
+
+    return (
+      <Box flexDirection="column" justifyContent="space-between" width={2}>
+        {shown.map(one => (
+          <Button key={`bar:${one.key}:${s.id}`} plain label={one.label} onPress={go(one.by)} />
+        ))}
+      </Box>
+    )
+  }
+
   const card = (s: SessionGridSession, c: Cell) => {
     const isMinimized = props.minimized.includes(s.id) && maximized !== s.id
     const state_ = state()
@@ -443,8 +470,11 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
       >
         {title(s, c)}
         {!isMinimized && (
-          <Box flexGrow={1} flexDirection="column" justifyContent="flex-end" paddingX={1} overflow="hidden">
-            {messages(s, c, rows)}
+          <Box flexGrow={1} flexDirection="row" overflow="hidden">
+            <Box flexGrow={1} flexDirection="column" justifyContent="flex-end" paddingX={1} overflow="hidden">
+              {messages(s, c, rows)}
+            </Box>
+            {scrollBar(s, c, rows)}
           </Box>
         )}
         {hasPopup && popup(s, c)}
