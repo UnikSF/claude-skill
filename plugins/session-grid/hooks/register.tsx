@@ -649,7 +649,10 @@ const readRemote = async (
 
     return { messages: cloudMessages(result.text), isUnavailable: false }
   } catch (error) {
-    return failed(error instanceof Error ? error.message : error)
+    const why = error instanceof Error ? error.message : String(error)
+    // Sans outil de lecture des sessions distantes (ReadCloudSession), rien ne lit une session d'une autre machine.
+    if (/no tool named/i.test(why)) return failed('cette session tourne ailleurs et cette session-ci n’a pas d’outil pour lire son historique ; vous pouvez quand même lui écrire')
+    return failed(why)
   }
 }
 
@@ -1236,6 +1239,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
   ]
 
   return (
+    <Box flexDirection="column">
     <Box flexDirection="column" height={rows}>
       <Box paddingX={1} gap={2}>
         <Text bold color={COLORS.accent}>
@@ -1296,6 +1300,9 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
         </Text>
       </Box>
       {body}
+    </Box>
+    {/* ponytail: une ligne de trop rend le panneau « défilable » : sinon l'app n'envoie pas la molette (ui.scroll), que les hooks détournent vers la fenêtre sous la souris. */}
+    <Box height={1} />
     </Box>
   )
 }
@@ -1360,16 +1367,17 @@ export const register: Register = on => {
   on('ui.scroll', { requestId: PANE }, async ($, e, next) => {
     const { pointer } = e
     await dbg($, `ui.scroll by=${e.by} offset=${e.offset} body=${e.bodyRows} content=${e.contentRows} pointer=${JSON.stringify(pointer)} hovered=${hovered} header=${geom.header}`)
-    if (pointer === undefined) return next(e)
+    // Le panneau lui-même ne bouge jamais : les touches font défiler la fenêtre cliquée (grid.tsx).
+    if (pointer === undefined) return {}
     try {
       const { laid } = placed(await read($, sessionsAtom), await read($, layoutAtom), await read($, filtersAtom))
       const id = (hovered !== '' && laid.some(c => c.id === hovered) ? hovered : undefined) ?? windowAt(laid, pointer.column, pointer.row - geom.header)
-      if (id === undefined) return next(e)
+      if (id === undefined) return {}
       await scrollWindow($, id, e.by * WHEEL_LINES)
 
       return {}
     } catch {
-      return next(e)
+      return {}
     }
   })
 

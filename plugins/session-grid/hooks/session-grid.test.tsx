@@ -1448,7 +1448,7 @@ test('the wheel scrolls the window under the pointer and no other (Herdr)', asyn
   await ui.unmount()
 })
 
-test('a wheel over no window, or with no pointer, is left to the engine', async ($, on) => {
+test('a wheel over no window, or the keys, never move the pane itself (it has one spare row to get the wheel)', async ($, on) => {
   const w = world(on)
   mock.clock(on, CLOCK)
   for (const reg of ids('a', 'b')) w.addSession(reg)
@@ -1463,14 +1463,14 @@ test('a wheel over no window, or with no pointer, is left to the engine', async 
   })
   await wheel($, -1, { column: 400, row: 5 })
   await wheel($, 1)
-  expect(w.scrollNext).toBe(3)
+  expect(w.scrollNext).toBe(0)
   expect(await shownOf(ui, 'a')).toEqual(before)
   // Another pane is none of its business.
   await $.ui.scroll({
     component: 'Pane', requestId: 'other', offset: 0, by: -1, bodyRows: 34, contentRows: 34,
     origin: { kind: 'person' }, pointer: { column: 10, row: 5 },
   })
-  expect(w.scrollNext).toBe(4)
+  expect(w.scrollNext).toBe(1)
   await ui.unmount()
 })
 
@@ -1982,9 +1982,9 @@ test('the wheel and the drag find the right window under the filters, with a hid
   expect(w.scrollNext).toBe(0)
   expect(await ui.find({ key: 'end:b', in: 'grid' })).toBeDefined()
   expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeUndefined()
-  // The pane's own rows above the grid are not a window.
+  // The pane's own rows above the grid are not a window, and the pane does not move.
   await wheel($, -1, { column: 60, row: -1 }, true)
-  expect(w.scrollNext).toBe(1)
+  expect(w.scrollNext).toBe(0)
 
   // The drag runs in the grid's own cells: a's title bar onto b.
   await ui.pointer({ type: 'down', x: 5, y: 1, button: 'left' })

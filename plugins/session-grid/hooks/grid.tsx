@@ -365,7 +365,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     )
   }
 
-  const footer = (s: SessionGridSession) => {
+  const footer = (s: SessionGridSession, c: Cell) => {
     if (s.isHost) return <Text color={COLORS.dim}>cette session — pas d’envoi à soi-même</Text>
     if (s.sendNote !== '') {
       return (
@@ -389,7 +389,8 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
           <Input
             key={`input:${s.id}`}
             rows={INPUT_ROWS}
-            placeholder="Écrire à cette session…"
+            // ponytail: le champ du bureau prend la largeur de son texte d'attente : des espaces insécables l'étirent à la fenêtre.
+            placeholder={`Écrire à cette session…${' '.repeat(Math.max(0, c.w - 36))}`}
             submitLabel="envoyer"
             value={kept !== undefined && kept.clears === clears ? kept.text : ''}
             onInput={value => {
@@ -441,7 +442,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         {hasPopup && popup(s, c)}
         {!isMinimized && (
           <Box paddingX={1} flexDirection="column">
-            {footer(s)}
+            {footer(s, c)}
           </Box>
         )}
       </Box>
