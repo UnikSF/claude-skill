@@ -94,8 +94,6 @@ const scrollAtom = atom({ plugin: 'session-grid', key: 'scroll' } as const, {})
 
 /** Whether the grid shows in the chat, in the band above the prompt (/sessions turns it on and off). Kept in the store. */
 const bandAtom = atom({ plugin: 'session-grid', key: 'band' } as const, false)
-/** Lignes que prend la scène du fouet au-dessus de la grille (image et ligne de compteurs). */
-const WHIP_ROWS = 7
 /** What the top of the grid filters the windows by; kept in the store as `filters`. */
 const filtersAtom = atom({ plugin: 'session-grid', key: 'filters' } as const, {
   status: 'all',
@@ -1195,7 +1193,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
   )
 }
 
-import { drawWhip, isWhipOff, registerWhip, startWhip, whip } from './whip'
+import { isWhipOff, registerWhip, startWhip, whip } from './whip'
 import { BOSS_H, TICK_MS, buddySpot, isMouthOpen, newBoss, stepBoss, whipPose, whippedOf } from './boss'
 import type { Boss } from './boss'
 import { BUDDY_SCALE, CHEF_H, CHEF_W, TINY_SCALE, buddySvg, chefSvg } from './whip-sprites'
@@ -1266,20 +1264,7 @@ export const register: Register = on => {
     }
   })
 
-  // Le panneau : la scène du fouet en haut (sauf /whip off), la grille dessous.
-  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
-    const isFull = e.props.placement === 'full' || e.props.placement === 'dock'
-    const scene = isFull ? await drawWhip($, e) : null
-    const rows = Math.max(e.props.scroll.bodyRows - (scene === null ? 0 : WHIP_ROWS), 6)
-    const grid = await drawGrid($, e, e.props.bodyColumns, rows, e.props.placement)
-    if (scene === null) return grid
-    const { Box } = $.ui.resolve(e)
-
-    return (
-      <Box flexDirection="column">
-        {scene}
-        {grid}
-      </Box>
-    )
-  })
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) =>
+    drawGrid($, e, e.props.bodyColumns, Math.max(e.props.scroll.bodyRows, 6), e.props.placement),
+  )
 }

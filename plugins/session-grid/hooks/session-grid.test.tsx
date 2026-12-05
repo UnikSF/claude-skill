@@ -988,7 +988,7 @@ const BAND = {
   props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 24, bodyColumns: 100, scroll: { offset: 0, bodyRows: 23 }, view: {} },
 } as const
 
-test('/sessions opens the grid over the whole window, the whip scene on top, and nothing above the prompt', async ($, on) => {
+test('/sessions opens the grid over the whole window, the chef and buddies on it, and nothing above the prompt', async ($, on) => {
   const w = world(on)
   const clock = mock.clock(on, CLOCK)
   w.addSession({ id: 'one', name: 'One' })
@@ -1005,7 +1005,7 @@ test('/sessions opens the grid over the whole window, the whip scene on top, and
   expect(w.opened).toMatchObject([{ placement: 'full' }])
   const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
   await ui.resize({ columns: 100, rows: 30, in: 'grid' })
-  expect(await ui.find({ type: 'Svg' })).toBeDefined()
+  expect(await ui.find({ key: 'whip-hitbox' })).toBeUndefined()
   expect(await ui.find({ type: 'Client', key: 'grid' })).toBeDefined()
   // un buddy par fenêtre, et le chef après son premier pas
   expect(await ui.find({ key: 'buddy:one' })).toBeDefined()
