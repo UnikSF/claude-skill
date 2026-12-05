@@ -562,6 +562,9 @@ function parseRemote(ran: { text?: unknown; result?: unknown }): RemoteRow[] | n
   return isReadable ? found.filter((one, at) => found.findIndex(other => other.key === one.key) === at) : null
 }
 
+/** Why the remote and cloud sessions could not be listed ('' : they could). */
+let remoteWhy = ''
+
 /** The engine's list of remote and cloud sessions, asked again after REMOTE_MS; a failed ask keeps the last list. */
 const listRemote = async ($: Dollar, now: number): Promise<void> => {
   if (now > 0 ? now - remoteAt < REMOTE_MS : remoteAt !== -Infinity) return
@@ -569,11 +572,17 @@ const listRemote = async ($: Dollar, now: number): Promise<void> => {
   try {
     const ran = await $.tool.call({ tool: 'ListAgents' })
     const rows = typeof ran.deny === 'string' || ran.isError === true ? null : parseRemote(ran)
-    if (rows === null) return
+    if (rows === null) {
+      remoteWhy = typeof ran.deny === 'string' ? `refusé (${clean(ran.deny).slice(0, 80)})` : 'réponse illisible'
+      return
+    }
     remoteRows = rows
     hasRemote = true
-  } catch {
-    // the last list stays
+    remoteWhy = ''
+  } catch (error) {
+    // the last list stays; the summary says why there is none
+    const why = error instanceof Error ? error.message : String(error)
+    remoteWhy = /no tool named/i.test(why) ? 'pas d’outil ListAgents dans cette session' : clean(why).slice(0, 80)
   }
 }
 
@@ -1171,7 +1180,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
   const count = (n: number, word: string) => `${n} ${word}${n > 1 ? 's' : ''}`
   const offline = await read($, offlineAtom)
   const total = count(sessions.length, 'session')
-  const summary = `${isFilter ? `${count(visible.length, 'affichée')} / ` : ''}${total} · ${count(hidden.length, 'masquée')}${offline > 0 ? ` · ${offline} hors ligne` : ''}`
+  const summary = `${isFilter ? `${count(visible.length, 'affichée')} / ` : ''}${total} · ${count(hidden.length, 'masquée')}${offline > 0 ? ` · ${offline} hors ligne` : ''}${remoteWhy !== '' ? ` · Remote/Cloud indisponibles : ${remoteWhy}` : ''}`
   if (placement !== 'full' && placement !== 'dock' && placement !== 'inline') {
     return <Text>{summary}</Text>
   }
