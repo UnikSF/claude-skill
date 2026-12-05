@@ -291,20 +291,23 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         <Text color={fb?.state === 'error' ? COLORS.error : COLORS.idle} wrap="truncate-end">
           {note}
         </Text>
-        <Input
-          key={`input:${s.id}`}
-          rows={INPUT_ROWS}
-          placeholder="Écrire à cette session…"
-          submitLabel="envoyer"
-          value={kept !== undefined && kept.clears === clears ? kept.text : ''}
-          onInput={value => {
-            const now = state()
-            surface.setState({ ...now, typed: { ...now.typed, [s.id]: { text: value, clears } } })
-          }}
-          onSubmit={value => {
-            if (value.trim() !== '') surface.post({ type: 'send', id: s.id, text: value })
-          }}
-        />
+        {/* Le champ prend toute la largeur de la fenêtre. */}
+        <Box width="100%" flexGrow={1}>
+          <Input
+            key={`input:${s.id}`}
+            rows={INPUT_ROWS}
+            placeholder="Écrire à cette session…"
+            submitLabel="envoyer"
+            value={kept !== undefined && kept.clears === clears ? kept.text : ''}
+            onInput={value => {
+              const now = state()
+              surface.setState({ ...now, typed: { ...now.typed, [s.id]: { text: value, clears } } })
+            }}
+            onSubmit={value => {
+              if (value.trim() !== '') surface.post({ type: 'send', id: s.id, text: value })
+            }}
+          />
+        </Box>
       </Box>
     )
   }

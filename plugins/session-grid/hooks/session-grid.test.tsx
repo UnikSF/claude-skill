@@ -732,6 +732,9 @@ test('no history gives a notice, the other windows are fine (CA17)', async ($, o
     JSON.stringify({ type: 'assistant', isSidechain: true, message: { role: 'assistant', content: 'side' } }),
     JSON.stringify({ type: 'user', isMeta: true, message: { role: 'user', content: 'meta' } }),
     JSON.stringify({ type: 'attachment', message: { role: 'user', content: 'attached' } }),
+    // ce que la grille envoie : en tête de tour (ligne méta) et pendant un tour (pièce jointe)
+    JSON.stringify({ type: 'user', isMeta: true, message: { role: 'user', content: 'Another session sent:\n<cross-session-message from="x">\nsent from the grid\n</cross-session-message>' } }),
+    JSON.stringify({ type: 'attachment', attachment: { type: 'queued_command', prompt: '<cross-session-message from="x">\nsent mid-turn\n</cross-session-message>' } }),
   ]
   w.files.set(`${HOME}/.claude/projects/C--work-d/d.jsonl`, `${'x'.repeat(70000)}\n${rows.join('\n')}\n`)
   const ui = await openGrid($)
@@ -741,6 +744,8 @@ test('no history gives a notice, the other windows are fine (CA17)', async ($, o
   expect(all).toContain('only c')
   expect(all).toContain('from the file')
   expect(all).toContain('file answer')
+  expect(all).toContain('sent from the grid')
+  expect(all).toContain('sent mid-turn')
   for (const nope of ['cut at the e', 'side', 'meta', 'attached', 'xxxx']) expect(all).not.toContain(nope)
   for (const id of ['a', 'b', 'c', 'd']) expect(await ui.find({ key: `win:${id}`, in: 'grid' })).toBeDefined()
   expect(await ui.find({ key: 'input:a', in: 'grid' })).toBeDefined()

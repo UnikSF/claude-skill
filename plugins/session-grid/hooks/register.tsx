@@ -206,6 +206,17 @@ function toMessage(role: unknown, text: unknown): SessionGridMessage | undefined
   return { role, text: cut(line, MAX_MESSAGE) }
 }
 
+const PEER = /<cross-session-message[^>]*>\n?([\s\S]*?)\n?<\/cross-session-message>/
+
+/** Le texte d'un message d'une autre session : en tête de tour (ligne méta) ou arrivé pendant un tour (pièce jointe). */
+function peerText(row: Record<string, unknown>): string | undefined {
+  const attached = isRecord(row.attachment) && row.attachment.type === 'queued_command' ? row.attachment.prompt : undefined
+  const meta = row.type === 'user' && row.isMeta === true && isRecord(row.message) ? row.message.content : undefined
+  const raw = typeof attached === 'string' ? attached : typeof meta === 'string' ? meta : undefined
+
+  return raw === undefined ? undefined : PEER.exec(raw)?.[1]
+}
+
 /** The input fields that say best what a call does, in the order they are looked for. */
 const SUMMARY_KEYS = ['command', 'file_path', 'pattern', 'url', 'query', 'path', 'description', 'prompt']
 
@@ -355,8 +366,15 @@ const readTail = async ($: Dollar, home: string, entry: Entry): Promise<SessionG
     for (const line of lines) {
       try {
         const row: unknown = JSON.parse(line)
-        if (!isRecord(row) || !isRecord(row.message)) continue
-        if (row.isSidechain === true || row.isMeta === true) continue
+        if (!isRecord(row) || row.isSidechain === true) continue
+        // Un message envoyé depuis la grille (ou une autre session) : rangé à part par le moteur, montré comme le vôtre.
+        const peer = peerText(row)
+        if (peer !== undefined) {
+          const message = toMessage('user', peer)
+          if (message !== undefined && out[out.length - 1]?.text !== message.text) out.push(message)
+          continue
+        }
+        if (!isRecord(row.message) || row.isMeta === true) continue
         if (row.type !== 'user' && row.type !== 'assistant') continue
         const { content } = row.message
         // Anything the person sends after a question answers it.
