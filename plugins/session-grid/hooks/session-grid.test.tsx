@@ -2182,6 +2182,14 @@ test('la colonne de défilement : tout en haut, une page, trois lignes, et retou
   await ui.press({ key: 'bar:up:a' })
   // trois lignes plus haut, et la ligne « ↓ » qui en prend une
   expect((await ui.find({ key: 'end:a', in: 'grid' }))?.text).toContain('4 lignes')
+  // chaque appui bouge, dans les deux sens, d'après ce que la grille montre
+  await ui.press({ key: 'bar:up:a' })
+  expect((await ui.find({ key: 'end:a', in: 'grid' }))?.text).toContain('7 lignes')
+  await ui.press({ key: 'bar:down:a' })
+  expect((await ui.find({ key: 'end:a', in: 'grid' }))?.text).toContain('4 lignes')
+  await ui.press({ key: 'bar:down:a' })
+  expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeUndefined()
+  await ui.press({ key: 'bar:up:a' })
   await ui.press({ key: 'bar:top:a' })
   expect(await shownOf(ui, 'a')).toContain(1)
   await ui.press({ key: 'bar:end:a' })

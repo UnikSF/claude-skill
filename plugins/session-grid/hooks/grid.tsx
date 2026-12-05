@@ -35,6 +35,8 @@ const DOUBLE_MS = 400
 let lastDown: { id: string; at: number } | undefined
 /** A drag in a window's messages: the window and the row the pointer is at, in fractions of a row. */
 let pan: { id: string; y: number } | undefined
+/** Ce que chaque fenêtre montre au dernier dessin : sa ligne du haut et la plus basse possible. */
+const viewOf = new Map<string, { top: number; max: number }>()
 
 /** Bulles façon messagerie : grises à gauche (l'agent), bleues à droite (vous). */
 const BUBBLES = {
@@ -202,6 +204,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     })
     const max = Math.max(0, lines.length - rows)
     const top = Math.min(props.scroll[s.id] ?? max, max)
+    viewOf.set(s.id, { top, max })
     const isBehind = top < max
     const shown = lines.slice(top, top + (isBehind ? Math.max(0, rows - 1) : rows))
     const below = lines.length - (top + shown.length)
@@ -420,7 +423,13 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
    */
   const scrollBar = (s: SessionGridSession, c: Cell, rows: number) => {
     if (s.isHistoryUnavailable || s.messages.length === 0) return null
-    const go = (by: number | 'end') => () => surface.post(by === 'end' ? { type: 'scroll', id: s.id, to: 'end' } : { type: 'scroll', id: s.id, by })
+    // La grille seule sait ce qu'elle montre : elle envoie la ligne du haut voulue, pas un décalage
+    // que les hooks recalculeraient avec une autre hauteur (ce qui bloquait le défilement par moments).
+    const go = (by: number | 'end') => () => {
+      const view = viewOf.get(s.id)
+      const top = by === 'end' || view === undefined ? undefined : Math.max(0, Math.min(view.top, view.max) + by)
+      surface.post(top === undefined || view === undefined || top >= view.max ? { type: 'scroll', id: s.id, to: 'end' } : { type: 'scroll', id: s.id, top })
+    }
     const all = [
       { key: 'top', label: '⤒', by: -100000 },
       { key: 'pgup', label: '⇞', by: -page(s, c) },

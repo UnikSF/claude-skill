@@ -1014,15 +1014,22 @@ const act = async ($: Dollar, data: unknown): Promise<void> => {
     // Déplier ou replier un appel ou une réflexion ; `key` vient de la grille, non fiable.
     const { key } = data
     if (typeof key !== 'string' || key === '' || key.length > 200) return
-    return update($, expandedAtom, all => {
+    await update($, expandedAtom, all => {
       const now = all[id] ?? []
       const next = now.includes(key) ? now.filter(one => one !== key) : [...now, key].slice(-50)
 
       return { ...all, [id]: next }
     })
+    return
   }
   if (data.type === 'scroll') {
     if (data.to === 'end') return scrollWindow($, id, 'end')
+    // La ligne du haut choisie par la grille, qui connaît sa propre hauteur.
+    if (typeof data.top === 'number' && Number.isInteger(data.top) && data.top >= 0 && data.top <= 100000) {
+      const top = data.top
+      await update($, scrollAtom, all => ({ ...all, [id]: top }))
+      return
+    }
     if (typeof data.by === 'number' && Number.isFinite(data.by)) {
       return scrollWindow($, id, Math.max(-100000, Math.min(100000, Math.round(data.by))))
     }
