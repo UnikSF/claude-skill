@@ -1200,15 +1200,15 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
     const chef = e.surface === 'desktop' ? await drawChef($, e) : null
     if (chef !== null && !(await isWhipOff($))) grid.whipped = whippedOf(boss)
     if (e.surface === 'desktop') grid.isDesktop = true
-    body =
-      chef === null ? (
+    // Sur le bureau, la grille est sur la case à chasse fixe : une ligne de texte y fait une case, comme ses
+    // calculs de lignes le supposent. Sans elle, une ligne est plus haute qu'une case : la fenêtre croit tout
+    // tenir, coupe le haut, et rien ne défile.
+    body = (
+      <Box mono={e.surface === 'desktop' ? true : undefined} position="relative" flexGrow={1} flexDirection="column">
         <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
-      ) : (
-        <Box position="relative" flexGrow={1} flexDirection="column">
-          <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
-          {chef}
-        </Box>
-      )
+        {chef}
+      </Box>
+    )
   } else if (visible.length > 0) {
     body = <Text color={COLORS.dim}>{visible.map(one => `${one.name} (${one.status})`).join(', ')}</Text>
   }
