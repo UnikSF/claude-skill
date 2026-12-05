@@ -991,9 +991,22 @@ const openInApp = async ($: Dollar, id: string): Promise<void> => {
   }
 }
 
+const debugLines: string[] = []
+
 /** What the grid, or a button of the top bar, asks for. `data` is untrusted. */
 const act = async ($: Dollar, data: unknown): Promise<void> => {
   if (!isRecord(data) || typeof data.type !== 'string' || typeof data.id !== 'string') return
+  // ponytail: diagnostic provisoire du glisser.
+  if (data.type === 'debug' && typeof data.text === 'string') {
+    debugLines.push(`${new Date().toISOString().slice(11, 23)} ${data.text.slice(0, 300)}`)
+    try {
+      const home = await homeOf($)
+      if (home !== undefined) await $.fs.write(`${home}/.claude/session-grid-debug.log`, debugLines.slice(-300).join('\n'))
+    } catch {
+      // le journal ne compte pas
+    }
+    return
+  }
   const { id } = data
   const session = (await read($, sessionsAtom)).find(one => one.id === id)
   if (session === undefined) return
