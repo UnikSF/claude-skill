@@ -12,7 +12,11 @@ Dans Claude Code :
 /plugin install pc-insomnia@uniksf-skills
 /plugin install cuisine@uniksf-skills
 /plugin install cesi@uniksf-skills
+/plugin install session-grid@uniksf-skills
+/plugin install token-whip@uniksf-skills
 ```
+
+Sur chaque PC, `scripts/hook-local.sh` du dépôt UnikSF/claude-memory (hook SessionStart) installe tout seul les plugins de `marketplace.json` qui manquent.
 
 ## Plugins
 
@@ -66,6 +70,14 @@ Skill `stock-cuisine` : menus, plans batch cooking et listes de courses (drive E
 - `prosit` : rédige le Cahier d'Études et de Recherche (CER) d'un prosit CESI dans Notion à partir d'une page Scenari (`/prosit <url>`, `/prosit cer`, `/prosit script`). Sa configuration (identifiants des pages Notion parentes) n'est pas versionnée : elle se lit dans `~/.claude/skills-data/prosit/config.json` (repli sur `config.json` dans le dossier du skill). Copier `skills/prosit/config.exemple.json` à cet endroit et remplacer les valeurs factices.
 - `relais-cesi` : relais du générateur de questions CESI. Il dépend d'outils locaux situés dans `%USERPROFILE%/relais-cesi`, qui ne sont pas fournis par ce plugin.
 
+### `session-grid`
+
+Mod (panneau) : `/sessions` ouvre une grille plein écran où chaque session Claude Code en cours est une fenêtre qu'on peut réduire, agrandir, réordonner, masquer et à laquelle on peut écrire.
+
+### `token-whip`
+
+Mod cosmétique : une scène pixel-art au-dessus du prompt (un gant fouette une mascotte pendant que Claude travaille, compteurs parodiques). Commande `/whip` (`on`, `off`, `mute`, `unmute`). Détails dans [plugins/token-whip/README.md](plugins/token-whip/README.md).
+
 ## Structure
 
 ```
@@ -97,4 +109,21 @@ plugins/
     .gitignore
     skills/prosit/
     skills/relais-cesi/
+  session-grid/
+    .claude-plugin/plugin.json
+    hooks/hooks.json
+    hooks/register.tsx
+    hooks/grid.tsx, layout.ts, boss.ts
+    hooks/session-grid.test.tsx
+    assets/whip.wav
+    types/index.d.ts
+  token-whip/
+    .claude-plugin/plugin.json
+    hooks/hooks.json
+    hooks/register.tsx
+    hooks/hitbox.tsx, logic.ts, sprites.ts
+    hooks/whip.test.ts
+    assets/whip.wav
+    tools/make-whip.mjs
+    types/index.d.ts
 ```

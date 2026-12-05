@@ -1,0 +1,359 @@
+// Pure logic of the grid: no `$`, no elements. Shared by the hooks module
+// (arrangement, persistence) and the grid's surface module (geometry).
+import type { SessionGridFilters, SessionGridLayout, SessionGridMessage } from '../types'
+
+export type Layout = SessionGridLayout
+
+/** A window's rectangle, in the grid region's cells. */
+export type Cell = { id: string; x: number; y: number; w: number; h: number }
+
+/** The one dark palette of the grid and of its top bar. */
+export const COLORS = {
+  card: '#15171c',
+  bar: '#20232b',
+  border: '#343946',
+  accent: '#d97757',
+  text: '#d6d9e0',
+  dim: '#8a91a3',
+  user: '#8fb4ff',
+  idle: '#4cc38a',
+  busy: '#e8a33d',
+  error: '#f0656d',
+  remote: '#b79cff',
+  cloud: '#4fc3e8',
+} as const
+
+/** A window that is only its title bar: border, one row, border. */
+export const MIN_ROWS = 3
+/** Narrower than this, a column is dropped from the grid. */
+export const MIN_CELL_COLUMNS = 28
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const unique = (ids: string[]): string[] =>
+  ids.filter((id, at) => ids.indexOf(id) === at)
+
+const toggle = (ids: string[], id: string): string[] =>
+  ids.includes(id) ? ids.filter(one => one !== id) : [...ids, id]
+
+/** One line of plain text: control characters and runs of blanks become one space. */
+export function clean(text: string): string {
+  return text
+    .replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export type Filters = SessionGridFilters
+
+/** No filter: every session is drawn. */
+export const NO_FILTERS: Filters = { status: 'all', origin: 'all', cwd: '', query: '' }
+
+/** Whatever the store, a pick or a field gave, as filters: a value of the wrong kind is the default one. */
+export function parseFilters(value: unknown): Filters {
+  if (!isRecord(value)) return { ...NO_FILTERS }
+  const { status, origin, cwd, query } = value
+
+  return {
+    status: status === 'busy' || status === 'idle' ? status : 'all',
+    origin: origin === 'local' || origin === 'remote' || origin === 'cloud' ? origin : 'all',
+    cwd: typeof cwd === 'string' ? clean(cwd).slice(0, 500) : '',
+    // Blanks are kept: a field redrawn without the space just typed would not take a second word.
+    query: typeof query === 'string' ? query.replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' ').slice(0, 100) : '',
+  }
+}
+
+/** Without case and without accents, for a search. */
+export function fold(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+}
+
+export function isFiltering(filters: Filters): boolean {
+  return filters.status !== 'all' || filters.origin !== 'all' || filters.cwd !== '' || fold(filters.query).trim() !== ''
+}
+
+/** What a filter looks at in a session. */
+export type Filterable = { name: string; cwd: string; status: string; origin: string }
+
+/** All the filters at once (AND). A session with no folder (remote, cloud) is in only when no folder is picked. */
+export function matchesFilters(filters: Filters, one: Filterable): boolean {
+  if (filters.status !== 'all' && one.status !== filters.status) return false
+  if (filters.origin !== 'all' && one.origin !== filters.origin) return false
+  if (filters.cwd !== '' && !(one.origin === 'local' && one.cwd === filters.cwd)) return false
+  const query = fold(filters.query).trim()
+
+  return query === '' || fold(one.name).includes(query) || fold(one.cwd).includes(query)
+}
+
+/** The folders of the local sessions, a short name for each (two more segments where names collide); the picked one stays listed. */
+export function projectOptions(sessions: Filterable[], picked: string): { value: string; label: string }[] {
+  const cwds = [...new Set(sessions.flatMap(one => (one.origin === 'local' && one.cwd !== '' ? [one.cwd] : [])))]
+  if (picked !== '' && !cwds.includes(picked)) cwds.push(picked)
+  const parts = (cwd: string) => cwd.split(/[\\/]/).filter(Boolean)
+  const last = (cwd: string) => parts(cwd).pop() ?? cwd
+
+  return cwds
+    .map(cwd => ({
+      value: cwd,
+      label: cwds.filter(other => last(other) === last(cwd)).length > 1 ? parts(cwd).slice(-2).join('/') : last(cwd),
+    }))
+    .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))
+}
+
+/** Columns the two rows of filters take, as the pane draws them: when narrower, a row wraps. */
+const PILLS_WIDTH = 94
+const SEARCH_WIDTH = 70
+
+/**
+ * Rows the pane draws above the grid: the title bar, the filters (a row each
+ * for the pills and for the pick and the search, more when `columns` is
+ * narrow), the hidden windows' buttons when there are some, the help line.
+ * The one place that counts them: the pane's height for the grid, and the
+ * pointer's row to a window, both come from it.
+ */
+export function headerRows(columns: number, hasHidden: boolean): number {
+  const width = Math.max(1, Math.floor(columns))
+
+  return 1 + Math.ceil(PILLS_WIDTH / width) + Math.ceil(SEARCH_WIDTH / width) + (hasHidden ? 1 : 0) + 1
+}
+
+/** One message, line breaks kept: control characters dropped, long runs of blanks squeezed, at most one empty line in a row. */
+export function cleanBlock(text: string): string {
+  return text
+    .replace(/\r\n?/g, '\n')
+    .replace(/\t/g, '  ')
+    .replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, ' ')
+    .split('\n')
+    .map(line => line.replace(/ {9,}/g, ' ').trimEnd())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+/** At most `max` characters, then a mark saying the rest is not shown. */
+export function cut(text: string, max: number): string {
+  if (text.length <= max) return text
+  let end = Math.max(0, max)
+  const last = text.charCodeAt(end - 1)
+  if (last >= 0xd800 && last <= 0xdbff) end -= 1
+
+  return `${text.slice(0, end)} … [tronqué]`
+}
+
+/** The lines `text` takes in `width` columns: cut at blanks, a word longer than a line cut where it must. */
+export function wrapLine(text: string, width: number): string[] {
+  const room = Math.max(1, Math.floor(width))
+  if (text.length <= room) return [text]
+  const out: string[] = []
+  let line = ''
+  for (let word of text.split(' ')) {
+    while (word.length > room) {
+      if (line !== '') out.push(line)
+      let end = room
+      const last = word.charCodeAt(end - 1)
+      if (last >= 0xd800 && last <= 0xdbff && end > 1) end -= 1
+      out.push(word.slice(0, end))
+      word = word.slice(end)
+      line = ''
+    }
+    if (line === '') line = word
+    else if (line.length + 1 + word.length <= room) line += ` ${word}`
+    else {
+      out.push(line)
+      line = word
+    }
+  }
+  out.push(line)
+
+  return out
+}
+
+/** One row of a window's body, with the role that tells how to colour it. */
+export type BodyLine = { text: string; role: SessionGridMessage['role'] }
+
+const MARKS = { user: '> ', assistant: '● ', tool: '⏺ ' } as const
+
+/**
+ * What a window shows of its messages, as a terminal would: every message in
+ * full, a mark on its first row, wrapped to `width` columns (the window's
+ * inside), the rows after it indented under the text.
+ */
+export function bodyLines(messages: SessionGridMessage[], width: number): BodyLine[] {
+  const out: BodyLine[] = []
+  for (const message of messages) {
+    let isFirst = true
+    for (const paragraph of message.text.split('\n')) {
+      for (const part of wrapLine(paragraph, width - 2)) {
+        out.push({ role: message.role, text: `${isFirst ? MARKS[message.role] : '  '}${part}` })
+        isFirst = false
+      }
+    }
+  }
+
+  return out
+}
+
+/** Rows a window of height `h` gives its messages: the border, the title bar and the footer are not. */
+/** Largeur à laquelle une fenêtre de `w` colonnes coupe ses messages : les bulles en prennent les 4/5. */
+export const chatWidth = (w: number): number => Math.max(8, Math.floor((w - 4) * 0.8))
+
+export const bodyRows = (h: number, hasInput: boolean): number => Math.max(0, h - 2 - 1 - (hasInput ? 2 : 1))
+
+/** At most `max` characters, the last one an ellipsis when something was cut. */
+export function truncate(text: string, max: number): string {
+  if (max <= 0) return ''
+  if (text.length <= max) return text
+  if (max === 1) return '…'
+  let end = max - 1
+  const last = text.charCodeAt(end - 1)
+  if (last >= 0xd800 && last <= 0xdbff) end -= 1
+
+  return `${text.slice(0, end)}…`
+}
+
+/**
+ * What to show for `saved` (anything the store held) given the sessions alive
+ * now: dead ids dropped, new sessions appended in order, and a saved value of
+ * the wrong shape ignored for the default arrangement.
+ */
+export function reconcile(saved: unknown, liveIds: string[]): Layout {
+  const live = unique(liveIds)
+  if (
+    !isRecord(saved) ||
+    !Array.isArray(saved.order) ||
+    !Array.isArray(saved.minimized) ||
+    !Array.isArray(saved.hidden)
+  ) {
+    return { order: live, minimized: [], hidden: [] }
+  }
+  const keep = (list: unknown[]): string[] =>
+    unique(list.filter((id): id is string => typeof id === 'string' && live.includes(id)))
+  const kept = keep(saved.order as unknown[])
+  const hidden = keep(saved.hidden as unknown[])
+  const layout: Layout = {
+    order: [...kept, ...live.filter(id => !kept.includes(id))],
+    minimized: keep(saved.minimized as unknown[]),
+    hidden,
+  }
+  const { maximized } = saved
+  if (typeof maximized === 'string' && live.includes(maximized) && !hidden.includes(maximized)) {
+    layout.maximized = maximized
+  }
+
+  return layout
+}
+
+/** What goes to the store: the arrangement, not the transient maximized window. */
+export function persistable(layout: Layout): Omit<Layout, 'maximized'> {
+  return { order: layout.order, minimized: layout.minimized, hidden: layout.hidden }
+}
+
+/** The windows on show, in grid order. */
+export function visibleIds(layout: Layout): string[] {
+  return layout.order.filter(id => !layout.hidden.includes(id))
+}
+
+/** `id` goes to place `toIndex` of the order (clamped); the others shift. */
+export function move(layout: Layout, id: string, toIndex: number): Layout {
+  const from = layout.order.indexOf(id)
+  if (from < 0 || !Number.isInteger(toIndex)) return layout
+  const to = Math.min(Math.max(toIndex, 0), layout.order.length - 1)
+  if (to === from) return layout
+  const order = layout.order.filter(one => one !== id)
+  order.splice(to, 0, id)
+
+  return { ...layout, order }
+}
+
+export function toggleMinimized(layout: Layout, id: string): Layout {
+  return layout.order.includes(id)
+    ? { ...layout, minimized: toggle(layout.minimized, id) }
+    : layout
+}
+
+/** Maximizing a window also opens it up if it was minimized. */
+export function toggleMaximized(layout: Layout, id: string): Layout {
+  if (!layout.order.includes(id) || layout.hidden.includes(id)) return layout
+  const next: Layout = {
+    ...layout,
+    minimized: layout.minimized.filter(one => one !== id),
+  }
+  if (layout.maximized === id) delete next.maximized
+  else next.maximized = id
+
+  return next
+}
+
+export function hide(layout: Layout, id: string): Layout {
+  if (!layout.order.includes(id)) return layout
+  const next: Layout = { ...layout, hidden: unique([...layout.hidden, id]) }
+  if (next.maximized === id) delete next.maximized
+
+  return next
+}
+
+export function show(layout: Layout, id: string): Layout {
+  return { ...layout, hidden: layout.hidden.filter(one => one !== id) }
+}
+
+/** 1 column for one window, 2 up to four, else 3; fewer when the width is low. */
+export function gridColumns(count: number, width: number): number {
+  let columns = count <= 1 ? 1 : count <= 4 ? 2 : 3
+  while (columns > 1 && Math.floor(width / columns) < MIN_CELL_COLUMNS) columns -= 1
+
+  return columns
+}
+
+/**
+ * Where each window sits in a region of `columns` by `rows` cells. A grid row
+ * of minimized windows takes only its title bars; the others share the rest;
+ * a short last row spreads its windows over the whole width. A maximized
+ * window has the whole region to itself.
+ */
+export function cells(
+  ids: string[],
+  columns: number,
+  rows: number,
+  minimized: string[] = [],
+  maximized?: string,
+): Cell[] {
+  const width = Math.floor(columns)
+  const height = Math.floor(rows)
+  if (ids.length === 0 || !(width > 0) || !(height > 0)) return []
+  if (maximized !== undefined && ids.includes(maximized)) {
+    return [{ id: maximized, x: 0, y: 0, w: width, h: height }]
+  }
+  const perLine = gridColumns(ids.length, width)
+  const lines: string[][] = []
+  for (let at = 0; at < ids.length; at += perLine) lines.push(ids.slice(at, at + perLine))
+  const isShort = (line: string[]) => line.every(id => minimized.includes(id))
+  let tallLeft = lines.filter(line => !isShort(line)).length
+  let spareLeft = height - (lines.length - tallLeft) * MIN_ROWS
+  const out: Cell[] = []
+  let y = 0
+  for (const line of lines) {
+    let h = MIN_ROWS
+    if (!isShort(line)) {
+      h = Math.max(MIN_ROWS, Math.floor(spareLeft / tallLeft))
+      tallLeft -= 1
+      spareLeft -= h
+    }
+    const each = Math.floor(width / line.length)
+    line.forEach((id, at) => {
+      const x = at * each
+      out.push({ id, x, y, w: at === line.length - 1 ? width - x : each, h })
+    })
+    y += h
+  }
+
+  return out
+}
+
+/** The window under a point of the region, if any. */
+export function windowAt(laid: Cell[], x: number, y: number): string | undefined {
+  return laid.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h)?.id
+}

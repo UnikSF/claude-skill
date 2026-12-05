@@ -1,0 +1,6 @@
+{
+  "name": "token-whip",
+  "version": "0.1.0",
+  "description": "Gag cosmétique : un gant fouette une mascotte pixel-art au-dessus du prompt pendant que Claude travaille (bruit de fouet, bandeaux comics, compteurs parodiques).",
+  "types": "./types/index.d.ts"
+}

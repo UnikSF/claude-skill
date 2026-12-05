@@ -1,0 +1,92 @@
+// The contract of session-grid: what its `$.state` values hold, and the plain
+// data its hooks module hands the grid's surface module as props. Plain `type`
+// aliases (not interfaces) so that they stay assignable to JSON data.
+
+export type SessionGridStatus = 'busy' | 'idle' | 'unknown'
+
+/** One line of a session's history, already cleaned and truncated. */
+export type SessionGridMessage = {
+  /** `tool` is a call the session made: its text is `Tool(short summary of the input)`. */
+  role: 'user' | 'assistant' | 'tool'
+  /** The whole message, line breaks kept; the window wraps it. */
+  text: string
+}
+
+/** Where a session lives: this machine's registry, a Remote Control session, or a cloud one. */
+export type SessionGridOrigin = 'local' | 'remote' | 'cloud'
+
+/** One running session, as the registry (or the engine's ListAgents) and its transcript describe it. */
+export type SessionGridSession = {
+  id: string
+  name: string
+  cwd: string
+  status: SessionGridStatus
+  /** The session the grid runs in: shown, but never written to. */
+  isHost: boolean
+  /** The newest messages, as many as the window's share of the props allows; empty for a window that is hidden or minimized. */
+  messages: SessionGridMessage[]
+  /** True when neither the API nor the transcript file gave any history. */
+  isHistoryUnavailable: boolean
+  origin: SessionGridOrigin
+  /** Why nothing can be written to this window ('' when something can). */
+  sendNote: string
+  /** The questions the session asked and nobody answered yet (one per part of an AskUserQuestion): drawn as a pop-up. */
+  questions?: SessionGridQuestion[]
+}
+
+/** One question waiting for an answer: its text and its choices. */
+export type SessionGridQuestion = { text: string; options: string[] }
+
+/** The arrangement of the windows; `maximized` is never persisted. */
+export type SessionGridLayout = {
+  order: string[]
+  minimized: string[]
+  hidden: string[]
+  maximized?: string
+}
+
+/** What the person sees of the last send to one session. */
+export type SessionGridFeedback = {
+  /** How many sends succeeded: a field is cleared when this moves past what it was typed under. */
+  clears: number
+  state: 'none' | 'sent' | 'error'
+  reason: string
+  at: number
+}
+
+/** What the top of the grid filters the windows by; all at once. `cwd` '' and `query` '' filter nothing. */
+export type SessionGridFilters = {
+  status: 'all' | 'busy' | 'idle'
+  origin: 'all' | 'local' | 'remote' | 'cloud'
+  /** The folder of a local session, whole. */
+  cwd: string
+  /** Part of a session's name or folder, whatever the case and the accents. */
+  query: string
+}
+
+/** The props of the `Client` that draws the grid (hooks/grid.tsx). */
+export type SessionGridProps = {
+  /** The visible sessions, in grid order. */
+  sessions: SessionGridSession[]
+  minimized: string[]
+  maximized: string | null
+  feedback: Record<string, SessionGridFeedback>
+  /** Per window, the first line it shows when the person scrolled it up; no entry: it follows the end. */
+  scroll: Record<string, number>
+}
+
+declare module 'claude-code' {
+  interface PluginState {
+    'session-grid': {
+      sessions: SessionGridSession[]
+      layout: SessionGridLayout
+      feedback: Record<string, SessionGridFeedback>
+      /** Remote or cloud sessions the engine lists as offline: counted, not drawn. */
+      offline: number
+      scroll: Record<string, number>
+      filters: SessionGridFilters
+      /** Whether the grid shows in the chat, above the prompt. */
+      band: boolean
+    }
+  }
+}
