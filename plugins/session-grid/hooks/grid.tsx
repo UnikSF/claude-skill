@@ -50,10 +50,8 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const state = (): GridState => surface.state ?? START
 
   surface.onPointer(event => {
-    // ponytail: diagnostic provisoire du glisser.
-    if (event.type !== 'move' || event.button !== undefined) surface.post({ type: 'debug', id: '', text: `${event.type} b=${String(event.button)} x=${event.x} y=${event.y} fine=${JSON.stringify(event.fine)} pan=${JSON.stringify(pan)}` })
     if (event.button !== undefined && event.button !== 'left') return
-    // Glisser dans les messages les fait défiler, comme au doigt : l'app ne donne pas la molette à la grille.
+    // Glisser dans les messages les fait défiler, comme au doigt (terminal ; le bureau n'envoie ni la molette ni les clics à la grille).
     if (event.type === 'move' && pan !== undefined) {
       const y = event.fine?.y ?? event.y
       const by = Math.trunc(pan.y - y)
