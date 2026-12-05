@@ -250,7 +250,14 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         // le terminal, où un bord prend une ligne, garde des lignes pleines.
         const round = props.isDesktop === true ? { borderStyle: 'round', borderColor: b.bg } : {}
         // La queue de la bulle, en bas, côté de celui qui parle.
-        const tail = <Text color={b.bg}>{isUser ? '◣' : '◢'}</Text>
+        // Collée au coin bas de la bulle (marge négative : elle mord sur le bord arrondi).
+        const tail = (
+          <Box marginRight={isUser ? 0 : -1} marginLeft={isUser ? -1 : 0}>
+            <Text color={b.bg} bold>
+              {isUser ? '◣' : '◢'}
+            </Text>
+          </Box>
+        )
 
         return (
           <Box key={`msg:${s.id}:${at}`} justifyContent={isUser ? 'flex-end' : 'flex-start'} alignItems="flex-end">
@@ -378,7 +385,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
           {note}
         </Text>
         {/* Le champ prend toute la largeur de la fenêtre. */}
-        <Box width="100%" flexGrow={1}>
+        <Box width="100%" flexDirection="column" alignItems="stretch">
           <Input
             key={`input:${s.id}`}
             rows={INPUT_ROWS}

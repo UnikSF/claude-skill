@@ -261,6 +261,19 @@ let timer: { cancel: () => void } | undefined
 let boss: Boss | undefined
 /** The window the pointer is over, as the grid last said ('' : none): what the wheel scrolls. */
 let hovered = ''
+
+// ponytail: journal de diagnostic du défilement, provisoire ; à retirer une fois la molette réparée.
+const debugLines: string[] = []
+const dbg = async ($: Dollar, text: string): Promise<void> => {
+  debugLines.push(`${new Date().toISOString().slice(11, 23)} ${text}`)
+  if (debugLines.length > 200) debugLines.splice(0, debugLines.length - 200)
+  try {
+    const home = await homeOf($)
+    if (home !== undefined) await $.fs.write(`${home}/.claude/session-grid-debug.log`, debugLines.join('\n'))
+  } catch {
+    // le journal ne compte pas
+  }
+}
 let bossTimer: { cancel: () => void } | undefined
 const bossTickAtom = atom({ plugin: 'session-grid', key: 'bossTick' } as const, 0)
 let isRefreshing = false
@@ -950,6 +963,7 @@ const scrollWindow = async ($: Dollar, id: string, by: number | 'end'): Promise<
   const max = Math.max(0, lines - bodyRows(at.h, !(session.isHost || session.sendNote !== '')))
   const had = (await read($, scrollAtom))[id]
   const top = by === 'end' ? max : Math.min(max, Math.max(0, Math.min(had ?? max, max) + by))
+  await dbg($, `scrollWindow ${id} by=${String(by)} lines=${lines} max=${max} had=${String(had)} top=${top}`)
   const next = top >= max ? undefined : top
   if (next === had) return
   await update($, scrollAtom, all => {
@@ -995,8 +1009,9 @@ const act = async ($: Dollar, data: unknown): Promise<void> => {
   const { id } = data
   if (data.type === 'hover') {
     hovered = id.slice(0, 200)
-    return
+    return dbg($, `hover ${hovered}`)
   }
+  if (data.type === 'scroll') await dbg($, `act scroll ${id} by=${String(data.by)} to=${String(data.to)}`)
   const session = (await read($, sessionsAtom)).find(one => one.id === id)
   if (session === undefined) return
   // Le chef de la grille vient de fouetter cette fenêtre : le claquement.
@@ -1344,6 +1359,7 @@ export const register: Register = on => {
   // Over no window, or by keys (no pointer), the engine does as it would.
   on('ui.scroll', { requestId: PANE }, async ($, e, next) => {
     const { pointer } = e
+    await dbg($, `ui.scroll by=${e.by} offset=${e.offset} body=${e.bodyRows} content=${e.contentRows} pointer=${JSON.stringify(pointer)} hovered=${hovered} header=${geom.header}`)
     if (pointer === undefined) return next(e)
     try {
       const { laid } = placed(await read($, sessionsAtom), await read($, layoutAtom), await read($, filtersAtom))
