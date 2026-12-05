@@ -49,42 +49,12 @@ export const PHRASES = [
   'On dort ou quoi ?!',
 ] as const
 
-// --- Sprite : Monsieur Loyal, le même que dans la scène du fouet (7 × 6 pixels) ---
-// ponytail: des cases à fond plein et non des demi-blocs : sur bureau la hauteur de ligne laisse des trous entre ▀ et ▄.
+// --- Encombrement ------------------------------------------------------------
+// ponytail: le sprite est un Svg (whip-sprites.ts, 78 × 60 px) ; sa place en cellules est estimée (≈ 8 × 18 px la cellule).
 
-/** Pixels en largeur et en hauteur ; une cellule de texte étant ~2× plus haute que large, 2 colonnes par pixel. */
-const PX_W = 7
-export const BOSS_W = PX_W * 2
-export const BOSS_H = 6
-/** Ligne du sprite où se trouve la main (le fouet part de là). */
-export const HAND_ROW = 4
-
-// Couleurs reprises de whip-sprites.ts.
-const PALETTE: Record<string, string> = {
-  H: '#2d6bff', // haut-de-forme
-  Y: '#ffcf33', // or
-  K: '#14183a', // contour, yeux
-  S: '#f2c9a0', // peau
-  M: '#3a2412', // moustache
-  O: '#e0303a', // bouche ouverte
-  R: '#d62839', // manteau
-  W: '#ffffff', // plastron
-  T: '#22263a', // pantalon
-}
-
-const BODY = ['..HHH..', '.KYYYK.', '.SKSKS.', 'MOUTH', 'SRRWRRS', '.T...T.']
-const MOUTH_SHUT = '.SMMMS.'
-const MOUTH_OPEN = '.SMOMS.'
-
-/** Un pixel du sprite : sa couleur, absente quand il est transparent. */
-export type SpriteCell = { bg?: string }
-
-/** Le sprite, ligne par ligne, `PX_W` pixels par ligne (la main côté où il regarde). */
-export function bossSprite(isMouthOpen: boolean, isFacingLeft: boolean): SpriteCell[][] {
-  return BODY.map(row => (row === 'MOUTH' ? (isMouthOpen ? MOUTH_OPEN : MOUTH_SHUT) : row))
-    .map(row => (isFacingLeft ? [...row].reverse() : [...row]))
-    .map(px => px.map(p => ({ bg: PALETTE[p] })))
-}
+/** Cellules qu'occupe le chef, en largeur et en hauteur. */
+export const BOSS_W = 10
+export const BOSS_H = 4
 
 // --- Mouvement --------------------------------------------------------------
 
@@ -99,9 +69,16 @@ export function newBoss(cols: number, rows: number): Boss {
   return { x: 0, y, tx: 0, ty: y, target: null, phase: 'walk', t: 0, say: '', nextWhipIn: 12, isFacingLeft: false }
 }
 
-/** Où se poser pour fouetter une fenêtre : contre son bord droit, à hauteur de sa barre de titre. */
+/** Le buddy d'une fenêtre : en bas à droite, au-dessus du bord (cellules, ≈ 32 × 28 px). */
+export const buddySpot = (c: BossCell): { x: number; y: number } => ({ x: c.x + c.w - BUDDY_W - 2, y: c.y + c.h - BUDDY_H - 2 })
+export const BUDDY_W = 4
+export const BUDDY_H = 2
+
+/** Où se poser pour fouetter une fenêtre : juste à gauche de son buddy, le fouet vers lui. */
 export function spotFor(c: BossCell, cols: number, rows: number): { x: number; y: number } {
-  return { x: clamp(c.x + c.w - BOSS_W - 2, 0, Math.max(0, cols - BOSS_W)), y: clamp(c.y + 2, 0, Math.max(0, rows - BOSS_H)) }
+  const buddy = buddySpot(c)
+
+  return { x: clamp(buddy.x - BOSS_W, 0, Math.max(0, cols - BOSS_W)), y: clamp(buddy.y + BUDDY_H - BOSS_H, 0, Math.max(0, rows - BOSS_H)) }
 }
 
 /**
@@ -148,8 +125,8 @@ export function stepBoss(
   if (n.x !== n.tx || n.y !== n.ty) return { boss: n, cracked: null }
 
   if (n.target !== null) {
-    // Arrivé contre la fenêtre : il se tourne vers elle (à sa gauche) et frappe.
-    return { boss: { ...n, phase: 'whip', t: 0, isFacingLeft: true, nextWhipIn: gap(rand()) }, cracked: null }
+    // Arrivé à côté du buddy : il se tourne vers lui (à sa droite) et frappe.
+    return { boss: { ...n, phase: 'whip', t: 0, isFacingLeft: false, nextWhipIn: gap(rand()) }, cracked: null }
   }
   if (rand() < TALK_CHANCE) return { boss: { ...n, phase: 'talk', t: 0, say: pick(PHRASES, rand()) }, cracked: null }
 
@@ -159,10 +136,10 @@ export function stepBoss(
 /** La bouche s'ouvre et se ferme pendant qu'il parle. */
 export const isMouthOpen = (b: Boss): boolean => b.phase === 'talk' && b.t % 2 === 0 && b.t < TALK_TICKS - 2
 
-/** Le fouet, à gauche du chef : levé, puis claqué à plat ; '' hors de `whip`. */
-export function whipArt(b: Boss): string {
-  if (b.phase !== 'whip') return ''
-  if (b.t < CRACK_TICK) return '  ⌒╮'
+/** Le fouet : levé, puis claqué ; null hors de `whip`. */
+export const whipPose = (b: Boss): 'up' | 'crack' | null =>
+  b.phase !== 'whip' ? null : b.t < CRACK_TICK ? 'up' : 'crack'
 
-  return b.t < CRACK_TICK + 2 ? '✸≈≈≈≈≈≈╾' : ' ~≈≈≈≈≈╾'
-}
+/** La fenêtre qui encaisse le coup en ce moment, et depuis combien de ticks. */
+export const whippedOf = (b: Boss | undefined): { id: string; t: number } | null =>
+  b !== undefined && b.phase === 'whip' && b.target !== null && b.t >= CRACK_TICK ? { id: b.target, t: b.t } : null

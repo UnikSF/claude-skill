@@ -1,5 +1,6 @@
 import type { JsonValue, On, SessionMessage } from 'claude-code'
-import { BOSS_H, BOSS_W, PHRASES, bossSprite, isMouthOpen, newBoss, stepBoss, whipArt } from './boss'
+import { BOSS_H, BOSS_W, PHRASES, buddySpot, isMouthOpen, newBoss, spotFor, stepBoss, whipPose, whippedOf } from './boss'
+import { buddySvg, chefSvg } from './whip-sprites'
 import { describe, expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
@@ -989,7 +990,7 @@ const BAND = {
 
 test('/sessions opens the grid over the whole window, the whip scene on top, and nothing above the prompt', async ($, on) => {
   const w = world(on)
-  mock.clock(on, CLOCK)
+  const clock = mock.clock(on, CLOCK)
   w.addSession({ id: 'one', name: 'One' })
   w.store.delete('whip.off')
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
@@ -1006,6 +1007,10 @@ test('/sessions opens the grid over the whole window, the whip scene on top, and
   await ui.resize({ columns: 100, rows: 30, in: 'grid' })
   expect(await ui.find({ type: 'Svg' })).toBeDefined()
   expect(await ui.find({ type: 'Client', key: 'grid' })).toBeDefined()
+  // un buddy par fenêtre, et le chef après son premier pas
+  expect(await ui.find({ key: 'buddy:one' })).toBeDefined()
+  await clock.advance(300)
+  expect(await ui.find({ key: 'chef' })).toBeDefined()
   await ui.unmount()
 })
 
@@ -2088,15 +2093,20 @@ test('le chef : marche vers une fenêtre, la fouette une fois, crie une phrase d
   expect(stepBoss({ ...b, phase: 'walk', target: 'gone' }, laid, 80, 24, rand).boss.target).not.toBe('gone')
 })
 
-test('le chef : sprite 7×5 pixels, bouche qui bouge en parlant, fouet seulement en frappant', () => {
-  const shut = bossSprite(false, true)
-  const open = bossSprite(true, true)
-  expect(shut).toHaveLength(BOSS_H)
-  expect(shut.every(line => line.length * 2 === BOSS_W)).toBe(true)
-  expect(JSON.stringify(shut)).not.toBe(JSON.stringify(open))
+test('le chef et les buddies : Svg pixel, bouche et fouet qui bougent, coup vers le buddy', () => {
+  expect(chefSvg(false, null, false)).toStartWith('<svg')
+  expect(chefSvg(true, null, false)).not.toBe(chefSvg(false, null, false))
+  expect(chefSvg(false, 'crack', true)).not.toBe(chefSvg(false, 'up', true))
+  expect(buddySvg(true)).not.toBe(buddySvg(false))
   const talking = { ...newBoss(80, 24), phase: 'talk' as const, say: 'Plus vite !' }
   expect(isMouthOpen({ ...talking, t: 0 })).toBe(true)
   expect(isMouthOpen({ ...talking, t: 1 })).toBe(false)
-  expect(whipArt(talking)).toBe('')
-  expect(whipArt({ ...talking, phase: 'whip', t: 3 })).toContain('≈')
+  expect(whipPose(talking)).toBeNull()
+  expect(whipPose({ ...talking, phase: 'whip', t: 0 })).toBe('up')
+  const striking = { ...talking, phase: 'whip' as const, t: 3, target: 'a' }
+  expect(whipPose(striking)).toBe('crack')
+  expect(whippedOf(striking)).toEqual({ id: 'a', t: 3 })
+  // le chef se pose juste à gauche du buddy de la fenêtre
+  const c = { id: 'a', x: 40, y: 0, w: 40, h: 12 }
+  expect(spotFor(c, 80, 24).x + BOSS_W).toBe(buddySpot(c).x)
 })

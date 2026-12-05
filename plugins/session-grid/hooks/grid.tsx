@@ -6,8 +6,6 @@ import type { ClientModule } from 'claude-code'
 import type { SessionGridProps, SessionGridSession } from '../types'
 import { COLORS, MIN_ROWS, bodyLines, bodyRows, cells, chatWidth, truncate, windowAt } from './layout'
 import type { Cell } from './layout'
-import { BOSS_H, CRACK_TICK, HAND_ROW, TICK_MS, bossSprite, isMouthOpen, newBoss, stepBoss, whipArt } from './boss'
-import type { Boss } from './boss'
 
 type GridState = {
   /** The window whose title bar the pointer went down on. */
@@ -20,8 +18,6 @@ type GridState = {
   selected: string | null
   /** Per window, the choice made for each part of a question of several parts. */
   answers: Record<string, string[]>
-  /** Le chef qui se promène et fouette ; absent avant le premier dessin. */
-  boss?: Boss
 }
 
 const START: GridState = { dragId: null, overId: null, typed: {}, selected: null, answers: {} }
@@ -37,8 +33,6 @@ const DOTS = { busy: COLORS.busy, idle: COLORS.idle, unknown: COLORS.dim } as co
 const DOUBLE_MS = 400
 /** The last down: kept out of the state, which would redraw for nothing. */
 let lastDown: { id: string; at: number } | undefined
-/** Ce que le tick du chef lit : la dernière disposition dessinée (le minuteur ne voit pas les props suivantes). */
-let latest: { laid: Cell[]; columns: number; rows: number } = { laid: [], columns: 0, rows: 0 }
 
 /** Bulles de la messagerie pixel : fond et texte par rôle. */
 const BUBBLES = {
@@ -52,19 +46,6 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const maximized = props.maximized ?? undefined
   const laid = cells(ids, surface.columns, surface.rows, props.minimized, maximized)
   const state = (): GridState => surface.state ?? START
-  latest = { laid, columns: surface.columns, rows: surface.rows }
-
-  // Le chef : un minuteur, démarré une fois, le fait avancer ; il poste le claquement (le son est joué côté hooks).
-  if (state().boss === undefined && surface.columns > 0) {
-    surface.every(TICK_MS, () => {
-      const now = state()
-      if (now.boss === undefined || !surface.isWindowFocused || surface.isMotionReduced) return
-      const { boss, cracked } = stepBoss(now.boss, latest.laid, latest.columns, latest.rows, Math.random)
-      surface.setState({ ...now, boss })
-      if (cracked !== null) surface.post({ type: 'whip', id: cracked })
-    })
-    surface.setState({ ...state(), boss: newBoss(surface.columns, surface.rows) })
-  }
 
   surface.onPointer(event => {
     if (event.button !== undefined && event.button !== 'left') return
@@ -315,8 +296,9 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const card = (s: SessionGridSession, c: Cell) => {
     const isMinimized = props.minimized.includes(s.id) && maximized !== s.id
     const state_ = state()
-    const boss = state_.boss
-    const isWhipped = boss?.phase === 'whip' && boss.target === s.id && boss.t >= CRACK_TICK
+    // Le chef (dessiné côté hooks, en Svg par-dessus la grille) fouette cette fenêtre : bord rouge, elle tremble.
+    const whipped = props.whipped?.id === s.id ? props.whipped : undefined
+    const isWhipped = whipped !== undefined
     const border = isWhipped
       ? COLORS.error
       : s.id === state_.overId ? COLORS.accent : s.id === state_.dragId ? COLORS.dim : COLORS.border
@@ -329,7 +311,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         key={`win:${s.id}`}
         position="absolute"
         top={c.y}
-        left={c.x + (isWhipped && boss !== undefined ? (boss.t % 2 === 0 ? 1 : -1) : 0)}
+        left={c.x + (whipped !== undefined ? (whipped.t % 2 === 0 ? 1 : -1) : 0)}
         width={c.w}
         height={isMinimized ? MIN_ROWS : c.h}
         flexDirection="column"
@@ -354,54 +336,6 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     )
   }
 
-  /** Le chef par-dessus les fenêtres : son sprite, son fouet, sa bulle. */
-  const chef = (b: Boss | undefined) => {
-    if (b === undefined || laid.length === 0) return null
-    const sprite = bossSprite(isMouthOpen(b), b.isFacingLeft)
-    const whip = whipArt(b)
-    const isCrack = b.phase === 'whip' && b.t >= CRACK_TICK
-    const bubbleW = b.say.length + 2
-    const bubbleLeft = Math.max(0, Math.min(surface.columns - bubbleW - 1, b.x - Math.floor(bubbleW / 2) + 4))
-    const isBubbleBelow = b.y < 3
-
-    return [
-      <Box key="boss" position="absolute" top={b.y} left={b.x} flexDirection="column">
-        {sprite.map((line, r) => (
-          <Box key={`boss:${r}`} height={1}>
-            {line.map((cell, c) => (
-              <Text key={`boss:${r}:${c}`} backgroundColor={cell.bg}>
-                {'  '}
-              </Text>
-            ))}
-          </Box>
-        ))}
-      </Box>,
-      whip !== '' && (
-        <Box key="whip" position="absolute" top={b.y + (b.t < CRACK_TICK ? HAND_ROW - 2 : HAND_ROW)} left={Math.max(0, b.x - whip.length)}>
-          <Text color="#c9772b">{whip}</Text>
-        </Box>
-      ),
-      isCrack && (
-        <Box key="crack" position="absolute" top={Math.max(0, b.y - 1)} left={Math.max(0, b.x - 10)}>
-          <Text bold color="#1b1200" backgroundColor="#ffd21f">{' CRACK! '}</Text>
-        </Box>
-      ),
-      b.phase === 'talk' && (
-        <Box
-          key="say"
-          position="absolute"
-          top={isBubbleBelow ? b.y + BOSS_H : b.y - 2}
-          left={bubbleLeft}
-          flexDirection="column"
-        >
-          {isBubbleBelow && <Text color="#ffffff">{`${' '.repeat(Math.max(1, b.x + 3 - bubbleLeft))}▲`}</Text>}
-          <Text bold color="#111111" backgroundColor="#ffffff">{` ${b.say} `}</Text>
-          {!isBubbleBelow && <Text color="#ffffff">{`${' '.repeat(Math.max(1, b.x + 3 - bubbleLeft))}▼`}</Text>}
-        </Box>
-      ),
-    ]
-  }
-
   return (
     <Box position="relative" width={surface.columns} height={surface.rows}>
       {laid.map(c => {
@@ -409,7 +343,6 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
 
         return s === undefined ? null : card(s, c)
       })}
-      {chef(state().boss)}
     </Box>
   )
 }

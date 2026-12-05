@@ -35,7 +35,7 @@
       "name": "session-grid",
       "source": "./plugins/session-grid",
       "description": "Mod mode grille : panneau plein écran (/sessions) qui montre chaque session Claude Code en cours comme une fenêtre (réduire, agrandir, réordonner, masquer, écrire).",
-      "version": "0.5.0"
+      "version": "0.6.0"
     },
     {
       "name": "token-whip",

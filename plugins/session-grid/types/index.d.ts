@@ -73,6 +73,8 @@ export type SessionGridProps = {
   feedback: Record<string, SessionGridFeedback>
   /** Per window, the first line it shows when the person scrolled it up; no entry: it follows the end. */
   scroll: Record<string, number>
+  /** La fenêtre que le chef fouette en ce moment, et depuis combien de ticks. */
+  whipped?: { id: string; t: number } | null
 }
 
 /** Le fouet : compteurs parodiques, instantané à l'instant `at` (ms), extrapolé par `meterAt`. */
@@ -108,6 +110,8 @@ declare module 'claude-code' {
       whipTick: number
       whipOff: boolean
       whipMuted: boolean
+      /** Un pas du chef : redessine le panneau. */
+      bossTick: number
     }
   }
 }

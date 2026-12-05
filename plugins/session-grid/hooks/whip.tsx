@@ -46,6 +46,11 @@ let lastHitAt = -Infinity
 let animation: Timer | null = null
 
 /** Un coup : scène, compteurs, son. Le chef de la grille l'appelle aussi. */
+/** /whip off coupe aussi le chef de la grille. */
+export async function isWhipOff($: EngineInterface): Promise<boolean> {
+  return read($, isOff)
+}
+
 export async function whip($: EngineInterface, now: number) {
   lastHitAt = now
   await update($, hit, h => ({ at: now, n: h.n + 1 }))

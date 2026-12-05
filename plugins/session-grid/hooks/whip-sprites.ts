@@ -24,6 +24,7 @@ const PAL: Palette = {
   T: '#22263a', // pantalon
   G: '#c4cbe0', // gris du gant
   C: '#d62839', // manchette
+  O: '#7a0f1a', // bouche ouverte
 }
 
 // Mascotte : petite goutte bleue à deux pieds, 16 x 14.
@@ -307,4 +308,43 @@ export function sceneSvg(elapsed: number | null, n = 0): string {
     banners +
     `</svg>`
   )
+}
+
+// --- Petits sprites de la grille : le chef et les buddies des fenêtres ------
+
+const tiny = (w: number, h: number, scale: number, px: Px, flip = false) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">` +
+  (flip ? `<g transform="translate(${w} 0) scale(-1 1)">${rects(px)}</g>` : rects(px)) +
+  '</svg>'
+
+/** Échelle des sprites de la grille (px CSS par pixel). */
+export const TINY_SCALE = 3
+/** Le chef : Monsieur Loyal, son fouet à gauche ; 26 × 20 pixels. */
+export const CHEF_W = 26
+export const CHEF_H = 20
+const CHEF_X = 16
+const MOUTH_ROW = 9
+
+/** Monsieur Loyal tel que dans la scène ; bouche ouverte quand il crie, fouet levé ou claqué. */
+export function chefSvg(isMouthOpen: boolean, whip: 'up' | 'crack' | null, isFacingRight: boolean): string {
+  const px: Px = new Map()
+  blit(px, LOYAL.map((row, y) => (y === MOUTH_ROW && isMouthOpen ? '...SOOS...' : row)), CHEF_X, 0)
+  const hand: Pt = [CHEF_X + 1, 14]
+  if (whip === 'up') drawWhip(px, hand, [CHEF_X - 4, -2], [CHEF_X - 10, 3])
+  if (whip === 'crack') {
+    drawWhip(px, hand, [8, 18], [1, 13])
+    for (const [x, y] of [[0, 12], [1, 11], [2, 12], [1, 13], [0, 14], [2, 14]] as const) put(px, x, y, '#ffcf33')
+  }
+
+  return tiny(CHEF_W, CHEF_H, TINY_SCALE, px, isFacingRight)
+}
+
+/** Le buddy d'une fenêtre : la mascotte, calme ou qui encaisse ; 16 × 14 pixels. */
+export const BUDDY_SCALE = 2
+export function buddySvg(isOuch: boolean): string {
+  const px: Px = new Map()
+  blit(px, MASCOT, 0, 0)
+  blit(px, isOuch ? FACE_OUCH : FACE_CALM, 0, 0)
+
+  return tiny(16, 14, BUDDY_SCALE, px)
 }

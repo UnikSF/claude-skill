@@ -226,6 +226,10 @@ function toolMessage(tool: unknown, input: unknown): SessionGridMessage | undefi
 }
 
 let timer: { cancel: () => void } | undefined
+/** Le chef qui se promène sur la grille, et son minuteur (actif tant que le panneau est là). */
+let boss: Boss | undefined
+let bossTimer: { cancel: () => void } | undefined
+const bossTickAtom = atom({ plugin: 'session-grid', key: 'bossTick' } as const, 0)
 let isRefreshing = false
 let isPending = false
 let isLayoutLoaded = false
@@ -611,6 +615,8 @@ const refreshOnce = async ($: Dollar): Promise<void> => {
     if (timer !== undefined && !(await read($, bandAtom)) && !(await $.ui.panes()).some(pane => pane.id === PANE)) {
       timer.cancel()
       timer = undefined
+      bossTimer?.cancel()
+      bossTimer = undefined
 
       return
     }
@@ -984,6 +990,65 @@ const openGrid = async ($: Dollar, placement: 'full' | 'widget'): Promise<void> 
   ensureTimer($)
 }
 
+/** Un pas du chef ; au claquement, le coup de fouet (son, compteurs, scène). */
+const stepChef = async ($: Dollar): Promise<void> => {
+  if (geom.columns <= 0 || (await isWhipOff($))) return
+  const { laid } = placed(await read($, sessionsAtom), await read($, layoutAtom), await read($, filtersAtom))
+  const { boss: next, cracked } = stepBoss(boss ?? newBoss(geom.columns, geom.rows), laid, geom.columns, geom.rows, Math.random)
+  boss = next
+  if (cracked !== null) await whip($, await $.clock.now())
+  await update($, bossTickAtom, n => n + 1)
+}
+
+/** Le chef et les buddies, en Svg par-dessus la grille (le module Client n'a que du texte) ; null sans Svg ou /whip off. */
+const drawChef = async ($: Dollar, e: Drawable) => {
+  const elements = $.ui.resolve(e)
+  if (!('Svg' in elements) || (await isWhipOff($))) return null
+  const { Box, Svg, Text } = elements
+  await read($, bossTickAtom)
+  bossTimer ??= $.clock.every(TICK_MS, () => void stepChef($).catch(() => {}))
+  const { laid } = placed(await read($, sessionsAtom), await read($, layoutAtom), await read($, filtersAtom))
+  const b = boss
+  const hurt = whippedOf(b)
+  const buddies = laid.map(c => {
+    const at = buddySpot(c)
+
+    return (
+      <Box key={`buddy:${c.id}`} position="absolute" top={at.y} left={at.x}>
+        <Svg source={buddySvg(hurt?.id === c.id)} alt="Le buddy de la session" width={16 * BUDDY_SCALE} height={14 * BUDDY_SCALE} />
+      </Box>
+    )
+  })
+  if (b === undefined || laid.length === 0) return buddies
+  const bubbleW = b.say.length + 2
+  const bubbleLeft = Math.max(0, Math.min(geom.columns - bubbleW - 1, b.x - Math.floor(bubbleW / 2) + 4))
+  const isBubbleBelow = b.y < 3
+
+  return [
+    ...buddies,
+    <Box key="chef" position="absolute" top={b.y} left={b.x}>
+      <Svg
+        source={chefSvg(isMouthOpen(b), whipPose(b), !b.isFacingLeft)}
+        alt="Monsieur Loyal, le chef"
+        width={CHEF_W * TINY_SCALE}
+        height={CHEF_H * TINY_SCALE}
+      />
+    </Box>,
+    hurt !== null && (
+      <Box key="crack" position="absolute" top={Math.max(0, b.y - 1)} left={b.x + 6}>
+        <Text bold color="#1b1200" backgroundColor="#ffd21f">{' CRACK! '}</Text>
+      </Box>
+    ),
+    b.phase === 'talk' && (
+      <Box key="say" position="absolute" top={isBubbleBelow ? b.y + BOSS_H : b.y - 2} left={bubbleLeft} flexDirection="column">
+        {isBubbleBelow && <Text color="#ffffff">{`${' '.repeat(Math.max(1, b.x + 3 - bubbleLeft))}▲`}</Text>}
+        <Text bold color="#111111" backgroundColor="#ffffff">{` ${b.say} `}</Text>
+        {!isBubbleBelow && <Text color="#ffffff">{`${' '.repeat(Math.max(1, b.x + 3 - bubbleLeft))}▼`}</Text>}
+      </Box>
+    ),
+  ]
+}
+
 /** What the grid is drawn in: the full pane, or the band above the prompt. */
 type Drawable = Parameters<Dollar['ui']['resolve']>[0]
 
@@ -1036,7 +1101,17 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
       )
   } else if (visible.length > 0 && (e.surface === 'terminal' || e.surface === 'desktop') && 'Client' in elements) {
     const { Client } = elements
-    body = <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
+    const chef = e.surface === 'desktop' ? await drawChef($, e) : null
+    if (chef !== null && !(await isWhipOff($))) grid.whipped = whippedOf(boss)
+    body =
+      chef === null ? (
+        <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
+      ) : (
+        <Box position="relative" flexGrow={1} flexDirection="column">
+          <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
+          {chef}
+        </Box>
+      )
   } else if (visible.length > 0) {
     body = <Text color={COLORS.dim}>{visible.map(one => `${one.name} (${one.status})`).join(', ')}</Text>
   }
@@ -1120,7 +1195,10 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
   )
 }
 
-import { drawWhip, registerWhip, startWhip, whip } from './whip'
+import { drawWhip, isWhipOff, registerWhip, startWhip, whip } from './whip'
+import { BOSS_H, TICK_MS, buddySpot, isMouthOpen, newBoss, stepBoss, whipPose, whippedOf } from './boss'
+import type { Boss } from './boss'
+import { BUDDY_SCALE, CHEF_H, CHEF_W, TINY_SCALE, buddySvg, chefSvg } from './whip-sprites'
 
 export const register: Register = on => {
   // Le fouet vit dans le même mod : sa scène est au-dessus de la grille, /whip le pilote.
@@ -1154,6 +1232,8 @@ export const register: Register = on => {
     if (!(await read($, bandAtom))) {
       timer?.cancel()
       timer = undefined
+      bossTimer?.cancel()
+      bossTimer = undefined
     }
 
     return closed
