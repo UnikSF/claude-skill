@@ -173,29 +173,90 @@ export function wrapLine(text: string, width: number): string[] {
 }
 
 /** One row of a window's body, with the role that tells how to colour it. */
-export type BodyLine = { text: string; role: SessionGridMessage['role'] }
+export type BodyLine = {
+  text: string
+  role: SessionGridMessage['role']
+  /** The call or reasoning the row belongs to (to unfold it). */
+  id?: string
+  /** A row of an unfolded call or reasoning, under its head. */
+  isDetail?: boolean
+  /** The head of a call that has something to unfold. */
+  hasDetail?: boolean
+}
 
-const MARKS = { user: '> ', assistant: '● ', tool: '⏺ ' } as const
+const MARKS = { user: '> ', assistant: '● ', tool: '⏺ ', thinking: '∴ ' } as const
 
 /**
  * What a window shows of its messages, as a terminal would: every message in
  * full, a mark on its first row, wrapped to `width` columns (the window's
- * inside), the rows after it indented under the text.
+ * inside), the rows after it indented under the text. A reasoning is one row
+ * and a call one head; `open` (their ids) unfolds them, as a session does.
  */
-export function bodyLines(messages: SessionGridMessage[], width: number): BodyLine[] {
+export function bodyLines(messages: SessionGridMessage[], width: number, open: readonly string[] = []): BodyLine[] {
   const out: BodyLine[] = []
+  const unfold = (message: SessionGridMessage, text: string, indent: string) => {
+    for (const paragraph of text.split('\n')) {
+      for (const part of wrapLine(paragraph, width - indent.length)) out.push({ role: message.role, id: message.id, isDetail: true, text: `${indent}${part}` })
+    }
+  }
   for (const message of messages) {
+    const isOpen = message.id !== undefined && open.includes(message.id)
+    if (message.role === 'thinking') {
+      out.push({ role: 'thinking', id: message.id, hasDetail: true, text: `${MARKS.thinking}Réflexion` })
+      if (isOpen) unfold(message, message.text, '  ')
+      continue
+    }
     let isFirst = true
     for (const paragraph of message.text.split('\n')) {
       for (const part of wrapLine(paragraph, width - 2)) {
-        out.push({ role: message.role, text: `${isFirst ? MARKS[message.role] : '  '}${part}` })
+        out.push({
+          role: message.role,
+          text: `${isFirst ? MARKS[message.role] : '  '}${part}`,
+          ...(message.role === 'tool' && message.id !== undefined ? { id: message.id, hasDetail: message.detail !== undefined } : {}),
+        })
         isFirst = false
       }
     }
+    if (message.role === 'tool' && isOpen && message.detail !== undefined) unfold(message, message.detail, '    ')
   }
 
   return out
 }
+
+/** A piece of a line of Markdown, with its style. */
+export type MdPiece = { text: string; bold?: boolean; italic?: boolean; code?: boolean; link?: boolean }
+
+const INLINE = /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\*[^*\s][^*]*\*|\[[^\]]+\]\([^)\s]+\))/
+
+/**
+ * One line of Markdown as a session draws it: a title in bold, a list item with
+ * a bullet, a quote with a bar, and inside the line bold, italic, `code` and
+ * [links](url) (their text alone). Code blocks are the caller's: it knows the fences.
+ */
+export function mdLine(line: string): MdPiece[] {
+  let text = line
+  let isTitle = false
+  const title = /^#{1,6}\s+/.exec(text)
+  if (title !== null) {
+    text = text.slice(title[0].length)
+    isTitle = true
+  }
+  text = text.replace(/^(\s*)[-*+]\s+/, '$1• ').replace(/^>\s?/, '│ ')
+  const pieces: MdPiece[] = []
+  for (const part of text.split(INLINE)) {
+    if (part === '') continue
+    if (/^(\*\*|__).+(\*\*|__)$/.test(part)) pieces.push({ text: part.slice(2, -2), bold: true })
+    else if (/^`.+`$/.test(part)) pieces.push({ text: part.slice(1, -1), code: true })
+    else if (/^\*.+\*$/.test(part)) pieces.push({ text: part.slice(1, -1), italic: true })
+    else if (/^\[.+\]\(.+\)$/.test(part)) pieces.push({ text: part.slice(1, part.indexOf('](')), link: true })
+    else pieces.push({ text: part })
+  }
+
+  return isTitle ? pieces.map(piece => ({ ...piece, bold: true })) : pieces
+}
+
+/** A code fence: ``` and its language. */
+export const isFence = (line: string): boolean => /^\s*```/.test(line)
 
 /** Rows a window of height `h` gives its messages: the border, the title bar and the footer are not. */
 /** Largeur à laquelle une fenêtre de `w` colonnes coupe ses messages : les bulles en prennent les 4/5. */

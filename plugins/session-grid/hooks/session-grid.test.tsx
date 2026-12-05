@@ -7,6 +7,8 @@ import type { Engine } from 'claude-code/testing'
 import {
   NO_FILTERS,
   bodyLines,
+  isFence,
+  mdLine,
   cells,
   clean,
   cleanBlock,
@@ -1360,7 +1362,7 @@ test('a long message is shown whole, wrapped to the window, with no ellipsis (He
   await ui.unmount()
 })
 
-test('a tool call is a ⏺ line; tool results stay out (Herdr)', async ($, on) => {
+test('a tool call is a ⏺ line that unfolds to its input and result, as in a session (Herdr)', async ($, on) => {
   const w = world(on)
   mock.clock(on, CLOCK)
   w.addSession({ id: 'a', name: 'A' })
@@ -1384,7 +1386,9 @@ test('a tool call is a ⏺ line; tool results stay out (Herdr)', async ($, on) =
   )
   w.hostTools = [{ tool: 'Grep', input: { pattern: 'todo', path: 'src' } }]
   const ui = await openGrid($)
-  const all = await texts(ui)
+  // A call with an id is a button that unfolds it; its label carries ▸ / ▾.
+  const calls = async () => (await ui.findAll({ type: 'Button', in: 'grid' })).filter(b => /^[▸▾] /.test(b.text))
+  const all = [...(await texts(ui)), ...(await calls()).map(b => b.text.slice(2))]
 
   expect(all).toContain('⏺ Bash(npm test)')
   expect(all).toContain('⏺ Read(src/a.ts)')
@@ -1396,6 +1400,14 @@ test('a tool call is a ⏺ line; tool results stay out (Herdr)', async ($, on) =
   expect(all.filter(t => t.startsWith('⏺'))).toHaveLength(5)
   // The calls of this session, as the engine gives them.
   expect(all).toContain('⏺ Grep(todo)')
+  // Unfolded: the whole input and the result, under the call.
+  const bash = (await calls()).find(b => b.text.includes('Bash(npm test)'))
+  expect(bash).toBeDefined()
+  await ui.press({ key: String(bash?.props.key) })
+  const open = (await texts(ui)).join('\n')
+  expect(open).toContain('command: npm test')
+  expect(open).toContain('SECRETOUTPUT')
+  expect((await calls()).find(b => b.text.includes('Bash(npm test)'))?.text.startsWith('▾')).toBe(true)
   await ui.unmount()
 })
 
@@ -2116,4 +2128,23 @@ test('le chef et les buddies : Svg pixel, bouche et fouet qui bougent, coup vers
   // le chef se pose juste à gauche du buddy de la fenêtre
   const c = { id: 'a', x: 40, y: 0, w: 40, h: 12 }
   expect(spotFor(c, 80, 24).x + BOSS_W).toBe(buddySpot(c).x)
+})
+
+test('le Markdown d’une bulle : titres, listes, gras, italique, code et liens ; la réflexion se déplie', () => {
+  expect(mdLine('## Titre **x**').every(p => p.bold)).toBe(true)
+  expect(mdLine('- un `code` et **gras**, *penché*, [lien](https://x.y)')).toEqual([
+    { text: '• un ' },
+    { text: 'code', code: true },
+    { text: ' et ' },
+    { text: 'gras', bold: true },
+    { text: ', ' },
+    { text: 'penché', italic: true },
+    { text: ', ' },
+    { text: 'lien', link: true },
+  ])
+  expect(mdLine('> cité')[0]?.text).toBe('│ cité')
+  expect(isFence('```ts')).toBe(true)
+  const thought = { role: 'thinking' as const, id: 'r1', text: 'je pense\ndonc je suis' }
+  expect(bodyLines([thought], 40)).toEqual([{ role: 'thinking', id: 'r1', hasDetail: true, text: '∴ Réflexion' }])
+  expect(bodyLines([thought], 40, ['r1']).map(l => l.text)).toEqual(['∴ Réflexion', '  je pense', '  donc je suis'])
 })

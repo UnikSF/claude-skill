@@ -47,6 +47,9 @@ const REFRESH_MS = 2000
 /** Messages kept per window, each in full up to MAX_MESSAGE characters, and the room the windows share in the grid's props. */
 const HISTORY = 60
 const MAX_MESSAGE = 4000
+/** What an unfolded call shows: each input field, and the whole of it with its result. */
+const DETAIL_FIELD = 600
+const DETAIL_MAX = 2000
 const PROPS_BUDGET = 90000
 /** What a window keeps of the budget however many windows share it. */
 const MIN_BUDGET = 300
@@ -91,6 +94,7 @@ const offlineAtom = atom({ plugin: 'session-grid', key: 'offline' } as const, 0)
  * message arriving below does not move what is being read.
  */
 const scrollAtom = atom({ plugin: 'session-grid', key: 'scroll' } as const, {})
+const expandedAtom = atom({ plugin: 'session-grid', key: 'expanded' } as const, {} as Record<string, string[]>)
 
 /** Whether the grid shows in the chat, in the band above the prompt (/sessions turns it on and off). Kept in the store. */
 const bandAtom = atom({ plugin: 'session-grid', key: 'band' } as const, false)
@@ -221,7 +225,7 @@ function peerText(row: Record<string, unknown>): string | undefined {
 const SUMMARY_KEYS = ['command', 'file_path', 'pattern', 'url', 'query', 'path', 'description', 'prompt']
 
 /** A call of a tool as one line: `Bash(npm test)`, `Read(src/a.ts)`. */
-function toolMessage(tool: unknown, input: unknown): SessionGridMessage | undefined {
+function toolMessage(tool: unknown, input: unknown, id?: unknown): SessionGridMessage | undefined {
   const name = typeof tool === 'string' ? clean(tool).slice(0, 60) : ''
   if (name === '') return undefined
   let arg = ''
@@ -231,7 +235,25 @@ function toolMessage(tool: unknown, input: unknown): SessionGridMessage | undefi
     arg = typeof value === 'string' ? truncate(clean(value), 80) : ''
   }
 
-  return { role: 'tool', text: arg === '' ? name : `${name}(${arg})` }
+  const detail = isRecord(input)
+    ? Object.entries(input)
+        .map(([key, value]) => `${key}: ${cut(cleanBlock(typeof value === 'string' ? value : JSON.stringify(value) ?? ''), DETAIL_FIELD)}`)
+        .join('\n')
+    : ''
+
+  return {
+    role: 'tool',
+    text: arg === '' ? name : `${name}(${arg})`,
+    ...(typeof id === 'string' && id !== '' ? { id: id.slice(0, 120), detail: cut(detail, DETAIL_MAX) } : {}),
+  }
+}
+
+/** What a call's result says, in text: a string, or the text blocks of a list. */
+function resultText(content: unknown): string {
+  if (typeof content === 'string') return content
+  if (!Array.isArray(content)) return ''
+
+  return content.flatMap(block => (isRecord(block) && block.type === 'text' && typeof block.text === 'string' ? [block.text] : [])).join('\n')
 }
 
 let timer: { cancel: () => void } | undefined
@@ -362,6 +384,8 @@ const readTail = async ($: Dollar, home: string, entry: Entry): Promise<SessionG
     const text = await $.fs.read(file, { offset, length: size - offset })
     const lines = text.split('\n').slice(offset > 0 ? 1 : 0)
     const out: SessionGridMessage[] = []
+    /** Each call by its id, to put its result under it. */
+    const calls = new Map<string, SessionGridMessage>()
     let asked: SessionGridQuestion[] | undefined
     for (const line of lines) {
       try {
@@ -386,6 +410,7 @@ const readTail = async ($: Dollar, home: string, entry: Entry): Promise<SessionG
         }
         // The text blocks and the tool calls, in the order they were written; tool results stay out.
         let texts: string[] = []
+        let at = 0
         const flush = () => {
           const message = toMessage(row.type, texts.join('\n'))
           if (message !== undefined) out.push(message)
@@ -393,13 +418,30 @@ const readTail = async ($: Dollar, home: string, entry: Entry): Promise<SessionG
         }
         for (const block of content as unknown[]) {
           if (!isRecord(block)) continue
+          at++
           if (block.type === 'text' && typeof block.text === 'string') texts.push(block.text)
-          else if (block.type === 'tool_use' && row.type === 'assistant') {
+          else if (block.type === 'thinking' && row.type === 'assistant' && typeof block.thinking === 'string') {
+            // La réflexion, repliée en une ligne comme dans une session.
+            const thought = cleanBlock(block.thinking)
+            if (thought === '') continue
+            flush()
+            out.push({ role: 'thinking', id: `${typeof row.uuid === 'string' ? row.uuid.slice(0, 80) : out.length}:${at}`, text: cut(thought, MAX_MESSAGE) })
+          } else if (block.type === 'tool_use' && row.type === 'assistant') {
             const found = block.name === 'AskUserQuestion' ? questionsOf(block.input) : undefined
             if (found !== undefined) asked = found
             flush()
-            const call = toolMessage(block.name, block.input)
-            if (call !== undefined) out.push(call)
+            const call = toolMessage(block.name, block.input, block.id)
+            if (call !== undefined) {
+              out.push(call)
+              if (call.id !== undefined) calls.set(call.id, call)
+            }
+          } else if (block.type === 'tool_result' && typeof block.tool_use_id === 'string') {
+            // Le résultat va sous l'appel, visible quand on le déplie.
+            const call = calls.get(block.tool_use_id.slice(0, 120))
+            const result = cleanBlock(resultText(block.content))
+            if (call !== undefined && result !== '') {
+              call.detail = cut(`${call.detail ?? ''}\n── ${block.is_error === true ? '⚠ erreur' : 'résultat'} ──\n${cut(result, DETAIL_MAX)}`.trim(), DETAIL_MAX * 2)
+            }
           }
         }
         flush()
@@ -612,7 +654,7 @@ const fit = (messages: SessionGridMessage[], budget: number): SessionGridMessage
   const out: SessionGridMessage[] = []
   let used = 0
   for (const message of [...messages].reverse()) {
-    const size = message.text.length + 8
+    const size = message.text.length + (message.detail?.length ?? 0) + 8
     if (out.length > 0 && used + size > budget) break
     // Not even the newest one may take more than the budget.
     out.unshift(out.length === 0 && size > budget ? { ...message, text: cut(message.text, Math.max(40, budget - 20)) } : message)
@@ -902,7 +944,7 @@ const scrollWindow = async ($: Dollar, id: string, by: number | 'end'): Promise<
   const at = laid.find(one => one.id === id)
   const session = sessions.find(one => one.id === id)
   if (at === undefined || session === undefined || (layout.minimized.includes(id) && maximized !== id)) return
-  const lines = bodyLines(session.messages, chatWidth(at.w)).length
+  const lines = bodyLines(session.messages, chatWidth(at.w), (await read($, expandedAtom))[id]).length
   const max = Math.max(0, lines - bodyRows(at.h, !(session.isHost || session.sendNote !== '')))
   const had = (await read($, scrollAtom))[id]
   const top = by === 'end' ? max : Math.min(max, Math.max(0, Math.min(had ?? max, max) + by))
@@ -955,6 +997,17 @@ const act = async ($: Dollar, data: unknown): Promise<void> => {
   if (data.type === 'whip') return whip($, await $.clock.now())
   if (data.type === 'send') return send($, session, data.text)
   if (data.type === 'open') return openInApp($, id)
+  if (data.type === 'expand') {
+    // Déplier ou replier un appel ou une réflexion ; `key` vient de la grille, non fiable.
+    const { key } = data
+    if (typeof key !== 'string' || key === '' || key.length > 200) return
+    return update($, expandedAtom, all => {
+      const now = all[id] ?? []
+      const next = now.includes(key) ? now.filter(one => one !== key) : [...now, key].slice(-50)
+
+      return { ...all, [id]: next }
+    })
+  }
   if (data.type === 'scroll') {
     if (data.to === 'end') return scrollWindow($, id, 'end')
     if (typeof data.by === 'number' && Number.isFinite(data.by)) {
@@ -1112,6 +1165,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
     maximized: layout.maximized !== undefined && visible.some(one => one.id === layout.maximized) ? layout.maximized : null,
     feedback,
     scroll: await read($, scrollAtom),
+    expanded: await read($, expandedAtom),
   }
   geom.columns = columns
   geom.header = headerRows(columns, hidden.length > 0)

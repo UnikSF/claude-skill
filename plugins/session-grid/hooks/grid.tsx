@@ -4,7 +4,7 @@
 import type { ClientModule } from 'claude-code'
 
 import type { SessionGridProps, SessionGridSession } from '../types'
-import { COLORS, INPUT_ROWS, MIN_ROWS, bodyLines, bodyRows, cells, chatWidth, truncate, windowAt } from './layout'
+import { COLORS, INPUT_ROWS, MIN_ROWS, bodyLines, bodyRows, cells, chatWidth, isFence, mdLine, truncate, windowAt } from './layout'
 import type { Cell } from './layout'
 
 type GridState = {
@@ -36,8 +36,8 @@ let lastDown: { id: string; at: number } | undefined
 
 /** Bulles façon messagerie : grises à gauche (l'agent), bleues à droite (vous). */
 const BUBBLES = {
-  user: { bg: '#1a8cff', fg: '#ffffff' },
-  assistant: { bg: '#e9e9eb', fg: '#111111' },
+  user: { bg: '#1a8cff', fg: '#ffffff', code: { bg: '#0b62c4', fg: '#ffffff' } },
+  assistant: { bg: '#e9e9eb', fg: '#111111', code: { bg: '#d3d3d8', fg: '#1f2328' } },
 } as const
 
 const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
@@ -169,7 +169,20 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     // Every line of the messages, wrapped to the window; the window shows `rows` of them: the
     // end while it follows, else from the line the person scrolled to.
     // Messagerie pixel : les bulles prennent les 4/5 de la largeur ; leurs lignes perdent la marque de rôle (2 caractères).
-    const lines = bodyLines(s.messages, chatWidth(c.w)).map(line => ({ ...line, isStart: !line.text.startsWith('  '), text: line.role === 'tool' ? line.text : line.text.slice(2) }))
+    // Le texte des bulles perd sa marque de rôle ; un bloc de code (entre ```) est suivi d'une ligne à l'autre.
+    let inCode = false
+    const lines = bodyLines(s.messages, chatWidth(c.w), props.expanded?.[s.id]).map(line => {
+      const isBubble = line.role === 'user' || line.role === 'assistant'
+      const isStart = !line.text.startsWith('  ')
+      const text = isBubble ? line.text.slice(2) : line.text
+      if (!isBubble || isStart) inCode = false
+      if (isBubble && isFence(text)) {
+        inCode = !inCode
+        return { ...line, isStart, text, code: 'fence' as const }
+      }
+
+      return { ...line, isStart, text, code: isBubble && inCode ? ('in' as const) : undefined }
+    })
     const max = Math.max(0, lines.length - rows)
     const top = Math.min(props.scroll[s.id] ?? max, max)
     const isBehind = top < max
@@ -179,7 +192,8 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     const groups: { at: number; lines: typeof shown }[] = []
     shown.forEach((line, at) => {
       const last = groups[groups.length - 1]
-      if (last !== undefined && line.role !== 'tool' && !line.isStart && last.lines[0]?.role === line.role) last.lines.push(line)
+      const isBubble = line.role === 'user' || line.role === 'assistant'
+      if (last !== undefined && isBubble && !line.isStart && last.lines[0]?.role === line.role) last.lines.push(line)
       else groups.push({ at, lines: [line] })
     })
 
@@ -187,7 +201,34 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
       ...groups.map(({ at, lines: group }) => {
         const first = group[0]
         if (first === undefined) return null
-        if (first.role === 'tool') {
+        if (first.role === 'tool' || first.role === 'thinking') {
+          const isOpen = first.id !== undefined && (props.expanded?.[s.id] ?? []).includes(first.id)
+          // Le contenu d'un appel déplié (entrée, résultat) ou d'une réflexion : en retrait, comme dans une session.
+          if (first.isDetail === true) {
+            return first.role === 'tool' ? (
+              <Text key={`msg:${s.id}:${at}`} mono color="#c8ccd6" backgroundColor="#15171c" wrap="truncate-end">
+                {first.text === '' ? ' ' : first.text}
+              </Text>
+            ) : (
+              <Text key={`msg:${s.id}:${at}`} italic color={COLORS.dim} wrap="truncate-end">
+                {first.text === '' ? ' ' : first.text}
+              </Text>
+            )
+          }
+          // La tête : un clic déplie ou replie, quand il y a quelque chose dessous.
+          if (first.hasDetail === true && first.id !== undefined) {
+            const key = first.id
+
+            return (
+              <Button
+                key={`msg:${s.id}:${at}`}
+                plain
+                label={truncate(`${isOpen ? '▾' : '▸'} ${first.text}`, Math.max(8, c.w - 4))}
+                onPress={() => surface.post({ type: 'expand', id: s.id, key })}
+              />
+            )
+          }
+
           return (
             <Text key={`msg:${s.id}:${at}`} color={COLORS.dim} wrap="truncate-end">
               {first.text}
@@ -206,11 +247,47 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
           <Box key={`msg:${s.id}:${at}`} justifyContent={isUser ? 'flex-end' : 'flex-start'} alignItems="flex-end">
             {!isUser && tail}
             <Box flexDirection="column" backgroundColor={b.bg} paddingX={1} {...round}>
-              {group.map((line, i) => (
-                <Text key={`msg:${s.id}:${at}:${i}`} color={b.fg} backgroundColor={b.bg} wrap="truncate-end">
-                  {line.text === '' ? ' ' : line.text}
-                </Text>
-              ))}
+              {group.map((line, i) => {
+                const k = `msg:${s.id}:${at}:${i}`
+                // ``` : la langue du bloc, discrète ; dedans : police fixe sur un fond de code.
+                if (line.code === 'fence') {
+                  return (
+                    <Text key={k} color={b.fg} backgroundColor={b.bg} dimColor wrap="truncate-end">
+                      {line.text.replace(/```/, '').trim() || ' '}
+                    </Text>
+                  )
+                }
+                if (line.code === 'in') {
+                  return (
+                    <Text key={k} mono color={b.code.fg} backgroundColor={b.code.bg} wrap="truncate-end">
+                      {line.text === '' ? ' ' : line.text}
+                    </Text>
+                  )
+                }
+                const pieces = mdLine(line.text)
+
+                return (
+                  <Text key={k} color={b.fg} backgroundColor={b.bg} wrap="truncate-end">
+                    {pieces.length === 0
+                      ? ' '
+                      : pieces.length === 1 && pieces[0]?.bold !== true && pieces[0]?.italic !== true && pieces[0]?.code !== true && pieces[0]?.link !== true
+                        ? pieces[0]?.text
+                        : pieces.map((piece, j) => (
+                          <Text
+                            key={`${k}:${j}`}
+                            bold={piece.bold}
+                            italic={piece.italic}
+                            underline={piece.link}
+                            mono={piece.code}
+                            color={piece.code ? b.code.fg : b.fg}
+                            backgroundColor={piece.code ? b.code.bg : b.bg}
+                          >
+                            {piece.text}
+                          </Text>
+                        ))}
+                  </Text>
+                )
+              })}
             </Box>
             {isUser && tail}
           </Box>

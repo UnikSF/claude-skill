@@ -6,10 +6,14 @@ export type SessionGridStatus = 'busy' | 'idle' | 'unknown'
 
 /** One line of a session's history, already cleaned and truncated. */
 export type SessionGridMessage = {
-  /** `tool` is a call the session made: its text is `Tool(short summary of the input)`. */
-  role: 'user' | 'assistant' | 'tool'
+  /** `tool` is a call the session made: its text is `Tool(short summary of the input)`; `thinking`, the model's reasoning. */
+  role: 'user' | 'assistant' | 'tool' | 'thinking'
   /** The whole message, line breaks kept; the window wraps it. */
   text: string
+  /** Stable id of a call or a reasoning (from the transcript): what unfolding it remembers. */
+  id?: string
+  /** A call's input in full and its result, shown when it is unfolded. */
+  detail?: string
 }
 
 /** Where a session lives: this machine's registry, a Remote Control session, or a cloud one. */
@@ -75,6 +79,8 @@ export type SessionGridProps = {
   feedback: Record<string, SessionGridFeedback>
   /** Per window, the first line it shows when the person scrolled it up; no entry: it follows the end. */
   scroll: Record<string, number>
+  /** Per window, the calls and reasonings unfolded (their message ids). */
+  expanded: Record<string, string[]>
   /** La fenêtre que le chef fouette en ce moment, et depuis combien de ticks. */
   whipped?: { id: string; t: number } | null
   /** Dessinée sur le bureau : les bulles y sont arrondies. */
@@ -116,6 +122,8 @@ declare module 'claude-code' {
       whipMuted: boolean
       /** Un pas du chef : redessine le panneau. */
       bossTick: number
+      /** Per window, the calls and reasonings unfolded. */
+      expanded: Record<string, string[]>
     }
   }
 }
