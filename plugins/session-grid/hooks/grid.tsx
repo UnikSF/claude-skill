@@ -33,6 +33,8 @@ const DOTS = { busy: COLORS.busy, idle: COLORS.idle, unknown: COLORS.dim } as co
 const DOUBLE_MS = 400
 /** The last down: kept out of the state, which would redraw for nothing. */
 let lastDown: { id: string; at: number } | undefined
+/** The window the pointer was last over ('' : none), posted when it changes. */
+let lastHover = ''
 
 /** Bulles façon messagerie : grises à gauche (l'agent), bleues à droite (vous). */
 const BUBBLES = {
@@ -48,6 +50,13 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const state = (): GridState => surface.state ?? START
 
   surface.onPointer(event => {
+    // La fenêtre sous la souris, dite aux hooks : la molette la fait défiler (le calcul par lignes
+    // de l'en-tête du panneau se décale sur le bureau, où les boutons sont plus hauts qu'une ligne).
+    const hover = event.type === 'leave' ? '' : windowAt(laid, event.x, event.y) ?? ''
+    if (hover !== lastHover) {
+      lastHover = hover
+      surface.post({ type: 'hover', id: hover })
+    }
     if (event.button !== undefined && event.button !== 'left') return
     const now = state()
     if (event.type === 'down') {
@@ -418,7 +427,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
       >
         {title(s, c)}
         {!isMinimized && (
-          <Box flexGrow={1} flexDirection="column" paddingX={1} overflow="hidden">
+          <Box flexGrow={1} flexDirection="column" justifyContent="flex-end" paddingX={1} overflow="hidden">
             {messages(s, c, rows)}
           </Box>
         )}

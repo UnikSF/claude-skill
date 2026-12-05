@@ -259,6 +259,8 @@ function resultText(content: unknown): string {
 let timer: { cancel: () => void } | undefined
 /** Le chef qui se promène sur la grille, et son minuteur (actif tant que le panneau est là). */
 let boss: Boss | undefined
+/** The window the pointer is over, as the grid last said ('' : none): what the wheel scrolls. */
+let hovered = ''
 let bossTimer: { cancel: () => void } | undefined
 const bossTickAtom = atom({ plugin: 'session-grid', key: 'bossTick' } as const, 0)
 let isRefreshing = false
@@ -991,6 +993,10 @@ const openInApp = async ($: Dollar, id: string): Promise<void> => {
 const act = async ($: Dollar, data: unknown): Promise<void> => {
   if (!isRecord(data) || typeof data.type !== 'string' || typeof data.id !== 'string') return
   const { id } = data
+  if (data.type === 'hover') {
+    hovered = id.slice(0, 200)
+    return
+  }
   const session = (await read($, sessionsAtom)).find(one => one.id === id)
   if (session === undefined) return
   // Le chef de la grille vient de fouetter cette fenêtre : le claquement.
@@ -1341,7 +1347,7 @@ export const register: Register = on => {
     if (pointer === undefined) return next(e)
     try {
       const { laid } = placed(await read($, sessionsAtom), await read($, layoutAtom), await read($, filtersAtom))
-      const id = windowAt(laid, pointer.column, pointer.row - geom.header)
+      const id = (hovered !== '' && laid.some(c => c.id === hovered) ? hovered : undefined) ?? windowAt(laid, pointer.column, pointer.row - geom.header)
       if (id === undefined) return next(e)
       await scrollWindow($, id, e.by * WHEEL_LINES)
 
