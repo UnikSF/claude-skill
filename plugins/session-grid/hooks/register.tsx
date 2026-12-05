@@ -93,9 +93,7 @@ const offlineAtom = atom({ plugin: 'session-grid', key: 'offline' } as const, 0)
 const scrollAtom = atom({ plugin: 'session-grid', key: 'scroll' } as const, {})
 
 /** Whether the grid shows in the chat, in the band above the prompt (/sessions turns it on and off). Kept in the store. */
-const bandAtom = atom({ plugin: 'session-grid', key: 'band' } as const, true)
-/** The most rows the grid takes in the band: the chat stays readable above it. */
-const BAND_ROWS = 30
+const bandAtom = atom({ plugin: 'session-grid', key: 'band' } as const, false)
 /** Lignes que prend la scène du fouet au-dessus de la grille (image et ligne de compteurs). */
 const WHIP_ROWS = 7
 /** What the top of the grid filters the windows by; kept in the store as `filters`. */
@@ -1131,7 +1129,7 @@ export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sessions',
-      description: 'Show or hide the grid of running sessions in the chat (/sessions plein: whole window)',
+      description: 'Ouvre la grille des sessions en plein écran, avec la scène du fouet',
     })
     try {
       await startWhip($)
@@ -1139,34 +1137,15 @@ export const register: Register = on => {
       // le fouet est cosmétique : la grille démarre quand même
     }
     const started = await next(e)
-    // The grid lives in the chat, above the prompt, unless /sessions turned it off.
-    try {
-      const saved: unknown = await $.store.get('band')
-      if (typeof saved === 'boolean') await update($, bandAtom, () => saved)
-    } catch {
-      // on, as by default
-    }
 
     return started
   })
 
-  // /sessions shows or hides the grid in the chat; /sessions plein opens it over the whole window.
-  on('command.run', { command: 'sessions' }, async ($, e) => {
-    if (/^\s*(plein|full)\s*$/i.test(e.args)) {
-      await openGrid($, 'full')
+  // /sessions ouvre la grille sur toute la fenêtre principale.
+  on('command.run', { command: 'sessions' }, async $ => {
+    await openGrid($, 'full')
 
-      return { text: 'Grille des sessions ouverte en plein écran.' }
-    }
-    const shown = !(await read($, bandAtom))
-    await update($, bandAtom, () => shown)
-    try {
-      await $.store.set('band', shown)
-    } catch {
-      // kept for this session only
-    }
-    if (shown) await refresh($)
-
-    return { text: shown ? 'Grille des sessions affichée dans le chat.' : 'Grille des sessions masquée : /sessions pour la réafficher.' }
+    return { text: 'Grille des sessions ouverte en plein écran.' }
   })
 
   on('ui.close', { id: PANE }, async ($, e, next) => {
@@ -1207,19 +1186,13 @@ export const register: Register = on => {
     }
   })
 
-  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) =>
-    drawGrid($, e, e.props.bodyColumns, Math.max(e.props.scroll.bodyRows, 6), e.props.placement),
-  )
-
-  // The grid's usual place: in the chat, in the band above the prompt, as long as it is on.
-  // La scène du fouet en haut, la grille dessous ; chacune s'éteint seule (/whip off, /sessions).
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey || e.props.isCollapsed) return next(e)
-    const scene = await drawWhip($, e)
-    const isGrid = await read($, bandAtom)
-    if (scene === null && !isGrid) return next(e)
-    const rows = Math.max(8, Math.min(e.props.maxRows, BAND_ROWS) - (scene === null ? 0 : WHIP_ROWS))
-    const grid = isGrid ? await drawGrid($, e, e.props.bodyColumns, rows, 'inline') : null
+  // Le panneau : la scène du fouet en haut (sauf /whip off), la grille dessous.
+  on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
+    const isFull = e.props.placement === 'full' || e.props.placement === 'dock'
+    const scene = isFull ? await drawWhip($, e) : null
+    const rows = Math.max(e.props.scroll.bodyRows - (scene === null ? 0 : WHIP_ROWS), 6)
+    const grid = await drawGrid($, e, e.props.bodyColumns, rows, e.props.placement)
+    if (scene === null) return grid
     const { Box } = $.ui.resolve(e)
 
     return (

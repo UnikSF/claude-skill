@@ -181,7 +181,8 @@ const say = (role: 'user' | 'assistant', text: string): SessionMessage => ({ rol
 function world(on: On): World {
   const w: World = {
     files: new Map(),
-    store: new Map(),
+    // ponytail: la scène du fouet est coupée dans les tests de la grille (son Client gênerait leurs recherches) ; un test la rallume.
+    store: new Map<string, unknown>([['whip.off', true]]),
     sent: [],
     opened: [],
     registered: [],
@@ -986,26 +987,26 @@ const BAND = {
   props: { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 24, bodyColumns: 100, scroll: { offset: 0, bodyRows: 23 }, view: {} },
 } as const
 
-test('the grid is in the chat, above the prompt, and /sessions hides it and shows it again', async ($, on) => {
+test('/sessions opens the grid over the whole window, the whip scene on top, and nothing above the prompt', async ($, on) => {
   const w = world(on)
-  const clock = mock.clock(on, CLOCK)
+  mock.clock(on, CLOCK)
   w.addSession({ id: 'one', name: 'One' })
+  w.store.delete('whip.off')
   await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
-  // No side pane any more.
   expect(w.opened).toHaveLength(0)
   const band = await $.ui.mount({ ...BAND, surface: 'desktop' })
-  await clock.advance(2000)
-  await band.resize({ columns: 100, rows: 20, in: 'grid' })
-  expect(await band.find({ key: 'win:one', in: 'grid' })).toBeDefined()
-
-  const off = await $.command.run({ ...RUN, args: '' })
-  expect(off).toMatchObject({ text: expect.stringContaining('masquée') })
   expect(await band.find({ type: 'Client', key: 'grid' })).toBeUndefined()
-  expect(w.store.get('band')).toBe(false)
-  await $.command.run({ ...RUN, args: '' })
-  expect(await band.find({ type: 'Client', key: 'grid' })).toBeDefined()
-  expect(w.store.get('band')).toBe(true)
+  expect(await band.find({ type: 'Svg' })).toBeUndefined()
   await band.unmount()
+
+  const res = await $.command.run({ ...RUN, args: '' })
+  expect(res).toMatchObject({ text: expect.stringContaining('plein écran') })
+  expect(w.opened).toMatchObject([{ placement: 'full' }])
+  const ui = await $.ui.mount({ ...PANE, surface: 'desktop' })
+  await ui.resize({ columns: 100, rows: 30, in: 'grid' })
+  expect(await ui.find({ type: 'Svg' })).toBeDefined()
+  expect(await ui.find({ type: 'Client', key: 'grid' })).toBeDefined()
+  await ui.unmount()
 })
 
 // ---------------------------------------------------------------------------
