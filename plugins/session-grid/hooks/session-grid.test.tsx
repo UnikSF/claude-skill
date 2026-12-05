@@ -2097,7 +2097,9 @@ test('le chef et les buddies : Svg pixel, bouche et fouet qui bougent, coup vers
   expect(chefSvg(false, null, false)).toStartWith('<svg')
   expect(chefSvg(true, null, false)).not.toBe(chefSvg(false, null, false))
   expect(chefSvg(false, 'crack', true)).not.toBe(chefSvg(false, 'up', true))
-  expect(buddySvg(true)).not.toBe(buddySvg(false))
+  expect(buddySvg('ouch')).not.toBe(buddySvg('sleep'))
+  // chaque état s'anime : deux images différentes
+  for (const mood of ['sleep', 'think', 'ask'] as const) expect(buddySvg(mood, 0)).not.toBe(buddySvg(mood, 1))
   const talking = { ...newBoss(80, 24), phase: 'talk' as const, say: 'Plus vite !' }
   expect(isMouthOpen({ ...talking, t: 0 })).toBe(true)
   expect(isMouthOpen({ ...talking, t: 1 })).toBe(false)

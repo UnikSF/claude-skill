@@ -1003,17 +1003,26 @@ const drawChef = async ($: Dollar, e: Drawable) => {
   const elements = $.ui.resolve(e)
   if (!('Svg' in elements) || (await isWhipOff($))) return null
   const { Box, Svg, Text } = elements
-  await read($, bossTickAtom)
+  const tick = await read($, bossTickAtom)
   bossTimer ??= $.clock.every(TICK_MS, () => void stepChef($).catch(() => {}))
-  const { laid } = placed(await read($, sessionsAtom), await read($, layoutAtom), await read($, filtersAtom))
+  const sessions = await read($, sessionsAtom)
+  const { laid } = placed(sessions, await read($, layoutAtom), await read($, filtersAtom))
   const b = boss
   const hurt = whippedOf(b)
   const buddies = laid.map(c => {
     const at = buddySpot(c)
+    const one = sessions.find(s => s.id === c.id)
+    // veille, réflexion, question en attente, état inconnu ; le coup de fouet passe avant tout
+    const mood: BuddyMood =
+      hurt?.id === c.id ? 'ouch'
+      : (one?.questions?.length ?? 0) > 0 ? 'ask'
+      : one?.status === 'busy' ? 'think'
+      : one?.status === 'idle' ? 'sleep'
+      : 'unknown'
 
     return (
       <Box key={`buddy:${c.id}`} position="absolute" top={at.y} left={at.x}>
-        <Svg source={buddySvg(hurt?.id === c.id)} alt="Le buddy de la session" width={16 * BUDDY_SCALE} height={14 * BUDDY_SCALE} />
+        <Svg source={buddySvg(mood, Math.floor(tick / 3))} alt="Le buddy de la session" width={BUDDY_PX * BUDDY_SCALE} height={BUDDY_PX * BUDDY_SCALE} />
       </Box>
     )
   })
@@ -1101,6 +1110,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
     const { Client } = elements
     const chef = e.surface === 'desktop' ? await drawChef($, e) : null
     if (chef !== null && !(await isWhipOff($))) grid.whipped = whippedOf(boss)
+    if (e.surface === 'desktop') grid.isDesktop = true
     body =
       chef === null ? (
         <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
@@ -1196,7 +1206,8 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
 import { isWhipOff, registerWhip, startWhip, whip } from './whip'
 import { BOSS_H, TICK_MS, buddySpot, isMouthOpen, newBoss, stepBoss, whipPose, whippedOf } from './boss'
 import type { Boss } from './boss'
-import { BUDDY_SCALE, CHEF_H, CHEF_W, TINY_SCALE, buddySvg, chefSvg } from './whip-sprites'
+import { BUDDY_PX, BUDDY_SCALE, CHEF_H, CHEF_W, TINY_SCALE, buddySvg, chefSvg } from './whip-sprites'
+import type { BuddyMood } from './whip-sprites'
 
 export const register: Register = on => {
   // Le fouet vit dans le même mod : sa scène est au-dessus de la grille, /whip le pilote.

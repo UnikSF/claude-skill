@@ -339,12 +339,46 @@ export function chefSvg(isMouthOpen: boolean, whip: 'up' | 'crack' | null, isFac
   return tiny(CHEF_W, CHEF_H, TINY_SCALE, px, isFacingRight)
 }
 
-/** Le buddy d'une fenêtre : la mascotte, calme ou qui encaisse ; 16 × 14 pixels. */
-export const BUDDY_SCALE = 2
-export function buddySvg(isOuch: boolean): string {
-  const px: Px = new Map()
-  blit(px, MASCOT, 0, 0)
-  blit(px, isOuch ? FACE_OUCH : FACE_CALM, 0, 0)
+/** Ce que fait l'agent d'une fenêtre, et donc son buddy. */
+export type BuddyMood = 'sleep' | 'think' | 'ask' | 'unknown' | 'ouch'
 
-  return tiny(16, 14, BUDDY_SCALE, px)
+// Yeux fermés (veille), regard en l'air à gauche ou à droite (réflexion), grands ouverts (question).
+const FACE_SLEEP = ['', '', '', '', '', '', '', '....EE....EE....', '...P........P...', '.......KK.......']
+const faceThink = (isRight: boolean) => ['', '', '', '', '', '', isRight ? '....WE....WE....' : '....EW....EW....', '....WW....WW....', '...P........P...', '......K.........']
+const FACE_ASK = ['', '', '', '', '', '....WW....WW....', '....WE....WE....', '....EE....EE....', '...P........P...', '.......KK.......']
+
+const Z = ['KKK', '..K', '.K.', 'KKK']
+
+/** Le buddy : la mascotte (16 × 14) et, au-dessus, ce qu'elle fait ; 20 × 20 pixels, `frame` l'anime. */
+export const BUDDY_SCALE = 2
+export const BUDDY_PX = 20
+export function buddySvg(mood: BuddyMood, frame = 0): string {
+  const px: Px = new Map()
+  const f = Math.max(0, Math.floor(frame))
+  // réflexion : elle sautille ; veille : elle respire (un pixel, une image sur deux)
+  const bob = mood === 'think' || mood === 'ask' ? (f % 2 === 0 ? 0 : -1) : 0
+  blit(px, MASCOT, 0, 6 + bob)
+  const face = mood === 'ouch' ? FACE_OUCH : mood === 'sleep' ? FACE_SLEEP : mood === 'think' ? faceThink(f % 4 < 2) : mood === 'ask' ? FACE_ASK : FACE_CALM
+  blit(px, face, 0, 6 + bob)
+  if (mood === 'sleep') {
+    // deux Z qui montent et s'effacent, décalés
+    for (const [k, x] of [[0, 12], [2, 16]] as const) {
+      const y = 6 - ((f + k) % 4) * 2
+      if (y >= 0) Z.forEach((row, dy) => [...row].forEach((ch, dx) => ch === 'K' && put(px, x + dx - 2, y + dy - 3, '#cfd8ff')))
+    }
+  }
+  if (mood === 'think') {
+    // bulle de pensée : trois points qui apparaissent un à un
+    for (let i = 0; i < 3; i++) if (f % 4 > i) { put(px, 11 + i * 3, 2, '#ffffff'); put(px, 12 + i * 3, 2, '#ffffff'); put(px, 11 + i * 3, 3, '#ffffff'); put(px, 12 + i * 3, 3, '#ffffff') }
+  }
+  if (mood === 'ask' || mood === 'unknown') {
+    // « ! » jaune qui saute (question en attente) ; « ? » gris (état inconnu)
+    const y = mood === 'ask' && f % 2 === 0 ? 0 : 1
+    const color = mood === 'ask' ? '#ffcf33' : '#9aa3b8'
+    const glyph = mood === 'ask' ? ['KK', 'KK', 'KK', '..', 'KK'] : ['KKK', '..K', '.KK', '...', '.K.']
+    glyph.forEach((row, dy) => [...row].forEach((ch, dx) => ch === 'K' && put(px, 16 + dx, y + dy, color)))
+  }
+  if (mood === 'ouch') for (const [x, y] of [[15, 1], [17, 0], [18, 3], [14, 3]] as const) put(px, x, y, '#ffcf33')
+
+  return tiny(BUDDY_PX, BUDDY_PX, BUDDY_SCALE, px)
 }

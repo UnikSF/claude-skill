@@ -34,10 +34,10 @@ const DOUBLE_MS = 400
 /** The last down: kept out of the state, which would redraw for nothing. */
 let lastDown: { id: string; at: number } | undefined
 
-/** Bulles de la messagerie pixel : fond et texte par rôle. */
+/** Bulles façon messagerie : grises à gauche (l'agent), bleues à droite (vous). */
 const BUBBLES = {
-  user: { bg: '#2f7cf6', fg: '#ffffff' },
-  assistant: { bg: '#2b2f3a', fg: '#e6e8ee' },
+  user: { bg: '#1a8cff', fg: '#ffffff' },
+  assistant: { bg: '#e9e9eb', fg: '#111111' },
 } as const
 
 const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
@@ -163,41 +163,50 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     // Every line of the messages, wrapped to the window; the window shows `rows` of them: the
     // end while it follows, else from the line the person scrolled to.
     // Messagerie pixel : les bulles prennent les 4/5 de la largeur ; leurs lignes perdent la marque de rôle (2 caractères).
-    const lines = bodyLines(s.messages, chatWidth(c.w)).map(line => (line.role === 'tool' ? line : { ...line, text: line.text.slice(2) }))
+    const lines = bodyLines(s.messages, chatWidth(c.w)).map(line => ({ ...line, isStart: !line.text.startsWith('  '), text: line.role === 'tool' ? line.text : line.text.slice(2) }))
     const max = Math.max(0, lines.length - rows)
     const top = Math.min(props.scroll[s.id] ?? max, max)
     const isBehind = top < max
     const shown = lines.slice(top, top + (isBehind ? Math.max(0, rows - 1) : rows))
     const below = lines.length - (top + shown.length)
-    // Une bulle = les lignes qui se suivent du même rôle, toutes à la largeur de la plus longue.
-    const widths = shown.map(line => line.text.length)
-    for (let at = 0; at < shown.length; ) {
-      let end = at
-      while (end + 1 < shown.length && shown[end + 1]?.role === shown[at]?.role) end++
-      const w = Math.max(...widths.slice(at, end + 1))
-      for (let i = at; i <= end; i++) widths[i] = w
-      at = end + 1
-    }
+    // Une bulle par message (ses lignes qui se suivent) ; les lignes d'outil restent à part, en gris.
+    const groups: { at: number; lines: typeof shown }[] = []
+    shown.forEach((line, at) => {
+      const last = groups[groups.length - 1]
+      if (last !== undefined && line.role !== 'tool' && !line.isStart && last.lines[0]?.role === line.role) last.lines.push(line)
+      else groups.push({ at, lines: [line] })
+    })
 
     return [
-      ...shown.map((line, at) => {
-        if (line.role === 'tool') {
+      ...groups.map(({ at, lines: group }) => {
+        const first = group[0]
+        if (first === undefined) return null
+        if (first.role === 'tool') {
           return (
             <Text key={`msg:${s.id}:${at}`} color={COLORS.dim} wrap="truncate-end">
-              {line.text}
+              {first.text}
             </Text>
           )
         }
-        const b = BUBBLES[line.role]
-        const isUser = line.role === 'user'
+        const b = BUBBLES[first.role]
+        const isUser = first.role === 'user'
+        // Sur le bureau, un bord arrondi de la couleur du fond fait la bulle sans prendre de ligne ;
+        // le terminal, où un bord prend une ligne, garde des lignes pleines.
+        const round = props.isDesktop === true ? { borderStyle: 'round', borderColor: b.bg } : {}
+        // La queue de la bulle, en bas, côté de celui qui parle.
+        const tail = <Text color={b.bg}>{isUser ? '◣' : '◢'}</Text>
 
         return (
-          <Box key={`msg:${s.id}:${at}`} justifyContent={isUser ? 'flex-end' : 'flex-start'}>
-            <Text backgroundColor={b.bg}>{' '}</Text>
-            <Text color={b.fg} backgroundColor={b.bg} wrap="truncate-end">
-              {line.text === '' ? ' ' : line.text}
-            </Text>
-            <Text backgroundColor={b.bg}>{' '.repeat(Math.max(1, (widths[at] ?? 0) - line.text.length + 1))}</Text>
+          <Box key={`msg:${s.id}:${at}`} justifyContent={isUser ? 'flex-end' : 'flex-start'} alignItems="flex-end">
+            {!isUser && tail}
+            <Box flexDirection="column" backgroundColor={b.bg} paddingX={1} {...round}>
+              {group.map((line, i) => (
+                <Text key={`msg:${s.id}:${at}:${i}`} color={b.fg} backgroundColor={b.bg} wrap="truncate-end">
+                  {line.text === '' ? ' ' : line.text}
+                </Text>
+              ))}
+            </Box>
+            {isUser && tail}
           </Box>
         )
       }),

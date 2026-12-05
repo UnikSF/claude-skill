@@ -69,10 +69,10 @@ export function newBoss(cols: number, rows: number): Boss {
   return { x: 0, y, tx: 0, ty: y, target: null, phase: 'walk', t: 0, say: '', nextWhipIn: 12, isFacingLeft: false }
 }
 
-/** Le buddy d'une fenêtre : en bas à droite, au-dessus du bord (cellules, ≈ 32 × 28 px). */
+/** Le buddy d'une fenêtre : en bas à droite, au-dessus du bord (cellules, ≈ 40 × 40 px). */
 export const buddySpot = (c: BossCell): { x: number; y: number } => ({ x: c.x + c.w - BUDDY_W - 2, y: c.y + c.h - BUDDY_H - 2 })
-export const BUDDY_W = 4
-export const BUDDY_H = 2
+export const BUDDY_W = 5
+export const BUDDY_H = 3
 
 /** Où se poser pour fouetter une fenêtre : juste à gauche de son buddy, le fouet vers lui. */
 export function spotFor(c: BossCell, cols: number, rows: number): { x: number; y: number } {

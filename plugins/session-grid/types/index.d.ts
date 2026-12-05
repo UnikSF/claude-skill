@@ -75,6 +75,8 @@ export type SessionGridProps = {
   scroll: Record<string, number>
   /** La fenêtre que le chef fouette en ce moment, et depuis combien de ticks. */
   whipped?: { id: string; t: number } | null
+  /** Dessinée sur le bureau : les bulles y sont arrondies. */
+  isDesktop?: boolean
 }
 
 /** Le fouet : compteurs parodiques, instantané à l'instant `at` (ms), extrapolé par `meterAt`. */
