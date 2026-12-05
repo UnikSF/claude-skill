@@ -471,7 +471,8 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         {title(s, c)}
         {!isMinimized && (
           <Box flexGrow={1} flexDirection="row" overflow="hidden">
-            <Box flexGrow={1} flexDirection="column" justifyContent="flex-end" paddingX={1} overflow="hidden">
+            {/* À la fin, calé en bas (le dernier message reste visible) ; remonté, calé en haut : le début d'un long message se relit. */}
+            <Box flexGrow={1} flexDirection="column" justifyContent={props.scroll[s.id] === undefined ? 'flex-end' : 'flex-start'} paddingX={1} overflow="hidden">
               {messages(s, c, rows)}
             </Box>
             {scrollBar(s, c, rows)}

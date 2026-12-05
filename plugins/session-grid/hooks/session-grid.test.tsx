@@ -1343,10 +1343,10 @@ test('a long message is shown whole, wrapped to the window, with no ellipsis (He
   w.transcript('a', [
     ['user', 'first'],
     ['assistant', long],
-    ['assistant', `${'x'.repeat(6000)}`],
+    ['assistant', `${'x'.repeat(13000)}`],
   ])
   // Tall enough to show it all.
-  const ui = await openGrid($, 'desktop', { columns: 100, rows: 120 })
+  const ui = await openGrid($, 'desktop', { columns: 100, rows: 400 })
   await ui.press({ key: 'max:a' })
   const lines = await texts(ui)
 
@@ -1355,9 +1355,9 @@ test('a long message is shown whole, wrapped to the window, with no ellipsis (He
   expect(lines.filter(t => t.includes('zebra')).length).toBeGreaterThan(10)
   for (const t of lines.filter(t => t.includes('zebra'))) expect(t.length).toBeLessThanOrEqual(96)
   expect(lines.filter(t => t.includes('zebra') && t.endsWith('…'))).toHaveLength(0)
-  // Past 4,000 characters a message says it is cut.
+  // Past 12,000 characters a message says it is cut.
   const rest = lines.filter(t => /^(● )? *x+/.test(t) || t.includes('[tronqué]'))
-  expect(rest.join('').replace(/[^x]/g, '')).toHaveLength(4000)
+  expect(rest.join('').replace(/[^x]/g, '')).toHaveLength(12000)
   expect(lines.join('\n')).toContain('… [tronqué]')
   await ui.unmount()
 })

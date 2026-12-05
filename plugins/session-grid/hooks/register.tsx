@@ -46,7 +46,7 @@ const PANE = 'session-grid'
 const REFRESH_MS = 2000
 /** Messages kept per window, each in full up to MAX_MESSAGE characters, and the room the windows share in the grid's props. */
 const HISTORY = 60
-const MAX_MESSAGE = 4000
+const MAX_MESSAGE = 12000
 /** What an unfolded call shows: each input field, and the whole of it with its result. */
 const DETAIL_FIELD = 600
 const DETAIL_MAX = 2000
