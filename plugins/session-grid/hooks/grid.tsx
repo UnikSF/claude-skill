@@ -33,8 +33,8 @@ const DOTS = { busy: COLORS.busy, idle: COLORS.idle, unknown: COLORS.dim } as co
 const DOUBLE_MS = 400
 /** The last down: kept out of the state, which would redraw for nothing. */
 let lastDown: { id: string; at: number } | undefined
-/** The window the pointer was last over ('' : none), posted when it changes. */
-let lastHover = ''
+/** A drag in a window's messages: the window and the row the pointer is at, in fractions of a row. */
+let pan: { id: string; y: number } | undefined
 
 /** Bulles façon messagerie : grises à gauche (l'agent), bleues à droite (vous). */
 const BUBBLES = {
@@ -50,14 +50,19 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const state = (): GridState => surface.state ?? START
 
   surface.onPointer(event => {
-    // La fenêtre sous la souris, dite aux hooks : la molette la fait défiler (le calcul par lignes
-    // de l'en-tête du panneau se décale sur le bureau, où les boutons sont plus hauts qu'une ligne).
-    const hover = event.type === 'leave' ? '' : windowAt(laid, event.x, event.y) ?? ''
-    if (hover !== lastHover) {
-      lastHover = hover
-      surface.post({ type: 'hover', id: hover })
-    }
     if (event.button !== undefined && event.button !== 'left') return
+    // Glisser dans les messages les fait défiler, comme au doigt : l'app ne donne pas la molette à la grille.
+    if (event.type === 'move' && pan !== undefined) {
+      const y = event.fine?.y ?? event.y
+      const by = Math.trunc(pan.y - y)
+      if (by !== 0) {
+        pan = { ...pan, y: pan.y - by }
+        surface.post({ type: 'scroll', id: pan.id, by })
+      }
+
+      return
+    }
+    if (event.type === 'up') pan = undefined
     const now = state()
     if (event.type === 'down') {
       const under = windowAt(laid, event.x, event.y)
@@ -73,6 +78,9 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
       }
       lastDown = under === undefined ? undefined : { id: under, at: time }
       const isTitle = at !== undefined && event.y <= at.y + 1 && event.x < at.x + at.w - BUTTONS_COLUMNS
+      // Dans la zone des messages (ni la barre de titre, ni le champ du bas) : un glisser y fait défiler.
+      const isBody = at !== undefined && event.y > at.y + 1 && event.y < at.y + at.h - (2 + INPUT_ROWS)
+      pan = isBody && at !== undefined ? { id: at.id, y: event.fine?.y ?? event.y } : undefined
       if (at !== undefined && isTitle && maximized === undefined) {
         surface.setState({ ...now, dragId: at.id, overId: null, selected: at.id })
       } else if (under !== undefined && under !== now.selected) {

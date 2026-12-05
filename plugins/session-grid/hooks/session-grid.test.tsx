@@ -2148,3 +2148,26 @@ test('le Markdown d’une bulle : titres, listes, gras, italique, code et liens 
   expect(bodyLines([thought], 40)).toEqual([{ role: 'thinking', id: 'r1', hasDetail: true, text: '∴ Réflexion' }])
   expect(bodyLines([thought], 40, ['r1']).map(l => l.text)).toEqual(['∴ Réflexion', '  je pense', '  donc je suis'])
 })
+
+test('glisser dans les messages d’une fenêtre la fait défiler (l’app ne donne pas la molette à la grille)', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  for (const reg of ids('a', 'b')) w.addSession(reg)
+  w.transcript('a', numbered('a', 40))
+  const ui = await openGrid($, 'desktop', GRID)
+  expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeUndefined()
+  // vers le bas : on remonte dans l'historique, la flèche ↓ apparaît
+  await ui.pointer({ type: 'down', x: 5, y: 10, button: 'left' })
+  await ui.pointer({ type: 'move', x: 5, y: 15, button: 'left' })
+  await ui.pointer({ type: 'up', x: 5, y: 15, button: 'left' })
+  expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeDefined()
+  // vers le haut : on redescend jusqu'à la fin
+  // (un clic ailleurs entre deux : deux appuis rapides sur la même fenêtre sont un double-clic)
+  await ui.pointer({ type: 'down', x: 60, y: 10, button: 'left' })
+  await ui.pointer({ type: 'up', x: 60, y: 10, button: 'left' })
+  await ui.pointer({ type: 'down', x: 5, y: 15, button: 'left' })
+  await ui.pointer({ type: 'move', x: 5, y: 5, button: 'left' })
+  await ui.pointer({ type: 'up', x: 5, y: 5, button: 'left' })
+  expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeUndefined()
+  await ui.unmount()
+})
