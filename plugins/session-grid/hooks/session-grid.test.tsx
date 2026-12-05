@@ -368,7 +368,7 @@ test('/sessions is registered and opens a full-window pane (CA3)', async ($, on)
   await $.command.run(RUN)
   await ui.resize({ columns: 100, rows: 30, in: 'grid' })
 
-  expect(w.registered).toMatchObject([{ name: 'sessions' }])
+  expect(w.registered).toMatchObject([{ name: 'sessions' }, { name: 'whip' }])
   // `placement: "full"` (register.tsx) is not observable here: PaneOpenArgs says "A pane is full
   // on a surface while the person asked on that surface (their command, prompt or press there)"
   // and "An unasked open keeps a standing \"full\" but never earns one", so the engine drops it

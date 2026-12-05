@@ -49,27 +49,32 @@ export const PHRASES = [
   'On dort ou quoi ?!',
 ] as const
 
-// --- Sprite (7 × 5 pixels ; un pixel = 2 cellules pleines, fond coloré) ----------
+// --- Sprite : Monsieur Loyal, le même que dans la scène du fouet (7 × 6 pixels) ---
 // ponytail: des cases à fond plein et non des demi-blocs : sur bureau la hauteur de ligne laisse des trous entre ▀ et ▄.
 
 /** Pixels en largeur et en hauteur ; une cellule de texte étant ~2× plus haute que large, 2 colonnes par pixel. */
 const PX_W = 7
 export const BOSS_W = PX_W * 2
-export const BOSS_H = 5
+export const BOSS_H = 6
+/** Ligne du sprite où se trouve la main (le fouet part de là). */
+export const HAND_ROW = 4
 
+// Couleurs reprises de whip-sprites.ts.
 const PALETTE: Record<string, string> = {
-  h: '#3b2a1e', // cheveux
-  s: '#f2c39b', // peau
-  k: '#1b1b1f', // sourcils et yeux froncés
-  m: '#5a1a1a', // bouche fermée
-  o: '#e0303a', // bouche ouverte
-  j: '#2b3550', // costume
-  t: '#d01f2a', // cravate
+  H: '#2d6bff', // haut-de-forme
+  Y: '#ffcf33', // or
+  K: '#14183a', // contour, yeux
+  S: '#f2c9a0', // peau
+  M: '#3a2412', // moustache
+  O: '#e0303a', // bouche ouverte
+  R: '#d62839', // manteau
+  W: '#ffffff', // plastron
+  T: '#22263a', // pantalon
 }
 
-const BODY = ['.hhhh..', '.skks..', 'MOUTH', 'jjttjjs', '.j..j..']
-const MOUTH_SHUT = '.smms..'
-const MOUTH_OPEN = '.sooo..'
+const BODY = ['..HHH..', '.KYYYK.', '.SKSKS.', 'MOUTH', 'SRRWRRS', '.T...T.']
+const MOUTH_SHUT = '.SMMMS.'
+const MOUTH_OPEN = '.SMOMS.'
 
 /** Un pixel du sprite : sa couleur, absente quand il est transparent. */
 export type SpriteCell = { bg?: string }

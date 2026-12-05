@@ -96,6 +96,8 @@ const scrollAtom = atom({ plugin: 'session-grid', key: 'scroll' } as const, {})
 const bandAtom = atom({ plugin: 'session-grid', key: 'band' } as const, true)
 /** The most rows the grid takes in the band: the chat stays readable above it. */
 const BAND_ROWS = 30
+/** Lignes que prend la scène du fouet au-dessus de la grille (image et ligne de compteurs). */
+const WHIP_ROWS = 7
 /** What the top of the grid filters the windows by; kept in the store as `filters`. */
 const filtersAtom = atom({ plugin: 'session-grid', key: 'filters' } as const, {
   status: 'all',
@@ -926,7 +928,7 @@ const act = async ($: Dollar, data: unknown): Promise<void> => {
   const session = (await read($, sessionsAtom)).find(one => one.id === id)
   if (session === undefined) return
   // Le chef de la grille vient de fouetter cette fenêtre : le claquement.
-  if (data.type === 'whip') return void $.audio.play({ asset: 'assets/whip.wav' }).catch(() => {})
+  if (data.type === 'whip') return whip($, await $.clock.now())
   if (data.type === 'send') return send($, session, data.text)
   if (data.type === 'open') return openInApp($, id)
   if (data.type === 'scroll') {
@@ -1120,12 +1122,22 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
   )
 }
 
+import { drawWhip, registerWhip, startWhip, whip } from './whip'
+
 export const register: Register = on => {
+  // Le fouet vit dans le même mod : sa scène est au-dessus de la grille, /whip le pilote.
+  registerWhip(on)
+
   on('session.start', async ($, e, next) => {
     await $.command.register({
       name: 'sessions',
       description: 'Show or hide the grid of running sessions in the chat (/sessions plein: whole window)',
     })
+    try {
+      await startWhip($)
+    } catch {
+      // le fouet est cosmétique : la grille démarre quand même
+    }
     const started = await next(e)
     // The grid lives in the chat, above the prompt, unless /sessions turned it off.
     try {
@@ -1200,9 +1212,21 @@ export const register: Register = on => {
   )
 
   // The grid's usual place: in the chat, in the band above the prompt, as long as it is on.
+  // La scène du fouet en haut, la grille dessous ; chacune s'éteint seule (/whip off, /sessions).
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.props.hasSurvey || e.props.isCollapsed || !(await read($, bandAtom))) return next(e)
+    if (e.props.hasSurvey || e.props.isCollapsed) return next(e)
+    const scene = await drawWhip($, e)
+    const isGrid = await read($, bandAtom)
+    if (scene === null && !isGrid) return next(e)
+    const rows = Math.max(8, Math.min(e.props.maxRows, BAND_ROWS) - (scene === null ? 0 : WHIP_ROWS))
+    const grid = isGrid ? await drawGrid($, e, e.props.bodyColumns, rows, 'inline') : null
+    const { Box } = $.ui.resolve(e)
 
-    return drawGrid($, e, e.props.bodyColumns, Math.max(8, Math.min(e.props.maxRows, BAND_ROWS)), 'inline')
+    return (
+      <Box flexDirection="column">
+        {scene}
+        {grid}
+      </Box>
+    )
   })
 }

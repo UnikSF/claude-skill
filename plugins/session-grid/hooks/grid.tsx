@@ -6,7 +6,7 @@ import type { ClientModule } from 'claude-code'
 import type { SessionGridProps, SessionGridSession } from '../types'
 import { COLORS, MIN_ROWS, bodyLines, bodyRows, cells, chatWidth, truncate, windowAt } from './layout'
 import type { Cell } from './layout'
-import { BOSS_H, CRACK_TICK, TICK_MS, bossSprite, isMouthOpen, newBoss, stepBoss, whipArt } from './boss'
+import { BOSS_H, CRACK_TICK, HAND_ROW, TICK_MS, bossSprite, isMouthOpen, newBoss, stepBoss, whipArt } from './boss'
 import type { Boss } from './boss'
 
 type GridState = {
@@ -377,7 +377,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
         ))}
       </Box>,
       whip !== '' && (
-        <Box key="whip" position="absolute" top={b.y + (b.t < CRACK_TICK ? 1 : 3)} left={Math.max(0, b.x - whip.length)}>
+        <Box key="whip" position="absolute" top={b.y + (b.t < CRACK_TICK ? HAND_ROW - 2 : HAND_ROW)} left={Math.max(0, b.x - whip.length)}>
           <Text color="#c9772b">{whip}</Text>
         </Box>
       ),

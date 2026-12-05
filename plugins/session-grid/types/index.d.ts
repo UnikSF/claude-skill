@@ -75,6 +75,20 @@ export type SessionGridProps = {
   scroll: Record<string, number>
 }
 
+/** Le fouet : compteurs parodiques, instantané à l'instant `at` (ms), extrapolé par `meterAt`. */
+export type WhipMeter = {
+  at: number
+  /** durée fictive affichée, en secondes */
+  s: number
+  /** total fictif de tokens */
+  tok: number
+  /** débit fictif, tokens par seconde */
+  rate: number
+}
+
+/** Le dernier coup de fouet : quand, et combien depuis le début. */
+export type WhipHit = { at: number; n: number }
+
 declare module 'claude-code' {
   interface PluginState {
     'session-grid': {
@@ -87,6 +101,13 @@ declare module 'claude-code' {
       filters: SessionGridFilters
       /** Whether the grid shows in the chat, above the prompt. */
       band: boolean
+      /** Le fouet (ex token-whip). */
+      whipHit: WhipHit
+      whipMeter: WhipMeter
+      whipFrame: number
+      whipTick: number
+      whipOff: boolean
+      whipMuted: boolean
     }
   }
 }
