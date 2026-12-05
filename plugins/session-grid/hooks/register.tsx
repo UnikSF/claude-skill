@@ -1210,8 +1210,11 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
     // Sur le bureau, la grille est sur la case à chasse fixe : une ligne de texte y fait une case, comme ses
     // calculs de lignes le supposent. Sans elle, une ligne est plus haute qu'une case : la fenêtre croit tout
     // tenir, coupe le haut, et rien ne défile.
+    // Sur le bureau, une ligne de plus que la vue : le panneau a de quoi défiler, donc il reçoit la molette
+    // (ui.scroll), que le hook détourne vers la fenêtre sous le pointeur sans jamais bouger le panneau.
+    const isDesktop = e.surface === 'desktop'
     body = (
-      <Box mono={e.surface === 'desktop' ? true : undefined} position="relative" flexGrow={1} flexDirection="column">
+      <Box mono={isDesktop ? true : undefined} position="relative" flexGrow={isDesktop ? undefined : 1} height={isDesktop ? geom.rows + 1 : undefined} flexDirection="column">
         <Client key="grid" module="./grid.tsx" props={grid} flexGrow={1} />
         {chef}
       </Box>
