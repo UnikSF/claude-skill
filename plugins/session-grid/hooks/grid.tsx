@@ -23,7 +23,7 @@ type GridState = {
 const START: GridState = { dragId: null, overId: null, typed: {}, selected: null, answers: {} }
 
 /** Columns the button cluster of a title bar takes; a drag never starts on it. */
-const BUTTONS_COLUMNS = 16
+const BUTTONS_COLUMNS = 18
 
 const WORDS = { busy: 'occupé', idle: 'inactif', unknown: 'inconnu' } as const
 const BADGES = { remote: 'Remote', cloud: 'Cloud' } as const
@@ -172,18 +172,19 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     const cwd = place !== '' && cwdRoom >= 6 ? truncate(place, cwdRoom) : ''
 
     return (
-      <Box paddingX={1} height={1} justifyContent="space-between" backgroundColor={COLORS.bar}>
-        <Box>
+      <Box paddingX={1} height={1} justifyContent="space-between" backgroundColor={COLORS.bar} overflow="hidden">
+        {/* Le titre cède la place aux boutons : il se coupe d'un « … » au lieu de passer à la ligne. */}
+        <Box flexGrow={1} flexShrink={1} minWidth={0} height={1} overflow="hidden">
           <Text color={dot}>● </Text>
-          <Text bold color={COLORS.text}>
+          <Text bold color={COLORS.text} wrap="truncate-end">
             {name}
           </Text>
           {hasBadge && s.origin !== 'local' && <Text color={COLORS[s.origin]}>{`  ${badge}`}</Text>}
-          {hasWord && <Text color={dot}>{`  ${word}`}</Text>}
-          {cwd !== '' && <Text color={COLORS.dim}>{`  ${cwd}`}</Text>}
+          {hasWord && <Text color={dot} wrap="truncate-end">{`  ${word}`}</Text>}
+          {cwd !== '' && <Text color={COLORS.dim} wrap="truncate-end">{`  ${cwd}`}</Text>}
           {s.isHost && rest > 40 && <Text color={COLORS.accent}>  cette session</Text>}
         </Box>
-        <Box gap={1}>
+        <Box gap={1} flexShrink={0} height={1}>
           {!isMinimized && (
             <Button key={`up:${s.id}`} plain label="▲" onPress={() => surface.post({ type: 'scroll', id: s.id, by: -page(s, c) })} />
           )}

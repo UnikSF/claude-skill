@@ -417,7 +417,7 @@ test('one window per registry file, with name, folder and status (CA4, CA6)', as
     expect(await ui.findAll({ type: 'Input', in: 'grid' })).toHaveLength(3)
     const all = (await texts(ui)).join('\n')
     expect(all).toContain('Alpha')
-    expect(all).toContain('C:/work/alpha')
+    expect(all).toContain('C:/work/al')
     expect(all).toContain('occupé')
     expect(all).toContain('inactif')
     expect(all).toContain('gamma-dir')
