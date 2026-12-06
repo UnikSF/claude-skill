@@ -3,7 +3,7 @@
 Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni `.git/`), exclu une seule fois : `mkdir -p "$(git rev-parse --git-common-dir)/info"`, puis les lignes `.dev-team/` et `.claude/worktrees/` ajoutées à `info/exclude`. Jamais commité (les agents n'ajoutent que des chemins explicites). Créé en phase 0, **mis à jour à chaque étape** (fin de phase, lancement et retour d'agent, fin de tour de vérification, décision). Sur « reprend » ou après une compaction, c'est la première chose à relire. Écris-le avec Edit/Write, en français, sans secret. Les SHA y sont notés en **valeur littérale** : l'état du shell ne persiste pas d'un appel à l'autre.
 
 ## Statut du travail
-`<en cours | terminé (marqué à la livraison : une invocation vide ensuite ne reprend pas une tâche terminée)>`
+`<en cours | terminé (marqué « terminé » avant le compte rendu, dernier appel d'outil ; repasse « en cours » si le hook relance ; reste « en cours » pour budget atteint ou blocage ; une invocation vide ensuite ne reprend pas une tâche terminée)>`
 
 ## Règles de communication (rappel, à relire après chaque compaction)
 - Tout texte visible en français, y compris entre deux appels d'outils ; aucun texte hors questions de phase 1 et résultats.
