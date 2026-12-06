@@ -948,7 +948,7 @@ const placed = (sessions: SessionGridSession[], layout: Layout, filters: Filters
   const visible = visibleIds(layout).filter(id => drawn.some(one => one.id === id))
   const maximized = layout.maximized !== undefined && visible.includes(layout.maximized) ? layout.maximized : undefined
 
-  return { maximized, laid: cells(visible, geom.columns, geom.rows, layout.minimized, maximized, layout.sizes) }
+  return { maximized, laid: cells(visible, geom.columns, geom.rows, layout.minimized, maximized, layout.sizes, layout.perLine) }
 }
 
 /** Moves a window's lines by `by` (negative: toward the start) or to the end, where it follows again. */
@@ -985,6 +985,17 @@ const setFilters = async ($: Dollar, patch: unknown): Promise<void> => {
     // they stay in memory; the next change tries again
   }
   await refresh($)
+}
+
+/** La disposition choisie : `perLine` fenêtres par rangée (1 : en lignes, 12 : en colonnes), 0 : automatique. */
+const arrange = async ($: Dollar, perLine: number): Promise<void> => {
+  const layout = await read($, layoutAtom)
+  const { perLine: _had, sizes: _sizes, ...base } = layout
+  // Les rangées changent : les étirements d'avant n'y ont plus de sens.
+  const next: Layout = perLine >= 1 && perLine <= 12 ? { ...base, perLine } : base
+  if (same(next, layout)) return
+  await update($, layoutAtom, () => next)
+  await store($, next)
 }
 
 /** Opens a session in the desktop app through its claude:// link, by the system's own opener. */
@@ -1055,7 +1066,7 @@ const act = async ($: Dollar, data: unknown): Promise<void> => {
     const filters = await read($, filtersAtom)
     const shown = visibleIds(layout).filter(one => sessions.some(session => session.id === one && shows(filters, session)))
     if (layout.maximized !== undefined && shown.includes(layout.maximized)) return
-    const laid = cells(shown, columns, rows, layout.minimized, undefined, layout.sizes)
+    const laid = cells(shown, columns, rows, layout.minimized, undefined, layout.sizes, layout.perLine)
     next = stretch(layout, laid, id, w, h, columns, rows)
   } else if (data.type === 'hide') next = hide(layout, id)
   else if (data.type === 'show') next = show(layout, id)
@@ -1200,6 +1211,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
     sessions: visible,
     minimized: layout.minimized,
     sizes: layout.sizes ?? {},
+    ...(layout.perLine === undefined ? {} : { perLine: layout.perLine }),
     maximized: layout.maximized !== undefined && visible.some(one => one.id === layout.maximized) ? layout.maximized : null,
     feedback,
     scroll: await read($, scrollAtom),
@@ -1280,6 +1292,26 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
         </Box>
       </Box>
       <Box paddingX={1} gap={2} flexWrap="wrap">
+        <Box gap={1}>
+          <Text color={COLORS.dim}>Disposition</Text>
+          {(
+            [
+              [0, 'Auto'],
+              [1, '▤ Lignes'],
+              [12, '▥ Colonnes'],
+              [2, '2'],
+              [3, '3'],
+              [4, '4'],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={`arrange:${value}`}
+              label={label}
+              variant={(layout.perLine ?? 0) === value ? 'primary' : undefined}
+              onPress={() => arrange($, value)}
+            />
+          ))}
+        </Box>
         <Select
           key="filter:project"
           label="Projet"

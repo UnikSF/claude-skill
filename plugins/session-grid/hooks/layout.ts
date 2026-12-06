@@ -108,7 +108,7 @@ export function projectOptions(sessions: Filterable[], picked: string): { value:
 
 /** Columns the two rows of filters take, as the pane draws them: when narrower, a row wraps. */
 const PILLS_WIDTH = 94
-const SEARCH_WIDTH = 70
+const SEARCH_WIDTH = 135
 
 /**
  * Rows the pane draws above the grid: the title bar, the filters (a row each
@@ -316,6 +316,7 @@ export function reconcile(saved: unknown, liveIds: string[]): Layout {
     }
     if (Object.keys(sizes).length > 0) layout.sizes = sizes
   }
+  if (typeof saved.perLine === 'number' && Number.isInteger(saved.perLine) && saved.perLine >= 1 && saved.perLine <= 12) layout.perLine = saved.perLine
   const { maximized } = saved
   if (typeof maximized === 'string' && live.includes(maximized) && !hidden.includes(maximized)) {
     layout.maximized = maximized
@@ -326,7 +327,7 @@ export function reconcile(saved: unknown, liveIds: string[]): Layout {
 
 /** What goes to the store: the arrangement, not the transient maximized window. */
 export function persistable(layout: Layout): Omit<Layout, 'maximized'> {
-  return { order: layout.order, minimized: layout.minimized, hidden: layout.hidden, ...(layout.sizes === undefined ? {} : { sizes: layout.sizes }) }
+  return { order: layout.order, minimized: layout.minimized, hidden: layout.hidden, ...(layout.sizes === undefined ? {} : { sizes: layout.sizes }), ...(layout.perLine === undefined ? {} : { perLine: layout.perLine }) }
 }
 
 /** Une part de fenêtre : entre un dixième et dix fois la normale ; tout le reste vaut 1. */
@@ -418,6 +419,7 @@ export function cells(
   minimized: string[] = [],
   maximized?: string,
   sizes: Layout['sizes'] = {},
+  perLine?: number,
 ): Cell[] {
   const width = Math.floor(columns)
   const height = Math.floor(rows)
@@ -425,9 +427,9 @@ export function cells(
   if (maximized !== undefined && ids.includes(maximized)) {
     return [{ id: maximized, x: 0, y: 0, w: width, h: height }]
   }
-  const perLine = gridColumns(ids.length, width)
+  const each_ = perLine !== undefined && perLine > 0 ? Math.min(perLine, ids.length) : gridColumns(ids.length, width)
   const lines: string[][] = []
-  for (let at = 0; at < ids.length; at += perLine) lines.push(ids.slice(at, at + perLine))
+  for (let at = 0; at < ids.length; at += each_) lines.push(ids.slice(at, at + each_))
   const isShort = (line: string[]) => line.every(id => minimized.includes(id))
   // Chaque rangée prend sa part de la hauteur (la plus haute part de ses fenêtres), chaque fenêtre sa part de la rangée.
   const part = (id: string, side: 'w' | 'h') => sizes?.[id]?.[side] ?? 1

@@ -51,6 +51,8 @@ export type SessionGridLayout = {
   maximized?: string
   /** La part de chaque fenêtre redimensionnée : largeur dans sa rangée, hauteur de sa rangée (1 par défaut). */
   sizes?: Record<string, { w: number; h: number }>
+  /** Fenêtres par rangée choisies par la personne (1 : en lignes, 12 : en colonnes) ; absent : automatique. */
+  perLine?: number
 }
 
 /** What the person sees of the last send to one session. */
@@ -79,6 +81,8 @@ export type SessionGridProps = {
   minimized: string[]
   /** Les parts des fenêtres redimensionnées (SessionGridLayout.sizes). */
   sizes?: Record<string, { w: number; h: number }>
+  /** Fenêtres par rangée (SessionGridLayout.perLine) ; absent : automatique. */
+  perLine?: number
   maximized: string | null
   feedback: Record<string, SessionGridFeedback>
   /** Per window, the first line it shows when the person scrolled it up; no entry: it follows the end. */

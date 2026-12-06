@@ -533,6 +533,22 @@ test('✥ prend une fenêtre, « Déposer ici » la pose à la place d’une aut
   await ui.unmount()
 })
 
+test('la disposition : en lignes, en colonnes ou N par rangée, gardée', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  for (const reg of ids('a', 'b', 'c')) w.addSession(reg)
+  const ui = await openGrid($, 'desktop', { columns: 120, rows: 60 })
+  const top = async (id: string) => (await ui.find({ key: `win:${id}`, in: 'grid' }))?.props.top as number
+  await ui.press({ key: 'arrange:1' })
+  expect(new Set([await top('a'), await top('b'), await top('c')]).size).toBe(3)
+  await ui.press({ key: 'arrange:12' })
+  expect(new Set([await top('a'), await top('b'), await top('c')]).size).toBe(1)
+  expect((w.store.get('layout') as { perLine?: number }).perLine).toBe(12)
+  await ui.press({ key: 'arrange:0' })
+  expect((w.store.get('layout') as { perLine?: number }).perLine).toBeUndefined()
+  await ui.unmount()
+})
+
 test('maximize fills the grid and restore puts the window back (CA8)', async ($, on) => {
   const w = world(on)
   mock.clock(on, CLOCK)
@@ -1550,7 +1566,7 @@ test('the arrow, page and end keys scroll the window last clicked (Herdr)', asyn
   expect(await ui.find({ key: 'end:a', in: 'grid' })).toBeDefined()
   expect(await last('a')).toBe(40 - 1 - 1)
   await ui.key({ key: 'pageup', in: 'grid' })
-  expect(await last('a')).toBeLessThan(40 - 8) // une page : les lignes de messages, moins la place du champ (INPUT_ROWS)
+  expect(await last('a')).toBeLessThan(40 - 7) // une page : les lignes de messages, moins la place du champ (INPUT_ROWS)
   await ui.key({ key: 'home', in: 'grid' })
   expect((await shownOf(ui, 'a'))[0]).toBe(1)
   await ui.key({ key: 'pagedown', in: 'grid' })
@@ -1746,8 +1762,8 @@ describe('filters', () => {
   })
 
   test('headerRows counts the rows above the grid, more when the pane is narrow', () => {
-    expect(headerRows(100, false)).toBe(4)
-    expect(headerRows(100, true)).toBe(5)
+    expect(headerRows(100, false)).toBe(5)
+    expect(headerRows(100, true)).toBe(6)
     expect(headerRows(50, false)).toBeGreaterThan(headerRows(100, false))
     expect(headerRows(0, false)).toBeGreaterThan(4)
   })

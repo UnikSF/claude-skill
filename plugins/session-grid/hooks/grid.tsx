@@ -52,7 +52,7 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const { Box, Text, Button, Input } = surface.elements
   const ids = props.sessions.map(one => one.id)
   const maximized = props.maximized ?? undefined
-  const laid = cells(ids, surface.columns, surface.rows, props.minimized, maximized, props.sizes)
+  const laid = cells(ids, surface.columns, surface.rows, props.minimized, maximized, props.sizes, props.perLine)
   const state = (): GridState => surface.state ?? START
 
   surface.onPointer(event => {
