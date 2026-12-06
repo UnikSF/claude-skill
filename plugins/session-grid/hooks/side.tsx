@@ -14,6 +14,9 @@ const STALE_MS = 60_000
 /** Au plus tant de dépôts lus, tant de pipelines par dépôt. */
 const MAX_REPOS = 8
 const PER_REPO = 3
+/** Sans relevé de limites, un appel Haiku d'un jeton en obtient un ; au plus un toutes les 10 minutes. */
+const PING_MS = 10 * 60_000
+let lastPing = 0
 
 export const sideAtom = atom({ plugin: 'session-grid', key: 'side' } as const, {
   isOpen: false,
@@ -143,7 +146,14 @@ export async function refreshSide($: Dollar, sessions: SessionGridSession[]): Pr
   let contextPercent: number | undefined
   let costUsd: number | undefined
   try {
-    const usage = await $.session.usage()
+    let usage = await $.session.usage()
+    // La session /sessions ne parle presque jamais à l'API : ses fenêtres de limite restent vides. Un appel minuscule les relève.
+    const nowPing = await $.clock.now()
+    if (usage.rateLimits.length === 0 && nowPing - lastPing > PING_MS) {
+      lastPing = nowPing
+      await $.model.complete({ model: 'haiku', prompt: 'ok', maxTokens: 1 }).catch(() => undefined)
+      usage = await $.session.usage()
+    }
     limits = usage.rateLimits.map(one => ({ kind: one.kind, percent: one.percentUsed, ...(one.resetsAt === undefined ? {} : { resetsAt: one.resetsAt }) }))
     contextPercent = usage.context.percent ?? undefined
     costUsd = usage.cost?.usd
@@ -171,7 +181,8 @@ export async function refreshSide($: Dollar, sessions: SessionGridSession[]): Pr
     ...side,
     isLoading: false,
     at: now,
-    limits,
+    // Un relevé vide garde le précédent : la limite ne disparaît pas entre deux réponses.
+    limits: limits.length > 0 ? limits : side.limits,
     ...(contextPercent === undefined ? {} : { contextPercent }),
     ...(costUsd === undefined ? {} : { costUsd }),
     pipelines,
@@ -266,7 +277,7 @@ export function drawSide(elements: Elements, side: SessionGridSide, now: number,
         <Button key="side:refresh" plain label={side.isLoading ? '…' : '↻'} onPress={onRefresh} />
       </Box>
       {side.limits.length === 0 ? (
-        <Text color="#8a91a3">{side.at === 0 ? 'Lecture…' : 'pas encore de relevé (après une réponse)'}</Text>
+        <Text color="#8a91a3" wrap="wrap">{side.at === 0 ? 'Lecture…' : 'aucun relevé de limite (abonnement Claude requis ; ↻ pour réessayer)'}</Text>
       ) : (
         side.limits.map(one => (
           <Box key={`side:limit:${one.kind}`} flexDirection="column">

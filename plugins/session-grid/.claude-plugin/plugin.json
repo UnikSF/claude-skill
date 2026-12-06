@@ -1,6 +1,6 @@
 {
   "name": "session-grid",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "Grid mode: a full-window panel (/sessions) showing every running Claude Code session as a window you can minimize, maximize, reorder, hide and write to.",
   "types": "./types/index.d.ts"
 }
