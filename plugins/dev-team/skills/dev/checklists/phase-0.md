@@ -62,3 +62,4 @@ Le classifieur de permissions bloque sinon en cours de route. Dresse la liste de
   - Plusieurs commandes : regroupe-les pour qu'une seule copie contienne toutes les sorties, ex. `{ cmd1; cmd2; } > /dev/clipboard 2>&1`.
   - Dis-le en une ligne : « lance ceci puis colle-moi le résultat ».
   - **Jamais** de commande qui copierait un secret (jeton, mot de passe, clé, contenu de `.env`) dans le presse-papiers.
+  - **Sauf commande interactive** (mot de passe, `gh auth login`, confirmation) : celle-là s'affiche normalement, sans redirection. L'utilisateur rapporte le résultat, ou lance ensuite une commande de vérification non interactive dont la sortie est copiée dans le presse-papiers.

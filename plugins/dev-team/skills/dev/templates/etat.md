@@ -11,6 +11,7 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 - Le compte rendu final peut finir par UNE proposition de suite avec ses choix, jamais par une autre question.
 - Un statut ne repose jamais sur une hypothèse non vérifiée.
 - Markdown : Edit/Write seulement. Une commande git par appel. Aucun secret dans un dépôt.
+- Commande à lancer par l'utilisateur : sortie copiée dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, autres shells : `checklists/phase-0.md` § 8), jamais de secret ; sauf commande interactive.
 
 ## Demande
 `<demande de l'utilisateur, mot pour mot ; nouvelles demandes ajoutées avec leur date>`
