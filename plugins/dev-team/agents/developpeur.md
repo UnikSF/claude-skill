@@ -37,13 +37,16 @@ Tu **commites toi-même** tes changements avant de rendre la main, sauf si le br
 - Ne jamais amender, rebaser ni réécrire un commit (le tien ou celui d'un autre) ; ne jamais pousser : l'advisor s'en charge.
 - Si tu travailles dans un worktree, tu commites dans ce worktree.
 
-## Isolation (worktree natif)
+## Isolation
+L'advisor choisit le mode selon un arbre de décision : (a) le dépôt a des hooks de commit : arbre courant, parties sur fichiers disjoints, l'advisor commite pour toi ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif ; (c) un seul développeur ou parties séquentielles : arbre courant. Le mode est dans le champ « Isolation » du brief. Une **correction** se fait toujours dans l'arbre courant.
+
 Si le brief indique `isolation: "worktree"` et donne un SHA de base : le worktree natif part de la branche distante par défaut, pas de la branche de travail. Une commande git par appel :
 1. `git checkout --detach <sha de base du brief>` avant toute modification ;
-2. implémente, puis commite signé (voir ci-dessus) ;
-3. `git branch -f dev-team/L<lot>-<partie> HEAD` ;
-4. donne dans ta sortie les SHA de tes commits, le nom de la branche et le chemin du worktree.
-L'advisor intègre par cherry-pick (auteur conservé) puis nettoie. Si des dépendances manquent dans le worktree (`node_modules`…), signale-le au lieu de contourner.
+2. garde : `git rev-parse HEAD` doit rendre exactement ce SHA ; sinon arrête-toi, signale-le et ne modifie rien ;
+3. implémente, puis commite signé (voir ci-dessus) ;
+4. `git branch -f dev-team/L<lot>-<partie> HEAD` ;
+5. donne dans ta sortie les SHA de tes commits, le nom de la branche et le chemin du worktree.
+L'advisor contrôle, intègre par cherry-pick (auteur conservé) puis nettoie : ne supprime pas ton worktree. Si des dépendances manquent dans le worktree (`node_modules`…), signale-le au lieu de contourner.
 
 ## Vérification ciblée (une seule, sans boucle)
 - Tu ne lances **pas** la suite de tests complète, le lint/typage global ni le build global : l'advisor les lance à la fin du lot, sur l'arbre intégré.

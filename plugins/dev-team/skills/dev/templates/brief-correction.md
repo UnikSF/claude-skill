@@ -14,8 +14,8 @@ Modèle à remplir **par développeur** en échec à la vérification d'un lot (
 - Outils de build et pièges connus du projet : `<commandes, variables, services à lancer>`
 - Appuie-toi sur ces informations plutôt que de les redécouvrir.
 
-## Tour
-Tour `<n>`/5 — `<premier échec | échec identique aux tours n-1 et n (développeur effort high) | échec persistant (développeur opus)>`
+## Tour de vérification
+Tour de vérification `<n>`/5 — `<premier échec | échec identique aux tours n-1 et n (développeur effort high) | échec persistant (développeur opus)>`
 
 ## Périmètre concerné
 Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développeur, et pourquoi les échecs lui sont attribués (`git log`/`git blame` depuis le SHA noté avant la vague, fichiers touchés, sortie)>`. Si l'échec n'était pas attribuable (ex. conflit entre deux parties), tu es le développeur désigné : `<périmètre élargi explicite>` ; c'est toi qui portes l'échec pour l'escalade.
@@ -23,7 +23,7 @@ Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développ
 ## Signature
 - Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api` ; `mecanique` pour un sous-agent de tâche mécanique), e-mail `dev-team@noreply.invalid`
 - Mode de commit : `<tu commites toi-même | tu ne commites PAS (hooks de commit dans le dépôt) : rends la liste exacte de tes fichiers, anciens et nouveaux chemins ; l'advisor commite pour toi avec cette signature et le trailer `Commite-par: advisor`>`
-- Trailers : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>`, et tout autre (ex. `Co-Authored-By`), tous dans **un seul dernier paragraphe** du message.
+- Trailers : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>` (numéro du tour de vérification), et tout autre (ex. `Co-Authored-By`), tous dans **un seul dernier paragraphe** du message.
 - Commande : `git add -- <fichiers>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>" -- <fichiers>`. Des **fichiers**, jamais des dossiers, uniquement ceux de ta partie. Renommage ou suppression : `mv` / `rm`, l'ancien ET le nouveau chemin dans `git add` et `git commit` (avec `git mv` / `git rm`, `git add` des seuls chemins encore présents, puis `git commit` de l'ancien et du nouveau chemin).
 - Avant de rendre la main, `git status --porcelain -- <tes fichiers>` doit être vide (si tu commites toi-même).
 - Jamais `git add -A`, `git add .` ni `git commit -a` ; les fichiers non suivis ou modifiés de l'utilisateur ne sont jamais commités.
@@ -33,7 +33,7 @@ Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développ
 - Ta sortie donne le SHA de tes commits.
 
 ## Isolation
-- Mode : `<arbre courant | worktree natif (isolation: "worktree")>`. Si worktree natif : SHA de base `<sha>` ; commence par `git checkout --detach <sha>`, corrige, commite signé, puis `git branch -f dev-team/L<lot>-<partie> HEAD` (une commande git par appel) et donne SHA, branche et chemin du worktree dans ta sortie. Si tu es repris par `SendMessage` dans ton worktree, continue sur place.
+- **Une correction se fait toujours dans l'arbre courant** (jamais dans un worktree), à partir de l'état intégré. Tu es lancé avec ce brief ; tu n'es pas repris dans un ancien worktree, déjà nettoyé. Corrige, puis commite signé (selon le « Mode de commit » ci-dessus).
 
 ## Portes en échec
 Une entrée par échec de ce développeur :

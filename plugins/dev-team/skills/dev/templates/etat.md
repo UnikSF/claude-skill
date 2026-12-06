@@ -1,6 +1,9 @@
-# Fichier d'état — `.claude/dev/etat.md`
+# Fichier d'état — `.dev-team/etat.md`
 
-Fichier de reprise de l'advisor, dans le dépôt, exclu via `"$(git rev-parse --git-common-dir)/info/exclude"` (jamais commité). Créé en phase 0, **mis à jour à chaque étape** (fin de phase, lancement et retour d'agent, fin de tour, décision). Sur « reprend » ou après une compaction, c'est la première chose à relire. Écris-le avec Edit/Write, en français, sans secret.
+Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni `.git/`), exclu une seule fois : `mkdir -p "$(git rev-parse --git-common-dir)/info"`, puis les lignes `.dev-team/` et `.claude/worktrees/` ajoutées à `info/exclude`. Jamais commité (les agents n'ajoutent que des chemins explicites). Créé en phase 0, **mis à jour à chaque étape** (fin de phase, lancement et retour d'agent, fin de tour de vérification, décision). Sur « reprend » ou après une compaction, c'est la première chose à relire. Écris-le avec Edit/Write, en français, sans secret. Les SHA y sont notés en **valeur littérale** : l'état du shell ne persiste pas d'un appel à l'autre.
+
+## Statut du travail
+`<en cours | terminé (marqué à la livraison : une invocation vide ensuite ne reprend pas une tâche terminée)>`
 
 ## Règles de communication (rappel, à relire après chaque compaction)
 - Tout texte visible en français, y compris entre deux appels d'outils ; aucun texte hors questions de phase 1 et résultats.
@@ -13,44 +16,45 @@ Fichier de reprise de l'advisor, dans le dépôt, exclu via `"$(git rev-parse --
 `<demande de l'utilisateur, mot pour mot ; nouvelles demandes ajoutées avec leur date>`
 
 ## Réponses de phase 1
-`<question → réponse (ou hypothèse retenue), y compris : livraison, actions pré-autorisées, accès, budget>`
+`<question → réponse (ou hypothèse retenue), y compris : livraison, actions pré-autorisées, accès, outils manquants acceptés, budget>`
 
 ## Budget
 - Valeur : `<défaut : s'arrêter vers 70 % de la fenêtre d'usage de 5 h, ou la valeur donnée>`
-- Dernier relevé (`get_usage` si l'outil existe) : `<valeur, heure>`
+- Dernier relevé (`get_usage` si l'outil existe ; sinon temps écoulé et nombre d'agents lancés) : `<valeur, heure>`
 - Avant d'atteindre le budget : commits signés, push de la branche si autorisé, état à jour, compte rendu NON VERT « budget atteint » avec la suite.
 
 ## Environnement
-`<OS, shell, interpréteurs, fins de ligne, outils de build, pièges ; hooks de commit ; signature ; base git ; fichiers de l'utilisateur à laisser intacts>`
+`<OS, shell, interpréteurs, fins de ligne, outils de build, pièges ; hooks de commit ; signature ; SHA de base (littéral) ; fichiers de l'utilisateur à laisser intacts>`
 
 ## Inventaire des éléments couverts
 | # | Élément (écran, objet, fonction, cas) | Recette P5 | Vérification réelle P6 |
 |---|---|---|---|
 | 1 | `<élément>` | `<à faire / OK / KO>` | `<à faire / OK / KO / N/A>` |
 
-## Plan, lots et tours
+## Plan, lots et tours de vérification
 - Lots : `<lot 1 : parties, fichiers ; lot 2 : …>` (3 au plus)
-- SHA de base du lot en cours : `<sha>`
-- Tour : `<n>`/5 — dernière vérification : `<portes, résultat>`
+- Arbre de décision retenu : `<cas 1 hooks | cas 2 worktree natif | cas 3 arbre courant>`
+- SHA de base du lot en cours (littéral) : `<sha>`
+- Tour de vérification : `<n>`/5 — dernière vérification : `<portes, résultat>`
 
 ## Agents en cours
-| Agent | Identifiant | Rôle, lot, partie | État (en cours / rendu / arrêté par la limite de tours) | Branche ou worktree |
+| Agent | Identifiant | Rôle, lot, partie | État (en cours / rendu / arrêté par la limite de tours d'agent) | Branche ou worktree |
 |---|---|---|---|---|
 | `<nom>` | `<id>` | `<…>` | `<…>` | `<dev-team/L1-api>` |
 
-Un agent arrêté (limite de tours comprise) est repris avec `SendMessage` (charger l'outil par `ToolSearch select:SendMessage`), pas relancé.
+Un agent arrêté (limite de tours d'agent comprise) est repris avec `SendMessage` (charger l'outil par `ToolSearch select:SendMessage`), **avant** le nettoyage de son worktree. Après un redémarrage, si `SendMessage` échoue, relance depuis l'état noté. Une correction après vérification se fait toujours dans l'arbre courant, par un nouveau brief de correction.
 
 ## Décisions et hypothèses
 - `<décision ou hypothèse tranchée seul, avec sa raison>`
 
 ## Choix modifiés
-- `<choix initial de l'utilisateur → raison de l'impossibilité → alternative retenue>`
+- `<choix initial de l'utilisateur → raison de l'impossibilité → alternative retenue (jamais payante, irréversible ni non pré-autorisée)>`
 
 ## Actions manuelles demandées
 - `<action, étapes, état : demandée / faite / en attente ; lots poursuivis pendant l'attente>`
 
 ## Vérification réelle
-`<méthode (où, comment), outils, données lues en lecture seule, captures prises (chemins), état par élément de l'inventaire, déploiement et contrôle en production>`
+`<méthode (où, comment), outils, données lues en lecture seule, captures « avant » (phase 0) et « après » (chemins), état par élément de l'inventaire, déploiement et contrôle en production>`
 
 ## Suite
 `<prochaine étape exacte à faire en cas de reprise>`

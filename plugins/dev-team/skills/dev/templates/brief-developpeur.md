@@ -47,7 +47,7 @@ Liste exhaustive du PO (écrans, objets, fonctions, cas) : la recette et la vér
 ## Signature
 - Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api` ; `mecanique` pour un sous-agent de tâche mécanique), e-mail `dev-team@noreply.invalid`
 - Mode de commit : `<tu commites toi-même | tu ne commites PAS (hooks de commit dans le dépôt) : rends la liste exacte de tes fichiers, anciens et nouveaux chemins ; l'advisor commite pour toi avec cette signature et le trailer `Commite-par: advisor`>`
-- Trailers : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>`, et tout autre (ex. `Co-Authored-By`), tous dans **un seul dernier paragraphe** du message.
+- Trailers : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>` (numéro du tour de vérification), et tout autre (ex. `Co-Authored-By`), tous dans **un seul dernier paragraphe** du message.
 - Commande : `git add -- <fichiers>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>" -- <fichiers>`. Des **fichiers**, jamais des dossiers, uniquement ceux de ta partie. Renommage ou suppression : `mv` / `rm`, l'ancien ET le nouveau chemin dans `git add` et `git commit` (avec `git mv` / `git rm`, `git add` des seuls chemins encore présents, puis `git commit` de l'ancien et du nouveau chemin).
 - Avant de rendre la main, `git status --porcelain -- <tes fichiers>` doit être vide (si tu commites toi-même).
 - Jamais `git add -A`, `git add .` ni `git commit -a` ; les fichiers non suivis ou modifiés de l'utilisateur ne sont jamais commités.
@@ -56,8 +56,9 @@ Liste exhaustive du PO (écrans, objets, fonctions, cas) : la recette et la vér
 - Ta sortie donne le SHA de tes commits.
 
 ## Isolation
-- Mode : `<arbre courant (développeur seul ou parties séquentielles) | worktree natif (isolation: "worktree", agents parallèles qui écrivent)>`
-- Si worktree natif : SHA de base de l'advisor : `<sha>`. Le worktree natif part de la branche distante par défaut, pas de la branche de travail. Commence donc par `git checkout --detach <sha>`, puis implémente et commite signé (voir ci-dessus), puis `git branch -f dev-team/L<lot>-<partie> HEAD`. Une commande git par appel. Donne dans ta sortie les SHA de tes commits, le nom de la branche et le chemin du worktree. Si des dépendances manquent dans le worktree (`node_modules`…), signale-le au lieu de contourner. L'advisor intègre par cherry-pick puis nettoie : ne pousse rien.
+Arbre de décision de l'advisor : (a) le dépôt a des hooks de commit : arbre courant, parties sur fichiers disjoints, l'advisor commite pour toi ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif ; (c) un seul développeur ou parties séquentielles : arbre courant.
+- Mode : `<arbre courant (cas a ou c) | worktree natif (cas b, isolation: "worktree")>`
+- Si worktree natif : SHA de base de l'advisor : `<sha, valeur littérale>`. Le worktree natif part de la branche distante par défaut, pas de la branche de travail. Une commande git par appel : (1) `git checkout --detach <sha>` ; (2) garde : `git rev-parse HEAD` doit rendre exactement ce SHA, sinon arrête-toi et signale-le sans rien modifier ; (3) implémente et commite signé (voir ci-dessus) ; (4) `git branch -f dev-team/L<lot>-<partie> HEAD`. Donne dans ta sortie les SHA de tes commits, le nom de la branche et le chemin du worktree. Si des dépendances manquent dans le worktree (`node_modules`…), signale-le au lieu de contourner. L'advisor contrôle, intègre par cherry-pick puis nettoie : ne pousse rien et ne supprime pas ton worktree.
 
 ## Vérification ciblée autorisée
 - Commande ciblée sur ta partie : `<ex. compilation des fichiers de ta partie, fichier de test précis ; « à toi de choisir une commande rapide et ciblée » si inconnue>`

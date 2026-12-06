@@ -14,7 +14,8 @@ Règle générale : un outil absent n'est jamais bloquant. On applique le repli 
 ## Revue (porte P4)
 
 ### `code-review`
-- Appel : `Skill(skill="code-review", args="high <cible>")` sur la branche ou le diff du travail.
+- Appel : `Skill(skill="code-review", args="high <cible>")`. La cible est **explicite** : la branche de travail par rapport à la base (`<base>..HEAD`), ou la PR/MR après le push. Ne laisse pas le skill deviner (il pourrait relire un autre diff).
+- Vérifie que la revue couvre bien `<base>..HEAD` : compare la liste des fichiers qu'elle cite ou examine avec `git diff --name-only <base>..HEAD`. Sinon, relance avec une cible plus précise.
 - JAMAIS `--fix`. Les corrections passent par des briefs aux développeurs, avec commits signés.
 - `--comment` seulement si l'utilisateur l'a autorisé en phase 1 et que la MR ou PR existe.
 - `max` seulement si l'utilisateur le demande.
@@ -23,21 +24,25 @@ Règle générale : un outil absent n'est jamais bloquant. On applique le repli 
 ### `security-review`
 - À lancer si le changement touche : authentification, autorisations, secrets, données personnelles, réseau, entrées utilisateur, dépendances.
 
-### `simplify`
-- Optionnel, après l'implémentation, sur le diff, avant la passe finale.
-- Ses corrections sont faites par un développeur (signature), jamais appliquées directement.
+### Simplification (le skill `simplify` est interdit dans /dev)
+- Le skill `simplify` applique lui-même ses correctifs : il contourne la signature par commits et l'attribution. **Ne l'appelle pas.**
+- À la place, optionnel, avant la passe finale : un relecteur « simplification » (sous-agent `general-purpose`, `opus`, `high`) lit le diff `<base>..HEAD` sans rien modifier et rend une liste de constats (fichier, ligne, simplification proposée).
+- Les constats retenus deviennent des briefs de correction aux développeurs (signature, arbre courant).
 
 ### Outil `advisor`
 - S'il est présent dans la session : le consulter aux décisions d'architecture et avant de conclure.
 
 ### Méthode de `plan-puis-critique`
-Le skill n'est pas appelable, mais sa méthode l'est.
-- Quand : changement important (plus de 5 fichiers) ou partie sensible.
-- Lancer 2 ou 3 sous-agents `general-purpose` sans contexte, en parallèle.
-- Angles : A angles morts et cas limites ; B ce qui casse ailleurs ; C sécurité.
-- Ils reçoivent seulement la tâche, le plan et la liste des fichiers.
-- Trier les retours, garder ce qui est fondé, ajuster le plan.
-- Ne pas attendre l'accord de l'utilisateur : on est en mode autonome.
+Le skill n'est pas appelable, mais sa méthode l'est. Elle sert pour un changement important, avant de coder.
+1. **Carte du terrain d'abord** (lecture seule) : fichiers touchés, rôle de chacun en une ligne, flux concernés (qui appelle quoi), ce qui pourrait casser ailleurs.
+2. **Plan** : changements fichier par fichier, ordre, vérifications prévues, hypothèses. Garde-le dans le fichier d'état ou dans le dossier de travail pour le transmettre tel quel.
+3. **Critique par des regards neufs** : lance les sous-agents `general-purpose` (`opus`, `high`) sans contexte, **en parallèle**, dans un seul message.
+   - **3 critiques** si le changement touche plus de 5 fichiers ou une partie sensible (authentification, paiement, données, sécurité) ; **2** sinon.
+   - Chacun reçoit seulement la tâche, le plan, la carte et la liste des fichiers à lire. Pas l'historique de la conversation, pas ton avis sur le plan.
+   - Angles distincts : A angles morts et cas limites (entrées vides, erreurs, concurrence, compatibilité) ; B ce qui casse ailleurs (appelants, tests, données stockées, configuration) ; C sécurité et secrets.
+   - Consigne commune : lire le code, **ne rien modifier**, rendre une liste courte de problèmes concrets, **chacun avec le fichier et la ligne**, et répondre « rien à signaler » s'il n'y a rien.
+   - **Un avis sans fichier cité n'apporte rien** : écarte-le.
+4. **Plan corrigé** : trie les retours (retenus avec la correction apportée, écartés avec la raison en une ligne), ajuste le plan. **N'attends pas l'accord de l'utilisateur** : /dev est autonome ; note le tri dans les décisions du fichier d'état.
 
 ## Vérification réelle (porte P6)
 
@@ -61,7 +66,9 @@ Le but est de voir le changement fonctionner, pas seulement de lire que les test
 - `anthropic-skills:computer-use`.
 
 ### Preuves
-- Quand le changement est visuel : captures avant/après, envoyées à la fin avec `SendUserFile`.
+- Quand le changement est visuel : captures « avant » prises en phase 0 (avant toute modification) et « après » en P6. Le PO n'a pas de shell : donne-lui les chemins des fichiers à lire et tes constats écrits.
+- À la fin, envoi des captures avec `SendUserFile` **si l'outil existe** (cherche-le avec `ToolSearch`) ; sinon, liste leurs chemins dans le compte rendu.
+- Contrôle de chaque élément de l'inventaire : par script, DOM ou données quand c'est possible ; contrôle visuel sur un échantillon représentatif.
 - Données réelles en lecture seule (base, API, NAS) pour vérifier les hypothèses dont dépendent les tests. Jamais d'écriture.
 
 ## Sources de la demande
@@ -82,9 +89,12 @@ Le but est de voir le changement fonctionner, pas seulement de lire que les test
 - `subscribe_pr_activity` pour suivre une PR GitHub.
 - CI : `gh api repos/{owner}/{repo}/commits/{sha}/check-runs`.
 
+- **Ne te fie pas à `gh auth status`** (faux négatif observé). Teste l'accès réel en phase 0 : `gh api repos/{owner}/{repo} --jq .permissions`.
+
 ### GitLab
-- API REST avec le jeton disponible. Vérifier sa validité en phase 0.
-- Ou push options `merge_request.create`.
+- Phase 0 : `glab auth status` si `glab` est présent ; sinon un appel API en lecture (`/api/v4/user` ou `personal_access_tokens/self`). Le jeton est lu dans une variable d'environnement ou un fichier, **jamais écrit en clair dans la commande**.
+- API REST avec le jeton disponible, ou push options `merge_request.create`.
+- Un écart vu en production après fusion : nouvelle branche et nouvelle MR de correction, jamais de réécriture de la branche fusionnée.
 
 ### Attente de pipeline
 - Utiliser l'outil `Monitor` (boucle jusqu'à une condition) plutôt que des `sleep` répétés.
@@ -104,7 +114,8 @@ Le but est de voir le changement fonctionner, pas seulement de lire que les test
 ## Outils de session utiles
 
 - `Monitor` : attendre une condition (CI, serveur prêt, fichier créé).
-- `SendMessage` : reprendre un sous-agent. Outil différé : faire `ToolSearch select:SendMessage` à chaque reprise.
+- `SendMessage` : reprendre un sous-agent arrêté (limite de tours d'agent, `maxTurns`), **avant** le nettoyage de son worktree. Outil différé : faire `ToolSearch select:SendMessage` à chaque reprise. S'il échoue après un redémarrage, relancer depuis l'état noté. Une correction après vérification n'est pas une reprise : c'est un nouveau brief de correction dans l'arbre courant.
 - `TaskStop` : arrêter une tâche de fond qui ne sert plus.
-- `Workflow` : seulement si l'utilisateur l'a autorisé, par exemple pour une revue en éventail.
-- `get_usage` : s'il existe, suivre le budget.
+- `Workflow` : seulement si l'utilisateur l'a autorisé, par exemple pour une revue en éventail. Un workflow peut être perdu en plein lot : l'état noté permet de reprendre.
+- `get_usage` : s'il existe, suivre le budget (défaut : s'arrêter vers 70 % de la fenêtre d'usage de 5 h). Sinon : suivre le temps écoulé et le nombre d'agents lancés, et s'arrêter plus tôt.
+- `SendUserFile` : envoyer des fichiers (captures) à l'utilisateur, s'il existe ; sinon donner les chemins dans le compte rendu.

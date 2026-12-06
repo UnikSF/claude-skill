@@ -15,7 +15,7 @@ Le compte rendu est en français, sans récit de la démarche. Il ne contient au
 
 ## Livrable
 - Ce qui a été livré : `<résumé en quelques lignes>`
-- Où : branche `<nom>`, MR/PR `<lien ou « aucune »>`, déploiement `<fait / non autorisé / non demandé>`, commits signés `<premier>..<dernier>` (gardés tels quels, sans squash)
+- Où : branche `<nom>`, MR/PR `<lien ou « aucune »>`, fusion et déploiement `<faits / non autorisés / non demandés>`, commits signés `<premier>..<dernier>` (gardés tels quels, sans squash)
 - Option de livraison choisie : `<MR + vérification réelle | jusqu'au déploiement | push seulement>`
 - Modèle réel de l'advisor : `<modèle qui a réellement servi, tel que le harnais l'indique (peut différer de Fable)>`
 
@@ -31,26 +31,28 @@ Le compte rendu est en français, sans récit de la démarche. Il ne contient au
 
 Passe finale complète faite après la dernière modification, porte par porte (P1 à P6) : `<oui | non (NON VERT : laquelle manque et pourquoi)>`.
 
-Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de sa dernière sortie.
+Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de sa dernière sortie. Sortie « budget atteint » ou « blocage » : P5 et P6 sont dispensées de relance ; liste ici les portes **non relancées** et la raison (`<portes non relancées, ou « aucune »>`).
 
 ## Vérification réelle et captures
-- Environnement vérifié : `<local, prévisualisation, production>` ; contrôle en production après déploiement : `<fait / non autorisé / sans objet>`.
-- Captures avant/après (si visuel) : `<chemin ou lien de chaque capture, élément de l'inventaire concerné>`.
+- Ordre suivi : passe finale (P6 local ou prévisualisation) → P5 → fusion et déploiement (si autorisés) → contrôle en production.
+- Environnement vérifié : `<local, prévisualisation, production>` ; contrôle en production après déploiement : `<fait / non autorisé / sans objet>`. Écart vu en production : `<nouvelle branche et nouvelle MR de correction, ou « aucun »>`.
+- Si « non vérifiable faute d'outil » : `<outil manquant, accord de l'utilisateur en phase 1>`.
+- Captures « avant » (phase 0) et « après » (si visuel) : `<chemin de chaque capture, élément de l'inventaire concerné ; envoyées par SendUserFile si l'outil existe, sinon chemins ici>`.
 - Hypothèses des tests contrôlées sur des données réelles : `<hypothèse → constat>`.
 
 ## Couverture de l'inventaire
-Couverture : `<n>`/`<n>` éléments (inventaire du PO, recette P5 et vérification réelle P6).
+Couverture : `<n>`/`<n>` éléments (inventaire du PO), cochés en recette P5 et en vérification réelle P6.
 
 | # | Élément | P5 recette | P6 vérification réelle |
 |---|---|---|---|
 | 1 | `<écran, objet, fonction, cas>` | OK / KO | OK / KO / N/A |
 
-Un élément non couvert est listé avec la raison ; le statut VERT exige la couverture complète (hors « Non vérifiable » justifié).
+Un élément n'est jamais « Non vérifiable » quand un environnement exécutable existe : il est KO (seule exception : outil absent, signalé et accepté en phase 1, alors écrit « non vérifiable faute d'outil » et compté hors du n/n avec sa raison). Le statut VERT exige que tous les éléments comptés soient OK.
 
-## Tours
-`<n>`/5 tours, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`.
+## Tours de vérification
+`<n>`/5 tours de vérification, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`. (Distincts des tours d'agent, `maxTurns`.)
 
-| Tour | Contenu (lot ou corrections) | Portes en échec | Parties / développeurs relancés |
+| Tour de vérification | Contenu (lot ou corrections) | Portes en échec | Parties / développeurs relancés |
 |---|---|---|---|
 | `<1>` | `<lot 1 : développeurs et parties>` | `<portes, ou aucune>` | `<qui a été relancé au tour suivant, ou aucun>` |
 | `<n>` | `<passe finale complète>` | `<portes, ou aucune>` | `<…>` |
@@ -86,9 +88,9 @@ Un « Non vérifiable » justifié n'empêche pas le VERT mais figure ici.
 ## Choix modifiés
 | Choix initial de l'utilisateur | Raison (impossible ou devenu indisponible) | Alternative retenue |
 |---|---|---|
-| `<choix>` | `<ex. service devenu payant>` | `<alternative la plus proche>` |
+| `<choix>` | `<ex. service devenu payant>` | `<alternative la plus proche, non payante, réversible et pré-autorisée>` |
 
-« Aucun » sinon. Ces changements sont tranchés seuls, sans question en cours de route, et dits clairement ici.
+« Aucun » sinon. Ces changements sont tranchés seuls, sans question en cours de route, et dits clairement ici. Une alternative payante, irréversible ou non pré-autorisée n'est jamais prise : le blocage est déclaré et le statut est NON VERT.
 
 ## Actions manuelles demandées
 `<action, étapes exactes, état ; « aucune » sinon>`.

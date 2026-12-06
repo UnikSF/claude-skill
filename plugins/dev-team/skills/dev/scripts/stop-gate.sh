@@ -6,7 +6,8 @@
 # fois, puis se rearme apres un message sans statut en tete, pour lui faire
 # confirmer la verification : passe finale complete apres la derniere
 # modification (VERT, portes P1 a P6 dont la verification reelle), ou portes en
-# echec, recette et verification reelle relancees (NON VERT).
+# echec, recette et verification reelle relancees (NON VERT ; sauf sortie pour
+# budget atteint ou blocage, ou les portes non relancees sont declarees).
 #
 # Les hooks declares dans un skill restent actifs jusqu'a la fin de la session :
 # le gate doit donc etre tres precis et ne jamais gener les autres arrets
@@ -53,7 +54,7 @@ HEAD_RE='^"(\\n|\\r|\\t|[[:space:]]|\*|#)*'
 NV='NON( |'"$NBSP"'|\\u00[aA]0)+VERT'
 STATUS_RE="${HEAD_RE}Statut${SPS}:${SPS}(${NV}|VERT)([^A-Za-z]|\$)"
 
-REASON='Vérification finale /dev : avant de terminer, vérifie ton statut. Si le statut est VERT, confirme que la passe finale complète (toutes les portes P1 à P6 : tests, lint/typage, build, revue technique, recette PO, vérification réelle) a été faite après la dernière modification et que le statut ne repose sur aucune hypothèse non vérifiée. Si le statut est NON VERT, confirme que les portes en échec, la recette PO et la vérification réelle ont été relancées après la dernière modification et que le compte rendu donne l'"'"'état réel. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, fais commiter avec la signature des agents et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
+REASON='Vérification finale /dev : avant de terminer, vérifie ton statut. Si le statut est VERT, confirme que la passe finale complète (toutes les portes P1 à P6 : tests, lint/typage, build, revue technique, recette PO, vérification réelle) a été faite après la dernière modification et que le statut ne repose sur aucune hypothèse non vérifiée. Si le statut est NON VERT, confirme que les portes en échec, la recette PO et la vérification réelle ont été relancées après la dernière modification (sauf sortie pour budget atteint ou pour blocage, où les portes non relancées sont déclarées dans le compte rendu) et que le compte rendu donne l'"'"'état réel. Si c'"'"'est le cas, réponds uniquement « Vérification confirmée. ». Sinon, reprends la boucle de vérification (sans dépasser 5 tours au total ; si tu modifies quelque chose, fais commiter avec la signature des agents et repousse avant le nouveau compte rendu) et produis un nouveau compte rendu.'
 
 # Retourne 0 si le gate doit bloquer (et a pose le marqueur), 1 sinon.
 should_block() {
