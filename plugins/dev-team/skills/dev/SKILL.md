@@ -30,6 +30,7 @@ Demande de l'utilisateur : **$ARGUMENTS**
 - Le compte rendu final peut se terminer par **UNE seule proposition de suite** avec ses choix (ex. « Déployer maintenant ? Oui / Non »), jamais par une question ailleurs.
 - **Un statut (VERT ou NON VERT) ne repose jamais sur une hypothèse non vérifiée** : vérifie dans l'état réel (lecture, commande, appel en lecture seule). Ce qui reste invérifiable est écrit comme tel, jamais déduit.
 - **Choix de l'utilisateur rendu impossible** (service devenu payant, outil retiré…) : prends l'alternative la plus proche, sans question, et signale-la dans « Choix modifiés » du compte rendu (choix initial, raison, alternative). Exclus les alternatives payantes, irréversibles ou non pré-autorisées : dans ce cas, blocage déclaré et NON VERT.
+- **Commande à lancer par l'utilisateur** sur son PC : elle copie sa sortie dans le presse-papiers (Git Bash : `> /dev/clipboard 2>&1`), avec la ligne « lance ceci puis colle-moi le résultat », et ne copie jamais de secret ; autres shells et regroupement : `${CLAUDE_SKILL_DIR}/checklists/phase-0.md` (§ 8).
 - Ces règles sont recopiées dans chaque brief (bloc « Règles de communication ») et dans le fichier d'état.
 
 ## Équipe et sous-agents

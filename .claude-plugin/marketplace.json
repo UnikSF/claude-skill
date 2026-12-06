@@ -11,7 +11,7 @@
       "name": "dev-team",
       "source": "./plugins/dev-team",
       "description": "Skill /dev : Fable advisor, Opus PO fonctionnel, Sonnet développeur.",
-      "version": "1.6.1"
+      "version": "1.6.2"
     },
     {
       "name": "pc-insomnia",

@@ -93,7 +93,7 @@ Un « Non vérifiable » justifié n'empêche pas le VERT mais figure ici.
 « Aucun » sinon. Ces changements sont tranchés seuls, sans question en cours de route, et dits clairement ici. Une alternative payante, irréversible ou non pré-autorisée n'est jamais prise : le blocage est déclaré et le statut est NON VERT.
 
 ## Actions manuelles demandées
-`<action, étapes exactes, état ; « aucune » sinon>`.
+`<action, étapes exactes, état ; « aucune » sinon>`. Une commande à lancer sur le PC de l'utilisateur copie sa sortie dans le presse-papiers (Git Bash : `> /dev/clipboard 2>&1` ; PowerShell : `2>&1 | Set-Clipboard` ; macOS : `2>&1 | pbcopy` ; Linux : `2>&1 | xclip -selection clipboard` ou `wl-copy`), accompagnée de la ligne « lance ceci puis colle-moi le résultat », et ne copie jamais de secret.
 
 ## Hypothèses retenues
 - `<hypothèse, y compris arbitrages revue/recette>`. Aucune hypothèse non vérifiée ne fonde le statut ; ce qui n'a pas pu être vérifié est dit ici.

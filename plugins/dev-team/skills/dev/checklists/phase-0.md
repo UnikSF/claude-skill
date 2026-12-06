@@ -55,3 +55,10 @@ Le classifieur de permissions bloque sinon en cours de route. Dresse la liste de
 
 ## 8. Actions manuelles
 - [ ] Si une action manuelle de l'utilisateur est prévisible : vérifie qu'elle est faisable en lisant l'état réel (la propriété ou l'option existe-t-elle encore ?), prépare des étapes exactes (où cliquer) et regroupe toutes ces demandes dans la phase 1.
+- [ ] **Commande à lancer par l'utilisateur sur son PC** : elle copie sa sortie dans le presse-papiers, pour qu'il la colle dans le chat. Utilise le shell noté dans l'environnement (§ 2) :
+  - **Git Bash** (shell par défaut de l'utilisateur, PC Windows) : termine par `> /dev/clipboard 2>&1` (sortie et erreurs). Pas de `| clip` : il abîme les accents.
+  - **PowerShell**, si la commande l'exige : termine par `2>&1 | Set-Clipboard`.
+  - **macOS** : `2>&1 | pbcopy`. **Linux** : `2>&1 | xclip -selection clipboard` (ou `wl-copy`) si disponible.
+  - Plusieurs commandes : regroupe-les pour qu'une seule copie contienne toutes les sorties, ex. `{ cmd1; cmd2; } > /dev/clipboard 2>&1`.
+  - Dis-le en une ligne : « lance ceci puis colle-moi le résultat ».
+  - **Jamais** de commande qui copierait un secret (jeton, mot de passe, clé, contenu de `.env`) dans le presse-papiers.
