@@ -1385,7 +1385,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
 }
 
 import { isWhipOff, registerWhip, startWhip, whip } from './whip'
-import { SIDE_W, drawSide, isStale, refreshSide } from './side'
+import { LIMITS_KEY, SIDE_W, drawSide, isStale, refreshSide } from './side'
 import { BOSS_H, TICK_MS, buddySpot, isMouthOpen, newBoss, stepBoss, whipPose, whippedOf } from './boss'
 import type { Boss } from './boss'
 import { BUDDY_PX, BUDDY_SCALE, CHEF_H, CHEF_W, TINY_SCALE, buddySvg, chefSvg } from './whip-sprites'
@@ -1394,6 +1394,23 @@ import type { BuddyMood } from './whip-sprites'
 export const register: Register = on => {
   // Le fouet vit dans le même mod : sa scène est au-dessus de la grille, /whip le pilote.
   registerWhip(on)
+
+  // Chaque session note ses limites (5 h, 7 jours) dans le store commun : le menu de /sessions les lit.
+  let limitsAt = 0
+  on('session.measure', async ($, e, next) => {
+    try {
+      const now = await $.clock.now()
+      if (e.rateLimits.length > 0 && now - limitsAt > 30_000) {
+        limitsAt = now
+        const limits = e.rateLimits.map(one => ({ kind: one.kind, percent: one.percentUsed, ...(one.resetsAt === undefined ? {} : { resetsAt: one.resetsAt }) }))
+        await $.store.set(LIMITS_KEY, { at: now, limits })
+      }
+    } catch {
+      // le prochain relevé réessaie
+    }
+
+    return next(e)
+  })
 
   on('session.start', async ($, e, next) => {
     await $.command.register({

@@ -2137,6 +2137,19 @@ test('le menu de droite montre les jetons et les pipelines GitHub et GitLab des 
   await ui.unmount()
 })
 
+test('les limites relevées par une autre session (store commun) s’affichent quand celle-ci n’en a pas', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  on('session.usage', () => ({ value: { startedAt: 0, context: { percent: 3 }, rateLimits: [] } as never }))
+  w.store.set('limits', { at: 1, limits: [{ kind: 'five_hour', percent: 64 }] })
+  for (const reg of ids('a')) w.addSession(reg)
+  const ui = await openGrid($, 'desktop', { columns: 140, rows: 40 })
+  await ui.press({ key: 'side:toggle' })
+  await ui.press({ key: 'side:refresh' })
+  expect((await ui.findAll({ type: 'Text' })).map(one => one.text).join(' ')).toContain('64 %')
+  await ui.unmount()
+})
+
 test('repoOf reconnaît GitHub et GitLab, en https comme en ssh', () => {
   expect(repoOf('https://github.com/me/app.git')).toEqual({ source: 'github', host: 'github.com', path: 'me/app' })
   expect(repoOf('git@gitlab.com:team/sub/api.git')).toEqual({ source: 'gitlab', host: 'gitlab.com', path: 'team/sub/api' })

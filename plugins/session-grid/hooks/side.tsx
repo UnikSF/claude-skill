@@ -12,11 +12,10 @@ export const SIDE_W = 38
 /** Une lecture a plus d'une minute : on relit. */
 const STALE_MS = 60_000
 /** Au plus tant de dépôts lus, tant de pipelines par dépôt. */
-const MAX_REPOS = 8
+const MAX_REPOS = 20
 const PER_REPO = 3
-/** Sans relevé de limites, un appel Haiku d'un jeton en obtient un ; au plus un toutes les 10 minutes. */
-const PING_MS = 10 * 60_000
-let lastPing = 0
+/** Les limites relevées par n'importe quelle session (session.measure), gardées dans le store commun. */
+export const LIMITS_KEY = 'limits'
 
 export const sideAtom = atom({ plugin: 'session-grid', key: 'side' } as const, {
   isOpen: false,
@@ -82,6 +81,20 @@ const GITLAB_PY = [
   "    print(json.dumps({'error': str(e)[:200]}))",
 ].join('\n')
 
+/** Les projets GitLab du compte, les plus actifs d'abord ; rien sans jeton valable. */
+const GITLAB_PROJECTS_PY = [
+  'import json, os, urllib.request',
+  "token = os.environ.get('GITLAB_TOKEN') or os.environ.get('GL_TOKEN')",
+  'out = []',
+  'if token:',
+  '    try:',
+  "        req = urllib.request.Request('https://gitlab.com/api/v4/projects?membership=true&order_by=last_activity_at&per_page=4&simple=true', headers={'PRIVATE-TOKEN': token, 'User-Agent': 'session-grid'})",
+  "        out = [p['path_with_namespace'] for p in json.load(urllib.request.urlopen(req, timeout=10))]",
+  '    except Exception:',
+  '        pass',
+  'print(json.dumps(out))',
+].join('\n')
+
 async function readRepo($: Dollar, repo: Repo): Promise<SessionGridPipeline[] | string> {
   const argv =
     repo.source === 'github'
@@ -129,6 +142,19 @@ async function reposOf($: Dollar, sessions: SessionGridSession[]): Promise<Repo[
       }
     }),
   )
+  // Et les dépôts du compte les plus récemment actifs : GitHub par gh, GitLab par son API (jeton requis).
+  try {
+    const gh = await $.process.run(['gh', 'api', 'user/repos?sort=pushed&per_page=15', '--jq', '[.[].full_name]'], { timeoutMs: 15000 })
+    if (gh.exitCode === 0) for (const path of JSON.parse(gh.stdout) as unknown[]) if (typeof path === 'string') found.push(repoOf(`https://github.com/${path}`))
+  } catch {
+    // gh absent ou hors ligne
+  }
+  try {
+    const gl = await $.process.run(['py', '-I', '-c', GITLAB_PROJECTS_PY], { timeoutMs: 15000 })
+    if (gl.exitCode === 0) for (const path of JSON.parse(gl.stdout) as unknown[]) if (typeof path === 'string') found.push(repoOf(`https://gitlab.com/${path}`))
+  } catch {
+    // pas de jeton ou hors ligne
+  }
   const seen = new Set<string>()
 
   return found
@@ -146,15 +172,13 @@ export async function refreshSide($: Dollar, sessions: SessionGridSession[]): Pr
   let contextPercent: number | undefined
   let costUsd: number | undefined
   try {
-    let usage = await $.session.usage()
-    // La session /sessions ne parle presque jamais à l'API : ses fenêtres de limite restent vides. Un appel minuscule les relève.
-    const nowPing = await $.clock.now()
-    if (usage.rateLimits.length === 0 && nowPing - lastPing > PING_MS) {
-      lastPing = nowPing
-      await $.model.complete({ model: 'haiku', prompt: 'ok', maxTokens: 1 }).catch(() => undefined)
-      usage = await $.session.usage()
+    const usage = await $.session.usage()
+    // La session /sessions parle peu à l'API : ses limites viennent du dernier relevé de n'importe quelle session.
+    if (usage.rateLimits.length === 0) {
+      const saved: unknown = await $.store.get(LIMITS_KEY)
+      if (Array.isArray((saved as { limits?: unknown })?.limits)) limits = (saved as { limits: SessionGridSide['limits'] }).limits.slice(0, 6)
     }
-    limits = usage.rateLimits.map(one => ({ kind: one.kind, percent: one.percentUsed, ...(one.resetsAt === undefined ? {} : { resetsAt: one.resetsAt }) }))
+    if (usage.rateLimits.length > 0) limits = usage.rateLimits.map(one => ({ kind: one.kind, percent: one.percentUsed, ...(one.resetsAt === undefined ? {} : { resetsAt: one.resetsAt }) }))
     contextPercent = usage.context.percent ?? undefined
     costUsd = usage.cost?.usd
   } catch {
@@ -170,8 +194,8 @@ export async function refreshSide($: Dollar, sessions: SessionGridSession[]): Pr
       if (typeof result === 'string') why[repo.source] = `${repo.path} : ${result}`
       else pipelines.push(...result)
     })
-    if (!repos.some(one => one.source === 'github')) why.github ??= 'aucun dépôt GitHub dans les dossiers des sessions'
-    if (!repos.some(one => one.source === 'gitlab')) why.gitlab ??= 'aucun dépôt GitLab dans les dossiers des sessions'
+    if (!repos.some(one => one.source === 'github')) why.github ??= 'aucun dépôt GitHub trouvé (gh auth login ?)'
+    if (!repos.some(one => one.source === 'gitlab')) why.gitlab ??= 'aucun projet GitLab : GITLAB_TOKEN absent ou refusé'
   } catch (error) {
     why.github = why.gitlab = (error instanceof Error ? error.message : String(error)).slice(0, 120)
   }
@@ -228,76 +252,100 @@ const resetIn = (iso: string | undefined, now: number): string => {
   return minutes < 60 ? `reprise dans ${minutes} min` : minutes < 48 * 60 ? `reprise dans ${Math.round(minutes / 60)} h` : `reprise dans ${Math.round(minutes / 1440)} j`
 }
 
-/** Le menu, de la hauteur `rows`. */
+/** Le menu, de la hauteur `rows` : trois cartes (jetons, GitHub, GitLab) sur fond sombre. */
 export function drawSide(elements: Elements, side: SessionGridSide, now: number, rows: number, onRefresh: () => void) {
   const { Box, Text, Button } = elements
   const Link = 'Link' in elements ? elements.Link : undefined
-  const color = (percent: number) => (percent >= 90 ? '#e5484d' : percent >= 70 ? '#e8a33d' : '#4cc38a')
-  const title = (text: string) => (
-    <Text key={`side:t:${text}`} bold color="#d97757">
+  const level = (percent: number) => (percent >= 90 ? '#e5484d' : percent >= 70 ? '#e8a33d' : '#4cc38a')
+  const W = SIDE_W - 6
+  const card = (key: string, icon: string, name: string, accent: string, count: string, body: unknown) => (
+    <Box key={`side:card:${key}`} flexDirection="column" backgroundColor="#1d2027" paddingX={1} marginBottom={1}>
+      <Box justifyContent="space-between">
+        <Box>
+          <Text color={accent} bold>{`${icon} `}</Text>
+          <Text color="#e6e8ee" bold>
+            {name}
+          </Text>
+        </Box>
+        <Text color="#8a91a3">{count}</Text>
+      </Box>
+      <Text color="#343946">{'─'.repeat(W)}</Text>
+      {body as never}
+    </Box>
+  )
+  const note = (key: string, text: string) => (
+    <Text key={key} color="#8a91a3" italic wrap="wrap">
       {text}
     </Text>
   )
+  const limits =
+    side.limits.length === 0
+      ? [note('side:limits:none', side.at === 0 ? 'Lecture…' : 'En attente d’un relevé : il arrive avec la prochaine réponse de Claude, dans n’importe quelle session.')]
+      : side.limits.map(one => {
+          const percent = Math.round(one.percent)
+          const reset = resetIn(one.resetsAt, now)
+
+          return (
+            <Box key={`side:limit:${one.kind}`} flexDirection="column" marginBottom={1}>
+              <Box justifyContent="space-between">
+                <Text color="#e6e8ee">{LIMIT_NAMES[one.kind] ?? one.kind}</Text>
+                <Text color={level(one.percent)} bold>{`${percent} %`}</Text>
+              </Box>
+              <Text color={level(one.percent)}>{bar(one.percent, W)}</Text>
+              {reset !== '' && <Text color="#8a91a3">{reset}</Text>}
+            </Box>
+          )
+        })
+  const extra = [
+    side.contextPercent !== undefined ? `Contexte ${Math.round(side.contextPercent)} %` : '',
+    side.costUsd !== undefined ? `coût ${side.costUsd.toFixed(2)} $` : '',
+  ].filter(one => one !== '')
   const pipes = (source: 'github' | 'gitlab') => {
-    const list = side.pipelines.filter(one => one.source === source)
-    if (list.length === 0) {
-      return [
-        <Text key={`side:${source}:none`} color="#8a91a3" wrap="wrap">
-          {side.at === 0 ? 'Lecture…' : side.why[source] ?? 'aucun pipeline'}
-        </Text>,
-      ]
-    }
+    const list = side.pipelines.filter(one => one.source === source).slice(0, 6)
+    if (list.length === 0) return [note(`side:${source}:none`, side.at === 0 ? 'Lecture…' : side.why[source] ?? 'aucun pipeline récent')]
 
     return list.map((one, at) => {
       const glyph = GLYPH[one.status]
-      const label = `${one.repo} · ${one.branch}`
-      // Le nom ouvre le pipeline dans le navigateur, là où les liens existent.
+      const label = truncate(`${one.repo} · ${one.branch}`, W - 2)
+
       return (
-        <Box key={`side:${source}:${at}`} flexDirection="column">
+        <Box key={`side:${source}:${at}`} flexDirection="column" marginBottom={at < list.length - 1 ? 1 : 0}>
           <Box>
-            <Text color={glyph.color}>{`${glyph.mark} `}</Text>
+            <Text color={glyph.color} bold>{`${glyph.mark} `}</Text>
             {Link !== undefined && one.url.startsWith('https://') ? (
               <Link key={`side:${source}:l:${at}`} href={one.url} label={label} />
             ) : (
-              <Text color="#d6d9e0" wrap="truncate-end">
-                {label}
-              </Text>
+              <Text color="#e6e8ee">{label}</Text>
             )}
           </Box>
-          <Text color="#8a91a3" wrap="truncate-end">{`  ${one.name !== '' ? `${one.name} · ` : ''}${ago(one.at, now)}`}</Text>
+          <Text color="#8a91a3" wrap="truncate-end">{`  ${[one.name, ago(one.at, now)].filter(part => part !== '').join(' · ')}`}</Text>
         </Box>
       )
     })
   }
+  const count = (source: 'github' | 'gitlab') => {
+    const list = side.pipelines.filter(one => one.source === source)
+    const failed = list.filter(one => one.status === 'failed').length
+
+    return list.length === 0 ? '' : failed > 0 ? `${failed} en échec` : 'tout va bien'
+  }
 
   return (
-    <Box key="side" flexDirection="column" width={SIDE_W} height={rows} paddingX={1} borderStyle="round" borderColor="#343946" overflow="hidden">
-      <Box justifyContent="space-between">
-        {title('Jetons')}
-        <Button key="side:refresh" plain label={side.isLoading ? '…' : '↻'} onPress={onRefresh} />
+    <Box key="side" flexDirection="column" width={SIDE_W} height={rows} paddingX={1} backgroundColor="#15171c" overflow="hidden">
+      <Box justifyContent="space-between" marginBottom={1}>
+        <Text color="#d97757" bold>
+          Tableau de bord
+        </Text>
+        <Box gap={1}>
+          {side.at > 0 && <Text color="#8a91a3">{ago(new Date(side.at).toISOString(), now).replace('il y a ', '')}</Text>}
+          <Button key="side:refresh" plain label={side.isLoading ? '…' : '↻'} onPress={onRefresh} />
+        </Box>
       </Box>
-      {side.limits.length === 0 ? (
-        <Text color="#8a91a3" wrap="wrap">{side.at === 0 ? 'Lecture…' : 'aucun relevé de limite (abonnement Claude requis ; ↻ pour réessayer)'}</Text>
-      ) : (
-        side.limits.map(one => (
-          <Box key={`side:limit:${one.kind}`} flexDirection="column">
-            <Box>
-              <Text color="#d6d9e0">{`${(LIMIT_NAMES[one.kind] ?? one.kind).padEnd(9)}`}</Text>
-              <Text color={color(one.percent)}>{bar(one.percent, 12)}</Text>
-              <Text color="#d6d9e0">{` ${Math.round(one.percent)} %`}</Text>
-            </Box>
-            {one.resetsAt !== undefined && <Text color="#8a91a3">{`  ${resetIn(one.resetsAt, now)}`}</Text>}
-          </Box>
-        ))
-      )}
-      {side.contextPercent !== undefined && <Text color="#8a91a3">{`Contexte de cette session : ${Math.round(side.contextPercent)} %`}</Text>}
-      {side.costUsd !== undefined && <Text color="#8a91a3">{`Coût estimé de cette session : ${side.costUsd.toFixed(2)} $`}</Text>}
-      <Text> </Text>
-      {title('GitHub')}
-      {pipes('github')}
-      <Text> </Text>
-      {title('GitLab')}
-      {pipes('gitlab')}
+      {card('tokens', '◔', 'Limites', '#d97757', extra.join(' · '), limits)}
+      {card('github', '', 'GitHub', '#e6e8ee', count('github'), pipes('github'))}
+      {card('gitlab', '', 'GitLab', '#fc6d26', count('gitlab'), pipes('gitlab'))}
     </Box>
   )
 }
+
+const truncate = (text: string, width: number) => (text.length <= width ? text : `${text.slice(0, Math.max(1, width - 1))}…`)
