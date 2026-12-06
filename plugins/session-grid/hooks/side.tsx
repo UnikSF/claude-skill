@@ -71,6 +71,13 @@ const GITLAB_PY = [
   "url = f'https://{host}/api/v4/projects/{urllib.parse.quote(path, safe=\"\")}/pipelines?per_page={n}'",
   "req = urllib.request.Request(url, headers={'User-Agent': 'session-grid'})",
   "token = os.environ.get('GITLAB_TOKEN') or os.environ.get('GL_TOKEN')",
+  // Une session lancée avant que le jeton soit posé ne l'a pas dans son environnement : on le relit là où Windows le garde.
+  'if not token and os.name == "nt":',
+  '    try:',
+  '        import winreg',
+  '        token = winreg.QueryValueEx(winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment"), "GITLAB_TOKEN")[0]',
+  '    except OSError:',
+  '        token = None',
   "if token: req.add_header('PRIVATE-TOKEN', token)",
   'try:',
   '    print(urllib.request.urlopen(req, timeout=10).read().decode())',
@@ -85,6 +92,13 @@ const GITLAB_PY = [
 const GITLAB_PROJECTS_PY = [
   'import json, os, urllib.request',
   "token = os.environ.get('GITLAB_TOKEN') or os.environ.get('GL_TOKEN')",
+  // Une session lancée avant que le jeton soit posé ne l'a pas dans son environnement : on le relit là où Windows le garde.
+  'if not token and os.name == "nt":',
+  '    try:',
+  '        import winreg',
+  '        token = winreg.QueryValueEx(winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment"), "GITLAB_TOKEN")[0]',
+  '    except OSError:',
+  '        token = None',
   'out = []',
   'if token:',
   '    try:',
