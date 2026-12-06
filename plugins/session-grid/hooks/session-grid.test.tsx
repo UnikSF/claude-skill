@@ -516,6 +516,23 @@ test('la poignée étire une fenêtre jusqu’au pointeur, « = » la remet, et 
   await ui.unmount()
 })
 
+test('✥ prend une fenêtre, « Déposer ici » la pose à la place d’une autre, comme sous Windows', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  for (const reg of ids('a', 'b', 'c')) w.addSession(reg)
+  const ui = await openGrid($, 'desktop', { columns: 120, rows: 40 })
+  await ui.press({ key: 'grab:a' })
+  expect(await ui.find({ key: 'drop-btn:c', in: 'grid' })).toBeDefined()
+  await ui.press({ key: 'drop-btn:c' })
+  expect((w.store.get('layout') as { order: string[] }).order).toEqual(['b', 'c', 'a'])
+  expect(await ui.find({ key: 'drop-btn:c', in: 'grid' })).toBeUndefined()
+  // Annuler ne bouge rien.
+  await ui.press({ key: 'grab:b' })
+  await ui.press({ key: 'drop-btn:b' })
+  expect((w.store.get('layout') as { order: string[] }).order).toEqual(['b', 'c', 'a'])
+  await ui.unmount()
+})
+
 test('maximize fills the grid and restore puts the window back (CA8)', async ($, on) => {
   const w = world(on)
   mock.clock(on, CLOCK)

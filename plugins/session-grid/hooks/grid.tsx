@@ -23,7 +23,7 @@ type GridState = {
 const START: GridState = { dragId: null, overId: null, typed: {}, selected: null, answers: {} }
 
 /** Columns the button cluster of a title bar takes; a drag never starts on it. */
-const BUTTONS_COLUMNS = 14
+const BUTTONS_COLUMNS = 16
 
 const WORDS = { busy: 'occupé', idle: 'inactif', unknown: 'inconnu' } as const
 const BADGES = { remote: 'Remote', cloud: 'Cloud' } as const
@@ -37,6 +37,8 @@ let lastDown: { id: string; at: number } | undefined
 let pan: { id: string; y: number } | undefined
 /** La fenêtre qu'on étire par sa poignée, et la taille demandée en dernier. */
 let stretching: { id: string; w: number; h: number } | undefined
+/** La fenêtre qu'on déplace : prise par ✥, posée par « Déposer ici » sur une autre (le bureau n'envoie pas le glisser). */
+let carrying: string | undefined
 /** Ce que chaque fenêtre montre au dernier dessin : sa ligne du haut et la plus basse possible. */
 const viewOf = new Map<string, { top: number; max: number }>()
 
@@ -190,6 +192,17 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
           )}
           {/* Une fenêtre étirée revient à sa taille normale. */}
           {hasSize && <Button key={`size:reset:${s.id}`} plain label="=" onPress={() => surface.post({ type: 'resize', id: s.id, dw: 0, dh: 0 })} />}
+          {maximized === undefined && ids.length > 1 && (
+            <Button
+              key={`grab:${s.id}`}
+              plain
+              label={carrying === s.id ? '◆' : '✥'}
+              onPress={() => {
+                carrying = carrying === s.id ? undefined : s.id
+                surface.setState({ ...state() })
+              }}
+            />
+          )}
           {button(`left:${s.id}`, '‹', 'move', s.id, ids[at - 1])}
           {button(`right:${s.id}`, '›', 'move', s.id, ids[at + 1])}
           {button(`min:${s.id}`, isMinimized ? '+' : '–', 'minimize', s.id)}
@@ -528,6 +541,28 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
 
         return s === undefined ? null : card(s, c)
       })}
+      {/* Une fenêtre prise (✥) : chaque autre fenêtre offre sa place, la prise peut être annulée. */}
+      {carrying !== undefined &&
+        laid.map(c => {
+          const isCarried = c.id === carrying
+          const label = isCarried ? ' Annuler ' : ' ⤵ Déposer ici '
+
+          return (
+            <Box key={`drop:${c.id}`} position="absolute" top={c.y + Math.floor(c.h / 2)} left={c.x + Math.max(1, Math.floor((c.w - label.length) / 2))} height={1} backgroundColor={isCarried ? COLORS.border : COLORS.accent}>
+              <Button
+                key={`drop-btn:${c.id}`}
+                plain
+                label={label}
+                onPress={() => {
+                  const from = carrying
+                  carrying = undefined
+                  if (from !== undefined && !isCarried) surface.post({ type: 'move', id: from, toId: c.id })
+                  surface.setState({ ...state() })
+                }}
+              />
+            </Box>
+          )
+        })}
       {/* La poignée d'étirement, sur le coin bas-droit de chaque fenêtre (pas d'une fenêtre agrandie ni réduite). */}
       {maximized === undefined &&
         laid
