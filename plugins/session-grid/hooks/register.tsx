@@ -5,7 +5,7 @@
 import { atom, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { SessionGridQuestion } from '../types'
+import type { SessionGridQuestion, SessionGridSide } from '../types'
 import type {
   SessionGridFeedback,
   SessionGridMessage,
@@ -97,6 +97,15 @@ const offlineAtom = atom({ plugin: 'session-grid', key: 'offline' } as const, 0)
  */
 const scrollAtom = atom({ plugin: 'session-grid', key: 'scroll' } as const, {})
 const expandedAtom = atom({ plugin: 'session-grid', key: 'expanded' } as const, {} as Record<string, string[]>)
+/** Le menu de droite (side.tsx le remplit, sous la même clé). */
+const sideAtom = atom({ plugin: 'session-grid', key: 'side' } as const, {
+  isOpen: false,
+  isLoading: false,
+  at: 0,
+  limits: [],
+  pipelines: [],
+  why: {},
+} as SessionGridSide)
 
 /** Whether the grid shows in the chat, in the band above the prompt (/sessions turns it on and off). Kept in the store. */
 const bandAtom = atom({ plugin: 'session-grid', key: 'band' } as const, false)
@@ -1217,7 +1226,12 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
     scroll: await read($, scrollAtom),
     expanded: await read($, expandedAtom),
   }
-  geom.columns = columns
+  // Le menu de droite (jetons, pipelines) prend sa largeur à la grille, s'il reste de la place.
+  const side = await read($, sideAtom)
+  const now = await $.clock.now()
+  if (isStale(side, now)) void refreshSide($, sessions)
+  const hasSide = side.isOpen && columns >= SIDE_W + 40
+  geom.columns = hasSide ? columns - SIDE_W : columns
   geom.header = headerRows(columns, hidden.length > 0)
   geom.rows = rows - geom.header
   let body = (
@@ -1275,6 +1289,15 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
         </Text>
         <Text color={COLORS.dim}>{summary}</Text>
         {isFilter && <Button key="filter:clear" label="Effacer les filtres" onPress={() => setFilters($, NO_FILTERS)} />}
+        <Button
+          key="side:toggle"
+          label={side.isOpen ? '☰ Fermer le menu' : '☰ Jetons et pipelines'}
+          variant={side.isOpen ? 'primary' : undefined}
+          onPress={async () => {
+            const next = await update($, sideAtom, one => ({ ...one, isOpen: !one.isOpen }))
+            if (isStale(next, await $.clock.now())) void refreshSide($, await read($, sessionsAtom))
+          }}
+        />
       </Box>
       <Box paddingX={1} gap={2} flexWrap="wrap">
         <Box gap={1}>
@@ -1347,12 +1370,22 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
           {HELP}
         </Text>
       </Box>
-      {body}
+      {hasSide ? (
+        <Box flexDirection="row" flexGrow={1}>
+          <Box width={geom.columns} flexDirection="column">
+            {body}
+          </Box>
+          {drawSide(elements, side, now, geom.rows, () => void refreshSide($, sessions))}
+        </Box>
+      ) : (
+        body
+      )}
     </Box>
   )
 }
 
 import { isWhipOff, registerWhip, startWhip, whip } from './whip'
+import { SIDE_W, drawSide, isStale, refreshSide } from './side'
 import { BOSS_H, TICK_MS, buddySpot, isMouthOpen, newBoss, stepBoss, whipPose, whippedOf } from './boss'
 import type { Boss } from './boss'
 import { BUDDY_PX, BUDDY_SCALE, CHEF_H, CHEF_W, TINY_SCALE, buddySvg, chefSvg } from './whip-sprites'

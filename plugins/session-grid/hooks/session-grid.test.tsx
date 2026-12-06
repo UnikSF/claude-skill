@@ -4,6 +4,7 @@ import { buddySvg, chefSvg } from './whip-sprites'
 import { describe, expect, mock, test } from 'claude-code/testing'
 import type { Engine } from 'claude-code/testing'
 
+import { repoOf } from './side'
 import {
   NO_FILTERS,
   bodyLines,
@@ -2110,6 +2111,37 @@ test('a remote session ending on a numbered question gets the pop-up', async ($,
   const id = 'remote:session_roblox1'
   expect((await ui.find({ key: `answer:${id}:0:1`, in: 'grid' }))?.props.label).toBe('2 South')
   await ui.unmount()
+})
+
+test('le menu de droite montre les jetons et les pipelines GitHub et GitLab des dépôts des sessions', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  const ok = (stdout: string) => ({ value: { exitCode: 0, stdout, stderr: '', isStdoutTruncated: false, isStderrTruncated: false } })
+  on('process.run', (_, e) => {
+    const [cmd, , cwd] = e.argv
+    if (cmd === 'git') return ok(cwd === 'C:/work/a' ? 'https://github.com/me/app.git' : 'git@gitlab.com:team/api.git')
+    if (cmd === 'gh') return ok(JSON.stringify([{ status: 'completed', conclusion: 'failure', workflowName: 'CI', headBranch: 'main', createdAt: '2026-01-01T00:00:00Z', url: 'https://github.com/me/app/actions/runs/1' }]))
+    return ok(JSON.stringify([{ iid: 7, status: 'running', ref: 'dev', created_at: '2026-01-02T00:00:00Z', web_url: 'https://gitlab.com/team/api/-/pipelines/7' }]))
+  })
+  on('session.usage', () => ({ value: { startedAt: 0, context: { percent: 12 }, rateLimits: [{ kind: 'five_hour', percentUsed: 42 }, { kind: 'seven_day', percentUsed: 91 }] } as never }))
+  for (const reg of ids('a', 'b')) w.addSession(reg)
+  const ui = await openGrid($, 'desktop', { columns: 140, rows: 40 })
+  await ui.press({ key: 'side:toggle' })
+  await ui.press({ key: 'side:refresh' })
+  const all = (await ui.findAll({ type: 'Text' })).map(one => one.text).join(' ')
+  expect(all).toContain('42 %')
+  expect(all).toContain('7 jours')
+  expect(all).toContain('✗ ')
+  expect(all).toContain('#7')
+  expect((await ui.findAll({ type: 'Link' })).map(one => one.props.href)).toContain('https://github.com/me/app/actions/runs/1')
+  await ui.unmount()
+})
+
+test('repoOf reconnaît GitHub et GitLab, en https comme en ssh', () => {
+  expect(repoOf('https://github.com/me/app.git')).toEqual({ source: 'github', host: 'github.com', path: 'me/app' })
+  expect(repoOf('git@gitlab.com:team/sub/api.git')).toEqual({ source: 'gitlab', host: 'gitlab.com', path: 'team/sub/api' })
+  expect(repoOf('https://bitbucket.org/x/y')).toBeUndefined()
+  expect(repoOf('https://github.com/me/app;rm -rf')).toBeUndefined()
 })
 
 test('"open" opens a local session in the app by its claude:// link; one without a link says so', async ($, on) => {

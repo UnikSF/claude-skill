@@ -132,6 +132,34 @@ declare module 'claude-code' {
       bossTick: number
       /** Per window, the calls and reasonings unfolded. */
       expanded: Record<string, string[]>
+      /** Le menu de droite : jetons et pipelines. */
+      side: SessionGridSide
     }
   }
+}
+
+/** Un pipeline GitHub Actions ou GitLab CI, le plus récent d'abord. */
+export type SessionGridPipeline = {
+  source: 'github' | 'gitlab'
+  repo: string
+  name: string
+  branch: string
+  status: 'success' | 'failed' | 'running' | 'pending' | 'canceled' | 'other'
+  /** ISO 8601. */
+  at: string
+  url: string
+}
+
+/** Ce que montre le menu de droite. */
+export type SessionGridSide = {
+  isOpen: boolean
+  isLoading: boolean
+  /** Dernière lecture, en millisecondes de l'horloge ; 0 : jamais. */
+  at: number
+  limits: { kind: string; percent: number; resetsAt?: string }[]
+  contextPercent?: number
+  costUsd?: number
+  pipelines: SessionGridPipeline[]
+  /** Pourquoi une source n'a rien donné, par source. */
+  why: { github?: string; gitlab?: string }
 }
