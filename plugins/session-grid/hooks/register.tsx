@@ -898,6 +898,12 @@ const refreshOnce = async ($: Dollar): Promise<void> => {
 
 /** Nothing leaves it; a call while one runs asks for one more pass after it. */
 const refresh = async ($: Dollar): Promise<void> => {
+  // Le tableau de bord se relit tout seul chaque minute, même quand rien d'autre ne redessine la grille.
+  try {
+    if (isStale(await read($, sideAtom), await $.clock.now())) void refreshSide($, await read($, sessionsAtom))
+  } catch {
+    // la prochaine passe réessaie
+  }
   if (isRefreshing) {
     isPending = true
 
