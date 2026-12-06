@@ -27,7 +27,7 @@ Le compte rendu est en français, sans récit de la démarche. Il ne contient au
 | P3 Build | OK / KO / N/A | `<commande>` — `<extrait>` |
 | P4 Revue technique | OK / KO | `<qui a relu, `code-review` sur l'ensemble du diff, `security-review` si lancée, points relevés>` |
 | P5 Recette PO | OK / KO | `<verdict du PO>` |
-| P6 Vérification réelle | OK / KO / N/A | `<où et comment (app, navigateur, Studio, URL de production), données réelles lues en lecture seule ; si N/A : justification (aucun environnement exécutable)>` |
+| P6 Vérification réelle | OK / KO / N/A / non vérifiable faute d'outil (accepté en phase 1) | `<où et comment (app, navigateur, Studio, URL de production), données réelles lues en lecture seule ; si N/A : justification (aucun environnement exécutable)>` |
 
 Passe finale complète faite après la dernière modification, porte par porte (P1 à P6) : `<oui | non (NON VERT : laquelle manque et pourquoi)>`.
 
@@ -41,13 +41,13 @@ Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de s
 - Hypothèses des tests contrôlées sur des données réelles : `<hypothèse → constat>`.
 
 ## Couverture de l'inventaire
-Couverture : `<n>`/`<n>` éléments (inventaire du PO), cochés en recette P5 et en vérification réelle P6.
+Couverture : `<x>`/`<n>` OK, `<y>`/`<n>` non vérifiables faute d'outil (accord phase 1) — `<n>` est le total de l'inventaire du PO, cochés en recette P5 et en vérification réelle P6.
 
 | # | Élément | P5 recette | P6 vérification réelle |
 |---|---|---|---|
 | 1 | `<écran, objet, fonction, cas>` | OK / KO | OK / KO / N/A |
 
-Un élément n'est jamais « Non vérifiable » quand un environnement exécutable existe : il est KO (seule exception : outil absent, signalé et accepté en phase 1, alors écrit « non vérifiable faute d'outil » et compté hors du n/n avec sa raison). Le statut VERT exige que tous les éléments comptés soient OK.
+Un élément n'est jamais « Non vérifiable » quand un environnement exécutable existe : il est KO (seule exception : outil absent, signalé et accepté en phase 1, alors écrit « non vérifiable faute d'outil » avec sa raison, et compté dans le total n, sur la ligne y/n). Le statut VERT exige que tous les autres éléments soient OK (x + y = n).
 
 ## Tours de vérification
 `<n>`/5 tours de vérification, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`. (Distincts des tours d'agent, `maxTurns`.)

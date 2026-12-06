@@ -56,7 +56,7 @@ Liste exhaustive du PO (écrans, objets, fonctions, cas) : la recette et la vér
 - Ta sortie donne le SHA de tes commits.
 
 ## Isolation
-Arbre de décision de l'advisor : (a) le dépôt a des hooks de commit : arbre courant, parties sur fichiers disjoints, l'advisor commite pour toi ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif ; (c) un seul développeur ou parties séquentielles : arbre courant.
+Arbre de décision de l'advisor : (a) le dépôt a des hooks de commit ou n'a aucun commit : arbre courant, parties sur fichiers disjoints, l'advisor commite pour toi ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif ; (c) un seul développeur ou parties séquentielles : arbre courant.
 - Mode : `<arbre courant (cas a ou c) | worktree natif (cas b, isolation: "worktree")>`
 - Si worktree natif : SHA de base de l'advisor : `<sha, valeur littérale>`. Le worktree natif part de la branche distante par défaut, pas de la branche de travail. Une commande git par appel : (1) `git checkout --detach <sha>` ; (2) garde : `git rev-parse HEAD` doit rendre exactement ce SHA, sinon arrête-toi et signale-le sans rien modifier ; (3) implémente et commite signé (voir ci-dessus) ; (4) `git branch -f dev-team/L<lot>-<partie> HEAD`. Donne dans ta sortie les SHA de tes commits, le nom de la branche et le chemin du worktree. Si des dépendances manquent dans le worktree (`node_modules`…), signale-le au lieu de contourner. L'advisor contrôle, intègre par cherry-pick puis nettoie : ne pousse rien et ne supprime pas ton worktree.
 

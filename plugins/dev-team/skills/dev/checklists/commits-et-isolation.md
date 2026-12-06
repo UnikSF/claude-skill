@@ -39,10 +39,10 @@ Le worktree natif part de la branche distante par défaut, pas de la branche de 
    1. `git merge-base --is-ancestor <sha de base> dev-team/L<lot>-<partie>` réussit ;
    2. `git rev-list --count <sha de base>..dev-team/L<lot>-<partie>` est supérieur à 0 (sinon : pas de cherry-pick, la partie est vide, on le note) ;
    3. `git log --format=%an <sha de base>..dev-team/L<lot>-<partie>` ne rend que des auteurs `dev-team/…`.
-   Une garde qui échoue est un échec de la partie : ne rien intégrer, la relancer (brief de correction).
+   Une garde qui échoue (1 ou 3) se traite **avant la vérification du lot**, dans l'arbre courant : ne rien intégrer de cette partie, puis la confier à un développeur par un brief de correction. Ce n'est pas un échec de porte et cela ne compte pas comme un tour de vérification. Une partie vide (garde 2) est seulement notée, sauf si la garde de nettoyage ci-dessous trouve du travail non commité dans son worktree.
 4. **Intégration** : `git cherry-pick <sha de base>..dev-team/L<lot>-<partie>` (l'auteur est conservé).
 5. **Nettoyage**, une fois le cherry-pick terminé (résolution de conflit comprise) et **avant la vérification du lot** :
-   1. **garde contre la perte de travail** : `git -C <chemin du worktree> status --porcelain` doit être **vide**. Sinon, **ne supprime rien** : récupère le travail (demande au développeur de le commiter, ou reprends-le par `SendMessage`) ;
+   1. **garde contre la perte de travail** : `git -C <chemin du worktree> status --porcelain` doit être **vide**. Sinon, **ne supprime rien** : récupère le travail (demande au développeur de le commiter, ou reprends-le par `SendMessage`). Ne récupère que les **fichiers de la partie** ; les artefacts non suivis (build, dépendances) sont signalés dans le fichier d'état puis supprimés avec le worktree ;
    2. `git worktree remove --force <chemin>` (toléré si le worktree n'existe déjà plus), puis `git worktree prune` ;
    3. `git branch -D dev-team/L<lot>-<partie>`, et aussi la branche `worktree-agent-*` laissée par le harnais (`git branch --list 'worktree-agent-*'`).
 6. Un développeur sans dépendances installées dans son worktree (`node_modules`, etc.) le signale au lieu de contourner ; sa vérification ciblée peut être « aucune ».

@@ -7,7 +7,7 @@ Rien n'est écrit à l'utilisateur pendant cette phase. Les constats servent aux
 - [ ] Si le travail démarre sur la **branche par défaut**, crée une branche de travail (nom par défaut `dev/<sujet>`).
 - [ ] Explore le dépôt (stack, conventions, tests, CI), avec des sous-agents `Explore` si c'est large.
 - [ ] Repère les **commandes de vérification** (tests, lint/typage, build) via `package.json`, `Makefile`, la CI, etc. **Lance-les avant toute modification** pour établir l'**état initial** ; note à part les échecs préexistants. Une commande qui exige réseau, secret ou service absent devient une demande d'accès en phase 1.
-- [ ] **Captures « avant »** : si le changement est visuel, prends-les maintenant, avant toute modification, dans l'environnement où l'utilisateur regardera (voir § 5). Note leurs chemins dans le fichier d'état.
+- [ ] **Captures « avant »** : si le changement est visuel, prends-les maintenant, avant toute modification, dans l'environnement où l'utilisateur regardera (voir § 5). Si l'accès à cet environnement (jeton, NAS, URL de production) n'est obtenu qu'en phase 1, prends-les **juste après la phase 1, avant le premier lot**. Note leurs chemins dans le fichier d'état.
 - [ ] Lance le PO fonctionnel en mode **cadrage** avec la demande et le contexte : il rend aussi l'**inventaire exhaustif** des éléments couverts.
 
 ## 2. Environnement à transmettre aux briefs

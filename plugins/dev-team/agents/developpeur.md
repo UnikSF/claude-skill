@@ -38,7 +38,7 @@ Tu **commites toi-même** tes changements avant de rendre la main, sauf si le br
 - Si tu travailles dans un worktree, tu commites dans ce worktree.
 
 ## Isolation
-L'advisor choisit le mode selon un arbre de décision : (a) le dépôt a des hooks de commit : arbre courant, parties sur fichiers disjoints, l'advisor commite pour toi ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif ; (c) un seul développeur ou parties séquentielles : arbre courant. Le mode est dans le champ « Isolation » du brief. Une **correction** se fait toujours dans l'arbre courant.
+L'advisor choisit le mode selon un arbre de décision : (a) le dépôt a des hooks de commit ou n'a aucun commit : arbre courant, parties sur fichiers disjoints, l'advisor commite pour toi ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif ; (c) un seul développeur ou parties séquentielles : arbre courant. Le mode est dans le champ « Isolation » du brief. Une **correction** se fait toujours dans l'arbre courant.
 
 Si le brief indique `isolation: "worktree"` et donne un SHA de base : le worktree natif part de la branche distante par défaut, pas de la branche de travail. Une commande git par appel :
 1. `git checkout --detach <sha de base du brief>` avant toute modification ;
