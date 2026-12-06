@@ -916,6 +916,9 @@ const refresh = async ($: Dollar): Promise<void> => {
   }
 }
 
+const WAIT_NOTE_MS = 5000
+const WAITING = 'Autorisation en attente dans la conversation /sessions : fermez la grille pour l’accepter'
+
 const setFeedback = async ($: Dollar, id: string, state: 'sent' | 'error', reason: string) => {
   const at = await nowMs($)
   await update($, feedbackAtom, all => {
@@ -934,11 +937,20 @@ const send = async ($: Dollar, session: SessionGridSession, raw: unknown): Promi
   if (to === undefined || to === '') return setFeedback($, session.id, 'error', session.sendNote || NO_ID)
   let reason = ''
   let isDelivered = false
+  let isDone = false
+  // Un envoi vers une session distante peut attendre une autorisation : elle s'affiche dans la conversation
+  // de /sessions, cachée derrière la grille plein écran. Sans réponse après quelques secondes, on le dit.
+  void $.clock
+    .sleep(WAIT_NOTE_MS)
+    .then(() => (isDone ? undefined : setFeedback($, session.id, 'error', WAITING)))
+    .catch(() => undefined)
   try {
     const result = await $.session.send({ to, text: raw.trim() })
+    isDone = true
     isDelivered = result.isDelivered
     reason = result.isDelivered ? '' : clean(result.reason ?? '')
   } catch (error) {
+    isDone = true
     reason = clean(error instanceof Error ? error.message : String(error))
   }
 
