@@ -1,6 +1,6 @@
 {
   "name": "dev-team",
-  "version": "1.5.3",
+  "version": "1.6.0",
   "description": "Skill /dev : une équipe de dev avec Fable en advisor, Opus en PO fonctionnel et Sonnet en développeur.",
   "author": { "name": "UnikSF" },
   "repository": "https://github.com/UnikSF/claude-skill",

@@ -2,6 +2,18 @@
 
 Modèle à remplir **par développeur** en échec à la vérification d'un lot (un seul brief par développeur, qui liste tous ses échecs). Il se suffit à lui-même : le développeur ne voit pas la conversation. Seul ce développeur est relancé, pour le périmètre indiqué ci-dessous ; les autres développeurs (partie verte) ne sont pas relancés, et dans une vague de corrections chaque développeur garde des fichiers distincts.
 
+## Règles de communication
+- Écris tout en **français**, y compris les phrases entre deux appels d'outils. Jamais d'anglais.
+- Aucun texte hors de ta sortie finale : pas de narration, pas de plan, pas de résumé intermédiaire, pas de question à l'utilisateur. Si un point est ambigu, tranche, note-le dans ta sortie et continue.
+- Markdown : modifie-le avec Edit ou Write uniquement, jamais avec `sed` ni un script JS.
+- Une seule commande git par appel (pas de `&&`, `;` ni de pipe entre commandes git).
+- Aucun secret, jeton ou mot de passe dans un fichier du dépôt ni dans un commit.
+
+## Environnement
+- OS et shell : `<ex. Windows, Git Bash>` — interpréteurs : `<py / python, node + version, JAVA_HOME…>` — fins de ligne : `<CRLF ou LF, core.autocrlf>`
+- Outils de build et pièges connus du projet : `<commandes, variables, services à lancer>`
+- Appuie-toi sur ces informations plutôt que de les redécouvrir.
+
 ## Tour
 Tour `<n>`/5 — `<premier échec | échec identique aux tours n-1 et n (développeur effort high) | échec persistant (développeur opus)>`
 
@@ -20,9 +32,12 @@ Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développ
 - Si tu résous un conflit de cherry-pick (développeur désigné) : `git add -- <fichiers résolus>`, vérifie que `git diff --cached --name-only` ne contient que ces fichiers, puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>"` sans chemins (interdit en cours de cherry-pick). Ajoute dans le dernier paragraphe le trailer `Origine: <auteur d'origine> <sha d'origine>` ; puis `git cherry-pick --continue` s'il reste des commits.
 - Ta sortie donne le SHA de tes commits.
 
+## Isolation
+- Mode : `<arbre courant | worktree natif (isolation: "worktree")>`. Si worktree natif : SHA de base `<sha>` ; commence par `git checkout --detach <sha>`, corrige, commite signé, puis `git branch -f dev-team/L<lot>-<partie> HEAD` (une commande git par appel) et donne SHA, branche et chemin du worktree dans ta sortie. Si tu es repris par `SendMessage` dans ton worktree, continue sur place.
+
 ## Portes en échec
 Une entrée par échec de ce développeur :
-- `<P1 tests | P2 lint/typage | P3 build | P4 revue technique | P5 recette PO>` — commande : `<commande exacte>`
+- `<P1 tests | P2 lint/typage | P3 build | P4 revue technique | P5 recette PO | P6 vérification réelle>` — commande ou constat : `<commande exacte, ou élément de l'inventaire et écart observé>`
 
 ## Sorties brutes
 ```

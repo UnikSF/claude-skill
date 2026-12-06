@@ -7,6 +7,19 @@ Modèle à remplir et à transmettre tel quel au développeur. Il ne voit pas la
 - Stack et conventions à respecter : `<langage, framework, style, structure>`
 - Fichiers ou modules concernés : `<liste>`
 
+## Règles de communication
+- Écris tout en **français**, y compris les phrases entre deux appels d'outils. Jamais d'anglais.
+- Aucun texte hors de ta sortie finale : pas de narration (« je vais lire… »), pas de plan, pas de résumé intermédiaire, pas de question à l'utilisateur. Si un point est ambigu, tranche, note-le dans ta sortie et continue.
+- Markdown : modifie-le avec Edit ou Write uniquement, jamais avec `sed` ni un script JS.
+- Une seule commande git par appel (pas de `&&`, `;` ni de pipe entre commandes git).
+- Aucun secret, jeton ou mot de passe dans un fichier du dépôt ni dans un commit.
+
+## Environnement
+- OS et shell : `<ex. Windows, Git Bash>` — interpréteurs : `<py / python, node + version, JAVA_HOME…>`
+- Fins de ligne : `<CRLF ou LF, core.autocrlf, .gitattributes>`
+- Outils de build et pièges connus du projet : `<commandes, variables, services à lancer, fichiers générés>`
+- Appuie-toi sur ces informations plutôt que de les redécouvrir ; signale celles qui se révèlent fausses.
+
 ## Objectif
 `<une ou deux phrases : le pourquoi>`
 
@@ -16,6 +29,11 @@ Modèle à remplir et à transmettre tel quel au développeur. Il ne voit pas la
 ## Critères d'acceptation
 Pour chacun, la façon de le vérifier est indiquée.
 1. `<Given / When / Then>` — vérification : `<test auto | commande | lecture de code | manuelle>`
+2. …
+
+## Inventaire des éléments couverts
+Liste exhaustive du PO (écrans, objets, fonctions, cas) : la recette et la vérification réelle les cochent tous, pas seulement ceux que l'utilisateur a montrés. Traite ceux de ta partie.
+1. `<élément>`
 2. …
 
 ## Hors périmètre
@@ -36,6 +54,10 @@ Pour chacun, la façon de le vérifier est indiquée.
 - Interdits sans accord donné par l'utilisateur en phase 1 : `--no-verify`, `--no-gpg-sign`, `-c commit.gpgsign=false`. Un hook ou une signature en échec est un échec à signaler (commande, sortie), jamais à contourner ; adapter le message au format qu'exige un hook `commit-msg` n'est pas un contournement.
 - Si `index.lock` existe, réessaie jusqu'à 5 fois avec une courte attente ; ne le supprime jamais ; après 5 essais, signale l'échec. Ne jamais amender, rebaser, réécrire un commit ni pousser.
 - Ta sortie donne le SHA de tes commits.
+
+## Isolation
+- Mode : `<arbre courant (développeur seul ou parties séquentielles) | worktree natif (isolation: "worktree", agents parallèles qui écrivent)>`
+- Si worktree natif : SHA de base de l'advisor : `<sha>`. Le worktree natif part de la branche distante par défaut, pas de la branche de travail. Commence donc par `git checkout --detach <sha>`, puis implémente et commite signé (voir ci-dessus), puis `git branch -f dev-team/L<lot>-<partie> HEAD`. Une commande git par appel. Donne dans ta sortie les SHA de tes commits, le nom de la branche et le chemin du worktree. Si des dépendances manquent dans le worktree (`node_modules`…), signale-le au lieu de contourner. L'advisor intègre par cherry-pick puis nettoie : ne pousse rien.
 
 ## Vérification ciblée autorisée
 - Commande ciblée sur ta partie : `<ex. compilation des fichiers de ta partie, fichier de test précis ; « à toi de choisir une commande rapide et ciblée » si inconnue>`

@@ -11,9 +11,13 @@ La **première ligne** du message est exactement l'une de ces deux formes (le ho
 
 Il est interdit d'annoncer un succès si le statut est NON VERT. Aucun autre message ne commence par « Statut : ».
 
+Le compte rendu est en français, sans récit de la démarche. Il ne contient aucune question, sauf **une seule** proposition de suite avec ses choix, en dernière section.
+
 ## Livrable
 - Ce qui a été livré : `<résumé en quelques lignes>`
-- Où : branche `<nom>`, PR `<lien ou « aucune »>`, commits signés `<premier>..<dernier>` (gardés tels quels, sans squash)
+- Où : branche `<nom>`, MR/PR `<lien ou « aucune »>`, déploiement `<fait / non autorisé / non demandé>`, commits signés `<premier>..<dernier>` (gardés tels quels, sans squash)
+- Option de livraison choisie : `<MR + vérification réelle | jusqu'au déploiement | push seulement>`
+- Modèle réel de l'advisor : `<modèle qui a réellement servi, tel que le harnais l'indique (peut différer de Fable)>`
 
 ## Portes à la passe finale complète (ou au dernier tour si NON VERT)
 | Porte | Résultat | Commande / preuve |
@@ -21,12 +25,27 @@ Il est interdit d'annoncer un succès si le statut est NON VERT. Aucun autre mes
 | P1 Tests | OK / KO / N/A | `<commande>` — `<extrait ou compte des tests>` |
 | P2 Lint / typage | OK / KO / N/A | `<commande>` — `<extrait>` |
 | P3 Build | OK / KO / N/A | `<commande>` — `<extrait>` |
-| P4 Revue technique | OK / KO | `<qui a relu, points relevés>` |
+| P4 Revue technique | OK / KO | `<qui a relu, `code-review` sur l'ensemble du diff, `security-review` si lancée, points relevés>` |
 | P5 Recette PO | OK / KO | `<verdict du PO>` |
+| P6 Vérification réelle | OK / KO / N/A | `<où et comment (app, navigateur, Studio, URL de production), données réelles lues en lecture seule ; si N/A : justification (aucun environnement exécutable)>` |
 
-Passe finale complète faite après la dernière modification, porte par porte (P1 à P5) : `<oui | non (NON VERT : laquelle manque et pourquoi)>`.
+Passe finale complète faite après la dernière modification, porte par porte (P1 à P6) : `<oui | non (NON VERT : laquelle manque et pourquoi)>`.
 
 Si le statut est NON VERT : pour chaque porte en échec, joindre un extrait de sa dernière sortie.
+
+## Vérification réelle et captures
+- Environnement vérifié : `<local, prévisualisation, production>` ; contrôle en production après déploiement : `<fait / non autorisé / sans objet>`.
+- Captures avant/après (si visuel) : `<chemin ou lien de chaque capture, élément de l'inventaire concerné>`.
+- Hypothèses des tests contrôlées sur des données réelles : `<hypothèse → constat>`.
+
+## Couverture de l'inventaire
+Couverture : `<n>`/`<n>` éléments (inventaire du PO, recette P5 et vérification réelle P6).
+
+| # | Élément | P5 recette | P6 vérification réelle |
+|---|---|---|---|
+| 1 | `<écran, objet, fonction, cas>` | OK / KO | OK / KO / N/A |
+
+Un élément non couvert est listé avec la raison ; le statut VERT exige la couverture complète (hors « Non vérifiable » justifié).
 
 ## Tours
 `<n>`/5 tours, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`.
@@ -64,8 +83,21 @@ Pour retrouver l'auteur d'un fichier : `git log --format='%h %an' -- <fichier>` 
 
 Un « Non vérifiable » justifié n'empêche pas le VERT mais figure ici.
 
+## Choix modifiés
+| Choix initial de l'utilisateur | Raison (impossible ou devenu indisponible) | Alternative retenue |
+|---|---|---|
+| `<choix>` | `<ex. service devenu payant>` | `<alternative la plus proche>` |
+
+« Aucun » sinon. Ces changements sont tranchés seuls, sans question en cours de route, et dits clairement ici.
+
+## Actions manuelles demandées
+`<action, étapes exactes, état ; « aucune » sinon>`.
+
 ## Hypothèses retenues
-- `<hypothèse, y compris arbitrages revue/recette>`
+- `<hypothèse, y compris arbitrages revue/recette>`. Aucune hypothèse non vérifiée ne fonde le statut ; ce qui n'a pas pu être vérifié est dit ici.
 
 ## Limites et suites
 - `<limites, blocages, suites recommandées>`
+
+## Proposition de suite (une seule, facultative)
+`<une proposition avec ses choix, ex. « Déployer maintenant ? Oui / Non » ; jamais d'autre question dans le message>`
