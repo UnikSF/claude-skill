@@ -2150,6 +2150,25 @@ test('les limites relevées par une autre session (store commun) s’affichent q
   await ui.unmount()
 })
 
+test('le tableau de bord se relit tout seul chaque minute', async ($, on) => {
+  const w = world(on)
+  const clock = mock.clock(on, CLOCK)
+  let reads = 0
+  on('session.usage', () => {
+    reads += 1
+    return { value: { startedAt: 0, context: { percent: 1 }, rateLimits: [] } as never }
+  })
+  on('process.run', () => ({ value: { exitCode: 1, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }))
+  for (const reg of ids('a')) w.addSession(reg)
+  const ui = await openGrid($, 'desktop', { columns: 140, rows: 40 })
+  await ui.press({ key: 'side:toggle' })
+  const first = reads
+  expect(first).toBeGreaterThan(0)
+  for (let step = 0; step < 32; step++) await clock.advance(2000)
+  expect(reads).toBeGreaterThan(first)
+  await ui.unmount()
+})
+
 test('repoOf reconnaît GitHub et GitLab, en https comme en ssh', () => {
   expect(repoOf('https://github.com/me/app.git')).toEqual({ source: 'github', host: 'github.com', path: 'me/app' })
   expect(repoOf('git@gitlab.com:team/sub/api.git')).toEqual({ source: 'gitlab', host: 'gitlab.com', path: 'team/sub/api' })
