@@ -10,6 +10,7 @@ import {
   isFence,
   mdLine,
   cells,
+  stretch,
   clean,
   cleanBlock,
   cut,
@@ -107,6 +108,12 @@ describe('layout', () => {
     const small = cells(['a', 'b', 'c'], 100, 30, ['a', 'b'])
     expect(small.map(c => c.h)).toEqual([3, 3, 27])
     expect(cells(['a', 'b', 'c'], 100, 30, [], 'b')).toEqual([{ id: 'b', x: 0, y: 0, w: 100, h: 30 }])
+    // Redimensionnées : la fenêtre élargie prend plus de sa rangée, la rangée agrandie plus de hauteur.
+    const sized = cells(['a', 'b', 'c'], 100, 30, [], undefined, { a: { w: 2, h: 2 } })
+    expect(stretch({ order: ['a', 'b', 'c'], minimized: [], hidden: [] }, laid, 'a', 70, 20, 100, 30).sizes?.a?.w).toBe(2.33)
+    expect(sized.find(one => one.id === 'a')!.w).toBeGreaterThan(sized.find(one => one.id === 'b')!.w)
+    expect(sized.find(one => one.id === 'a')!.h).toBeGreaterThan(sized.find(one => one.id === 'c')!.h)
+    expect(sized.reduce((most, one) => Math.max(most, one.x + one.w), 0)).toBe(100)
     expect(cells([], 100, 30)).toEqual([])
     expect(cells(['a'], 0, 30)).toEqual([])
     expect(windowAt(laid, 60, 3)).toBe('b')
@@ -482,6 +489,30 @@ test('minimize leaves the title bar; a second press restores (CA7)', async ($, o
   await ui.press({ key: 'min:a' })
   expect(await ui.find({ key: 'input:a', in: 'grid' })).toBeDefined()
   expect((await texts(ui)).join('\n')).toContain('hello there')
+  await ui.unmount()
+})
+
+test('la poignée étire une fenêtre jusqu’au pointeur, « = » la remet, et la taille est gardée', async ($, on) => {
+  const w = world(on)
+  mock.clock(on, CLOCK)
+  for (const reg of ids('a', 'b')) w.addSession(reg)
+  const ui = await openGrid($, 'desktop', { columns: 120, rows: 40 })
+  const width = async (id: string) => (await ui.find({ key: `win:${id}`, in: 'grid' }))?.props.width as number
+  expect(await width('a')).toBe(await width('b'))
+  // Un clic sur la poignée : le coin bas-droit suit le pointeur.
+  await ui.press({ key: 'grip-btn:a' })
+  await ui.pointer({ type: 'move', x: 89, y: 10 })
+  expect(await width('a')).toBe(90)
+  expect(await width('b')).toBe(30)
+  // Un clic la pose : le pointeur ne la bouge plus.
+  await ui.pointer({ type: 'down', x: 89, y: 10, button: 'left' })
+  await ui.pointer({ type: 'up', x: 89, y: 10, button: 'left' })
+  await ui.pointer({ type: 'move', x: 50, y: 10 })
+  expect(await width('a')).toBe(90)
+  expect((w.store.get('layout') as { sizes?: Record<string, { w: number }> }).sizes?.a?.w).toBeGreaterThan(1)
+  await ui.press({ key: 'size:reset:a' })
+  expect(await width('a')).toBe(await width('b'))
+  expect(await ui.find({ key: 'size:reset:a', in: 'grid' })).toBeUndefined()
   await ui.unmount()
 })
 

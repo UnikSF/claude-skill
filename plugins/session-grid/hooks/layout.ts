@@ -25,6 +25,8 @@ export const COLORS = {
 
 /** A window that is only its title bar: border, one row, border. */
 export const MIN_ROWS = 3
+/** La largeur la plus petite qu'un étirement laisse à une fenêtre. */
+export const MIN_COLUMNS = 12
 /** Narrower than this, a column is dropped from the grid. */
 export const MIN_CELL_COLUMNS = 28
 
@@ -303,6 +305,17 @@ export function reconcile(saved: unknown, liveIds: string[]): Layout {
     minimized: keep(saved.minimized as unknown[]),
     hidden,
   }
+  // Les parts gardées : des nombres sûrs, pour des fenêtres encore là.
+  if (isRecord(saved.sizes)) {
+    const sizes: NonNullable<Layout['sizes']> = {}
+    for (const [id, size] of Object.entries(saved.sizes)) {
+      if (!live.includes(id) || !isRecord(size)) continue
+      const w = clampPart(size.w)
+      const h = clampPart(size.h)
+      if (w !== 1 || h !== 1) sizes[id] = { w, h }
+    }
+    if (Object.keys(sizes).length > 0) layout.sizes = sizes
+  }
   const { maximized } = saved
   if (typeof maximized === 'string' && live.includes(maximized) && !hidden.includes(maximized)) {
     layout.maximized = maximized
@@ -313,7 +326,27 @@ export function reconcile(saved: unknown, liveIds: string[]): Layout {
 
 /** What goes to the store: the arrangement, not the transient maximized window. */
 export function persistable(layout: Layout): Omit<Layout, 'maximized'> {
-  return { order: layout.order, minimized: layout.minimized, hidden: layout.hidden }
+  return { order: layout.order, minimized: layout.minimized, hidden: layout.hidden, ...(layout.sizes === undefined ? {} : { sizes: layout.sizes }) }
+}
+
+/** Une part de fenêtre : entre un dixième et dix fois la normale ; tout le reste vaut 1. */
+const clampPart = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? Math.min(10, Math.max(0.1, Math.round(value * 100) / 100)) : 1
+
+/**
+ * Agrandit (`+1`) ou rétrécit (`-1`) une fenêtre en largeur (`dw`) ou en hauteur (`dh`), d'un cran de 25 % ;
+ * `0, 0` la remet à sa taille normale.
+ */
+export function resize(layout: Layout, id: string, dw: number, dh: number): Layout {
+  if (!layout.order.includes(id)) return layout
+  const had = layout.sizes?.[id] ?? { w: 1, h: 1 }
+  const step = (value: number, by: number) => clampPart(by > 0 ? value * 1.25 : by < 0 ? value / 1.25 : value)
+  const next = dw === 0 && dh === 0 ? { w: 1, h: 1 } : { w: step(had.w, dw), h: step(had.h, dh) }
+  const rest = Object.fromEntries(Object.entries(layout.sizes ?? {}).filter(([one]) => one !== id))
+  const sizes = next.w === 1 && next.h === 1 ? rest : { ...rest, [id]: next }
+  const { sizes: _drop, ...base } = layout
+
+  return Object.keys(sizes).length > 0 ? { ...base, sizes } : base
 }
 
 /** The windows on show, in grid order. */
@@ -384,6 +417,7 @@ export function cells(
   rows: number,
   minimized: string[] = [],
   maximized?: string,
+  sizes: Layout['sizes'] = {},
 ): Cell[] {
   const width = Math.floor(columns)
   const height = Math.floor(rows)
@@ -395,6 +429,10 @@ export function cells(
   const lines: string[][] = []
   for (let at = 0; at < ids.length; at += perLine) lines.push(ids.slice(at, at + perLine))
   const isShort = (line: string[]) => line.every(id => minimized.includes(id))
+  // Chaque rangée prend sa part de la hauteur (la plus haute part de ses fenêtres), chaque fenêtre sa part de la rangée.
+  const part = (id: string, side: 'w' | 'h') => sizes?.[id]?.[side] ?? 1
+  const lineWeight = (line: string[]) => Math.max(...line.filter(id => !minimized.includes(id)).map(id => part(id, 'h')))
+  let weightLeft = lines.filter(line => !isShort(line)).reduce((sum, line) => sum + lineWeight(line), 0)
   let tallLeft = lines.filter(line => !isShort(line)).length
   let spareLeft = height - (lines.length - tallLeft) * MIN_ROWS
   const out: Cell[] = []
@@ -402,14 +440,18 @@ export function cells(
   for (const line of lines) {
     let h = MIN_ROWS
     if (!isShort(line)) {
-      h = Math.max(MIN_ROWS, Math.floor(spareLeft / tallLeft))
+      const weight = lineWeight(line)
+      h = tallLeft === 1 ? Math.max(MIN_ROWS, spareLeft) : Math.max(MIN_ROWS, Math.floor((spareLeft * weight) / weightLeft))
       tallLeft -= 1
+      weightLeft -= weight
       spareLeft -= h
     }
-    const each = Math.floor(width / line.length)
+    const total = line.reduce((sum, id) => sum + part(id, 'w'), 0)
+    let x = 0
     line.forEach((id, at) => {
-      const x = at * each
-      out.push({ id, x, y, w: at === line.length - 1 ? width - x : each, h })
+      const w = at === line.length - 1 ? width - x : Math.floor((width * part(id, 'w')) / total)
+      out.push({ id, x, y, w, h })
+      x += w
     })
     y += h
   }
@@ -420,4 +462,41 @@ export function cells(
 /** The window under a point of the region, if any. */
 export function windowAt(laid: Cell[], x: number, y: number): string | undefined {
   return laid.find(c => x >= c.x && x < c.x + c.w && y >= c.y && y < c.y + c.h)?.id
+}
+
+/**
+ * Étire une fenêtre pour que son coin bas-droit aille à `wantW` × `wantH` cases de son coin haut-gauche :
+ * sa part de la rangée (largeur) et la part de sa rangée (hauteur), les autres gardant les leurs.
+ */
+export function stretch(layout: Layout, laid: Cell[], id: string, wantW: number, wantH: number, columns: number, rows: number): Layout {
+  const at = laid.find(one => one.id === id)
+  if (at === undefined || !Number.isFinite(wantW) || !Number.isFinite(wantH)) return layout
+  const part = (one: string, side: 'w' | 'h') => layout.sizes?.[one]?.[side] ?? 1
+  const row = laid.filter(one => one.y === at.y)
+  const others = row.filter(one => one.id !== id)
+  let w = part(id, 'w')
+  if (others.length > 0) {
+    const want = Math.min(columns - MIN_COLUMNS * others.length, Math.max(MIN_COLUMNS, Math.round(wantW)))
+    w = (want * others.reduce((sum, one) => sum + part(one.id, 'w'), 0)) / Math.max(1, columns - want)
+  }
+  // La hauteur se partage entre les rangées pleines ; une rangée de fenêtres réduites garde la sienne.
+  const isTall = (one: Cell) => !layout.minimized.includes(one.id)
+  const tops = [...new Set(laid.filter(isTall).map(one => one.y))]
+  const lineWeight = (y: number) => Math.max(...laid.filter(one => one.y === y && isTall(one)).map(one => part(one.id, 'h')))
+  let h = part(id, 'h')
+  if (tops.length > 1) {
+    const room = rows - (new Set(laid.map(one => one.y)).size - tops.length) * MIN_ROWS
+    const want = Math.min(room - MIN_ROWS * (tops.length - 1), Math.max(MIN_ROWS + 2, Math.round(wantH)))
+    h = (want * tops.filter(y => y !== at.y).reduce((sum, y) => sum + lineWeight(y), 0)) / Math.max(1, room - want)
+  }
+  // Toute la rangée prend la nouvelle hauteur : c'est la plus haute part de ses fenêtres qui compte.
+  const sizes = { ...(layout.sizes ?? {}) }
+  for (const one of row) {
+    const size = { w: one.id === id ? clampPart(w) : part(one.id, 'w'), h: clampPart(h) }
+    if (size.w === 1 && size.h === 1) delete sizes[one.id]
+    else sizes[one.id] = size
+  }
+  const { sizes: _drop, ...base } = layout
+
+  return Object.keys(sizes).length > 0 ? { ...base, sizes } : base
 }

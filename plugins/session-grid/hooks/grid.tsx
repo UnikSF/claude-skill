@@ -35,6 +35,8 @@ const DOUBLE_MS = 400
 let lastDown: { id: string; at: number } | undefined
 /** A drag in a window's messages: the window and the row the pointer is at, in fractions of a row. */
 let pan: { id: string; y: number } | undefined
+/** La fenêtre qu'on étire par sa poignée, et la taille demandée en dernier. */
+let stretching: { id: string; w: number; h: number } | undefined
 /** Ce que chaque fenêtre montre au dernier dessin : sa ligne du haut et la plus basse possible. */
 const viewOf = new Map<string, { top: number; max: number }>()
 
@@ -48,10 +50,29 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
   const { Box, Text, Button, Input } = surface.elements
   const ids = props.sessions.map(one => one.id)
   const maximized = props.maximized ?? undefined
-  const laid = cells(ids, surface.columns, surface.rows, props.minimized, maximized)
+  const laid = cells(ids, surface.columns, surface.rows, props.minimized, maximized, props.sizes)
   const state = (): GridState => surface.state ?? START
 
   surface.onPointer(event => {
+    // Une fenêtre qu'on étire : son coin bas-droit suit le pointeur ; un clic (sur la poignée, qui le suit) la pose.
+    if (stretching !== undefined) {
+      const at = laid.find(one => one.id === stretching?.id)
+      if (at === undefined || event.type === 'leave' || event.type === 'down') {
+        stretching = undefined
+        surface.setState({ ...state() })
+        return
+      }
+      if (event.type === 'move') {
+        const w = event.x - at.x + 1
+        const h = event.y - at.y + 1
+        if (w !== stretching.w || h !== stretching.h) {
+          stretching = { id: at.id, w, h }
+          // Sa propre taille aussi : les hooks ne savent pas en combien de cases le bureau l'a posée.
+          surface.post({ type: 'stretch', id: at.id, w, h, columns: surface.columns, rows: surface.rows })
+        }
+      }
+      return
+    }
     if (event.button !== undefined && event.button !== 'left') return
     // Glisser dans les messages les fait défiler, comme au doigt (terminal ; le bureau n'envoie ni la molette ni les clics à la grille).
     if (event.type === 'move' && pan !== undefined) {
@@ -135,7 +156,8 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
     const isMinimized = props.minimized.includes(s.id) && maximized !== s.id
     const dot = DOTS[s.status]
     const word = WORDS[s.status]
-    const left = Math.max(0, c.w - 4 - BUTTONS_COLUMNS - 2)
+    const hasSize = maximized === undefined && props.sizes?.[s.id] !== undefined
+    const left = Math.max(0, c.w - 4 - BUTTONS_COLUMNS - 2 - (hasSize ? 2 : 0))
     const hasWord = left >= 24
     let rest = left - (hasWord ? word.length + 2 : 0)
     // A remote or cloud window says so, when the bar has room for it.
@@ -166,6 +188,8 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
           {!isMinimized && (
             <Button key={`down:${s.id}`} plain label="▼" onPress={() => surface.post({ type: 'scroll', id: s.id, by: page(s, c) })} />
           )}
+          {/* Une fenêtre étirée revient à sa taille normale. */}
+          {hasSize && <Button key={`size:reset:${s.id}`} plain label="=" onPress={() => surface.post({ type: 'resize', id: s.id, dw: 0, dh: 0 })} />}
           {button(`left:${s.id}`, '‹', 'move', s.id, ids[at - 1])}
           {button(`right:${s.id}`, '›', 'move', s.id, ids[at + 1])}
           {button(`min:${s.id}`, isMinimized ? '+' : '–', 'minimize', s.id)}
@@ -504,6 +528,23 @@ const Grid: ClientModule<SessionGridProps, GridState> = (props, surface) => {
 
         return s === undefined ? null : card(s, c)
       })}
+      {/* La poignée d'étirement, sur le coin bas-droit de chaque fenêtre (pas d'une fenêtre agrandie ni réduite). */}
+      {maximized === undefined &&
+        laid
+          .filter(c => !props.minimized.includes(c.id))
+          .map(c => {
+            const isOn = stretching?.id === c.id
+            const grab = () => {
+              stretching = isOn ? undefined : { id: c.id, w: c.w, h: c.h }
+              surface.setState({ ...state() })
+            }
+
+            return (
+              <Box key={`grip:${c.id}`} position="absolute" top={c.y + c.h - 1} left={c.x + c.w - 1} width={1} height={1}>
+                <Button key={`grip-btn:${c.id}`} plain label={isOn ? "◆" : "◢"} onPress={grab} />
+              </Box>
+            )
+          })}
     </Box>
   )
 }

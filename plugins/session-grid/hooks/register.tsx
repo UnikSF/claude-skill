@@ -35,6 +35,8 @@ import {
   reconcile,
   show,
   toggleMaximized,
+  resize,
+  stretch,
   toggleMinimized,
   truncate,
   visibleIds,
@@ -946,7 +948,7 @@ const placed = (sessions: SessionGridSession[], layout: Layout, filters: Filters
   const visible = visibleIds(layout).filter(id => drawn.some(one => one.id === id))
   const maximized = layout.maximized !== undefined && visible.includes(layout.maximized) ? layout.maximized : undefined
 
-  return { maximized, laid: cells(visible, geom.columns, geom.rows, layout.minimized, maximized) }
+  return { maximized, laid: cells(visible, geom.columns, geom.rows, layout.minimized, maximized, layout.sizes) }
 }
 
 /** Moves a window's lines by `by` (negative: toward the start) or to the end, where it follows again. */
@@ -1040,7 +1042,22 @@ const act = async ($: Dollar, data: unknown): Promise<void> => {
   let next: Layout = layout
   if (data.type === 'minimize') next = toggleMinimized(layout, id)
   else if (data.type === 'maximize') next = toggleMaximized(layout, id)
-  else if (data.type === 'hide') next = hide(layout, id)
+  else if (data.type === 'resize') {
+    // `dw`, `dh` viennent de la grille, non fiables : seul leur signe compte.
+    const sign = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? Math.sign(value) : 0)
+    next = resize(layout, id, sign(data.dw), sign(data.dh))
+  } else if (data.type === 'stretch') {
+    // Le coin bas-droit tiré jusqu'au pointeur : `w`, `h` en cases, non fiables.
+    const { w, h, columns, rows } = data
+    const isCount = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 2000
+    if (typeof w !== 'number' || typeof h !== 'number' || !isCount(columns) || !isCount(rows)) return
+    const sessions = await read($, sessionsAtom)
+    const filters = await read($, filtersAtom)
+    const shown = visibleIds(layout).filter(one => sessions.some(session => session.id === one && shows(filters, session)))
+    if (layout.maximized !== undefined && shown.includes(layout.maximized)) return
+    const laid = cells(shown, columns, rows, layout.minimized, undefined, layout.sizes)
+    next = stretch(layout, laid, id, w, h, columns, rows)
+  } else if (data.type === 'hide') next = hide(layout, id)
   else if (data.type === 'show') next = show(layout, id)
   else if (data.type === 'move') {
     const { toId } = data
@@ -1182,6 +1199,7 @@ const drawGrid = async ($: Dollar, e: Drawable, columns: number, rows: number, p
   const grid: SessionGridProps = {
     sessions: visible,
     minimized: layout.minimized,
+    sizes: layout.sizes ?? {},
     maximized: layout.maximized !== undefined && visible.some(one => one.id === layout.maximized) ? layout.maximized : null,
     feedback,
     scroll: await read($, scrollAtom),
