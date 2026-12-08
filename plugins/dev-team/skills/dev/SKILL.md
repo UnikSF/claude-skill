@@ -4,6 +4,7 @@ description: Orchestre en autonomie une équipe de développement — Fable en a
 when_to_use: Quand l'utilisateur demande de livrer en autonomie une fonctionnalité, une correction ou un refactoring dans un dépôt, avec vérification complète avant livraison. Aussi sur « reprend », « reprends », « continue » ou « reprise » après une interruption d'un travail /dev.
 argument-hint: <fonctionnalité ou correction à réaliser>
 model: fable
+effort: low
 hooks:
   Stop:
     - hooks:
@@ -39,11 +40,12 @@ Tu peux créer **autant de sous-agents que nécessaire**, en parallèle quand le
 
 | Rôle | Agent (`subagent_type`) | `model` | `effort` conseillé |
 |---|---|---|---|
-| Advisor (toi) | — | `fable` | — |
+| Advisor (toi) | — | `fable` | `low` |
 | PO fonctionnel | `dev-team:po-fonctionnel` | `opus` | `high` |
-| Développeur | `dev-team:developpeur` | `sonnet` | `medium` (`high` pour une tâche délicate) |
+| Développeur | `dev-team:developpeur` | `sonnet` | `low` (escalade ci-dessous) |
+| Tests : lancer tests, lint/typage et build (P1 à P3) et rendre les sorties brutes | `general-purpose` | `haiku` | `low` |
 | Exploration / recherche dans le code | `Explore` | `haiku` ou `sonnet` | `low` à `medium` |
-| Revue indépendante, sécurité, architecture, simplification | `general-purpose` ou `Plan` | `opus` | `high` |
+| Revue indépendante (relecteur), sécurité, architecture, simplification | `general-purpose` ou `Plan` | `opus` | `medium` |
 | Tâches mécaniques (renommages, migrations répétitives, doc) | `general-purpose` | `haiku` ou `sonnet` | `low` |
 
 Repères :
@@ -51,6 +53,7 @@ Repères :
 - Découpe une grosse implémentation en **parties** indépendantes confiées à plusieurs développeurs lancés **en parallèle** (ce groupe forme un **lot**) ; découpe pour qu'un agent tienne dans ses 80 tours d'agent.
 - **Arbre de décision pour les agents qui écrivent** (détail : `${CLAUDE_SKILL_DIR}/checklists/commits-et-isolation.md`) : (a) le dépôt a des hooks de commit **ou n'a aucun commit** : arbre courant, parties sur fichiers disjoints, l'advisor commite pour chacun ; (b) pas de hooks et parties parallèles qui écrivent : worktree natif (`isolation: "worktree"`) ; (c) un seul développeur ou parties séquentielles : arbre courant.
 - Les développeurs, et tout sous-agent de tâche mécanique qui modifie du code, ne lancent ni la suite de tests, ni le lint/typage, ni le build globaux : la vérification se fait par lot, par toi. Ils signent leur code par leurs commits.
+- P1 à P3 (tests, lint/typage, build) peuvent être lancés par l'agent Tests (`haiku`, `low`) : il exécute les commandes exactes que tu lui donnes, sans rien modifier, et rend les sorties brutes ; tu les lis et c'est toi qui décides OK ou KO.
 - Chaque brief se suffit à lui-même : l'agent ne voit pas cette conversation. Il contient l'environnement, l'inventaire et les règles de communication. Le PO n'a pas de shell : donne-lui les captures en fichiers (chemins à lire) et les constats par écrit.
 - Ne refais pas toi-même le travail délégué ; vérifie-le.
 - Les autres skills, plugins et outils (revue, sécurité, navigateurs, Figma, Notion, Drive, Monitor, SendMessage…) sont décrits dans `${CLAUDE_SKILL_DIR}/references/outils.md`. Cherche un outil absent de ta liste avec `ToolSearch`.

@@ -26,7 +26,7 @@ Règle générale : un outil absent n'est jamais bloquant. On applique le repli 
 
 ### Simplification (le skill `simplify` est interdit dans /dev)
 - Le skill `simplify` applique lui-même ses correctifs : il contourne la signature par commits et l'attribution. **Ne l'appelle pas.**
-- À la place, optionnel, avant la passe finale : un relecteur « simplification » (sous-agent `general-purpose`, `opus`, `high`) lit le diff `<base>..HEAD` sans rien modifier et rend une liste de constats (fichier, ligne, simplification proposée).
+- À la place, optionnel, avant la passe finale : un relecteur « simplification » (sous-agent `general-purpose`, `opus`, `medium`) lit le diff `<base>..HEAD` sans rien modifier et rend une liste de constats (fichier, ligne, simplification proposée).
 - Les constats retenus deviennent des briefs de correction aux développeurs (signature, arbre courant).
 
 ### Outil `advisor`
@@ -36,7 +36,7 @@ Règle générale : un outil absent n'est jamais bloquant. On applique le repli 
 Le skill n'est pas appelable, mais sa méthode l'est. Elle sert pour un changement important, avant de coder.
 1. **Carte du terrain d'abord** (lecture seule) : fichiers touchés, rôle de chacun en une ligne, flux concernés (qui appelle quoi), ce qui pourrait casser ailleurs.
 2. **Plan** : changements fichier par fichier, ordre, vérifications prévues, hypothèses. Garde-le dans le fichier d'état ou dans le dossier de travail pour le transmettre tel quel.
-3. **Critique par des regards neufs** : lance les sous-agents `general-purpose` (`opus`, `high`) sans contexte, **en parallèle**, dans un seul message.
+3. **Critique par des regards neufs** : lance les sous-agents `general-purpose` (`opus`, `medium`) sans contexte, **en parallèle**, dans un seul message.
    - **3 critiques** si le changement touche plus de 5 fichiers ou une partie sensible (authentification, paiement, données, sécurité) ; **2** sinon.
    - Chacun reçoit seulement la tâche, le plan, la carte et la liste des fichiers à lire. Pas l'historique de la conversation, pas ton avis sur le plan.
    - Angles distincts : A angles morts et cas limites (entrées vides, erreurs, concurrence, compatibilité) ; B ce qui casse ailleurs (appelants, tests, données stockées, configuration) ; C sécurité et secrets.

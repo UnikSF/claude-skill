@@ -2,7 +2,7 @@
 name: developpeur
 description: Développeur. Implémente sa partie des user stories fournies par le PO en respectant les conventions du dépôt, fait une vérification rapide et ciblée sur ses fichiers (sans lancer les suites globales), commite ses changements sous sa signature et rend un résumé.
 model: sonnet
-effort: medium
+effort: low
 maxTurns: 80
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
