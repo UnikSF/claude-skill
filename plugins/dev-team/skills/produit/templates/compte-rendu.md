@@ -33,7 +33,23 @@ Protocole constant : température `<T>`, modèle `<nom>`, jeux d'ancres `<5>`, n
 |---|---|
 | 1 | `<P…, P…>` |
 
-Personas ajoutés à la liste commune pour cette cible : `<ids et nombre, ou « aucun »>`. Personas retirés d'un tour (avis inutilisable) : `<ids, ou « aucun »>`.
+## Les 200 personas de la session
+Créés par cette session pour la cible, par 10 générateurs indépendants qui ne connaissaient ni le produit ni la note visée. Graine des quotas : `<graine>` ; fichier `.produit/personas.json` ; générateurs de complément : `<G11…, ou « aucun »>` ; fiches écartées à la fusion (doublon ou quota non respecté) : `<nombre>`. Résultat de `personas.py valider` : `<OK / échec et suite>`.
+
+| Dimension | Répartition (effectifs) |
+|---|---|
+| Âge (par décennie) | `<20-29 : n · 30-39 : n …>` |
+| Genre | `<femme : n · homme : n · non binaire : n>` |
+| Pays | `<France : n · …>` |
+| Ville | `<grande ville : n · ville moyenne : n · rural : n>` |
+| Revenu | `<faible : n · moyen : n · élevé : n>` |
+| Aisance numérique | `<faible : n · moyenne : n · forte : n>` |
+| Tempérament | `<bavard : n · …>` |
+| Attitude d'achat | `<économe : n · …>` |
+| Profils critiques, méfiants, sceptiques ou exigeants | `<n>` sur 200 (minimum 60) |
+| Besoin d'accessibilité | `<n>` sur 200 (environ 10 %) |
+
+Personas retirés d'un tour (avis inutilisable) : `<ids, ou « aucun »>`.
 
 ## Principaux retours
 `<problèmes classés par fréquence et gravité, avec fréquence sur les 20 avis et une citation courte chacun ; ce que les personas ont aimé>`

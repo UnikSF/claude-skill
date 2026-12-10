@@ -25,9 +25,11 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 
 ## Cible et protocole (figés)
 - Produit et où le voir : `<lien, dépôt, fichiers, captures ; dossier montré aux personas : .produit/produit/>`
-- Cible d'utilisateurs : `<description>` ; critères de filtre (`.produit/filtre.json`) : `<tranches d'âge, pays, profils, mots-clés…>`
+- Cible d'utilisateurs : `<description>` ; fichier de cible `.produit/cible.json` (description sans le produit ; poids éventuels de répartition)
 - Note cible : `<N>/10` · Température T : `<0.2>` · Modèle d'embedding : `<nom>` · Ancres : `scripts/ancres.json`
-- Commande Python : `<py | python3>` · Fichier de personas : `<chemin du fichier commun>` (taille de la cible : `<k>` ; personas ajoutés : `<ids, ou aucun>`)
+- Commande Python : `<py | python3>`
+- Personas de la session (créés par cette session, jamais partagés) : fichier `.produit/personas.json` ; graine des quotas `<graine>` ; quotas `.produit/personas-quotas/` ; fichiers des générateurs `.produit/personas-brut/` ; compléments : `<G11…, ou aucun>` ; `valider` : `<OK>`
+- Répartition des 200 personas (sortie de `personas.py valider`) : `<âge, genre, pays, ville, revenu, aisance, tempérament, attitude, critiques n/200, accessibilité n/200>`
 - Périmètre modifiable : `<…>` · Interdits : `<…>` · Livraison : `<…>`
 
 ## Budget

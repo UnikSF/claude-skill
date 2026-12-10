@@ -2,13 +2,17 @@
 """Tirage au sort de personas pour un tour d'enquête.
 
 Usage :
-    py tirage.py --personas personas.json --filtre filtre.json --n 20 \
-                 --precedent tour-1.json --max-repris 0.3 --graine 123 \
-                 --sortie tour-2.json
+    py tirage.py --personas .produit/personas.json --n 20 \
+                 --precedent .produit/tour-1/tirage.json --max-repris 0.3 \
+                 --graine 123 --sortie .produit/tour-2/tirage.json
     py tirage.py --personas personas.json --filtre filtre.json --compter
 
+Les personas d'une session /produit sont créés pour la cible (scripts/personas.py) :
+ils sont donc tous dans la cible et le filtre est facultatif. Il reste utile pour
+restreindre un fichier de personas plus large.
+
 Règles :
-- le filtre sélectionne la cible (voir ci-dessous) ;
+- le filtre (facultatif) restreint la cible (voir ci-dessous) ; absent : tous les personas ;
 - le tirage est déterministe pour une graine donnée ;
 - au plus floor(n * max_repris) personas du tour précédent sont repris
   (plafond strict, appliqué ici) ; les nouveaux personas passent d'abord ;
@@ -171,7 +175,7 @@ def lire_precedent(chemin):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description="Tire des personas au hasard dans la cible, avec plafond de repris.")
-    p.add_argument("--personas", required=True, help="fichier personas.json")
+    p.add_argument("--personas", required=True, help="fichier des personas de la session (.produit/personas.json)")
     p.add_argument("--filtre", help="fichier JSON du filtre de cible (absent : tous)")
     p.add_argument("--n", type=int, default=20, help="nombre de personas à tirer (défaut 20)")
     p.add_argument("--precedent", help="fichier JSON du tour précédent (champ ids)")

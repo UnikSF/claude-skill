@@ -43,7 +43,8 @@ Une entrée par échec de ce développeur :
 Pour chaque échec ci-dessus qui est un **bug** (trouvé en revue, en recette, en vérification réelle, par un contre-exemple d'invariant, ou signalé par l'utilisateur) : `<bug : symptôme, reproduction, source>`.
 - Écris un test **dédié, nommé d'après le bug**, qui **échoue sans ta correction**, par un **échec d'assertion qui montre le symptôme** (pas une erreur d'import ou de compilation) : lance-le (rouge, sortie brute), corrige, relance (vert, sortie brute). Ces deux lancements s'ajoutent à ta vérification ciblée. Rouge impossible : explique-le et donne le contrôle le plus proche (test d'intégration, script reproductible). Framework de test : `<commande, ou « aucun : script de vérification reproductible »>`.
 - Dérogation limitée : seulement pour une régression **introduite pendant ce `/dev`**, détectée en P1 par un test existant qui n'était pas rouge à l'état initial et que ta correction ne modifie pas : cite ce test au lieu d'en écrire un. Jamais pour un bug trouvé en P4, P5, P6, par un invariant ou signalé par l'utilisateur. Les corrections de P2 (lint) et de P3 (build) n'exigent pas de test.
-- Contre-exemple d'invariant : `<ID, énoncé, contre-exemple>` — corrige et teste (commit séparé, jamais dans un commit de réduction), ou, si le comportement est voulu, reformule l'invariant et dis pourquoi.
+- Contre-exemple d'invariant : `<ID, énoncé, contre-exemple>` — corrige et teste (commit séparé, jamais dans un commit de réduction), ou, si le comportement est voulu, reformule l'invariant et dis pourquoi. « Hors demande » (statut `contre-exemple signalé non corrigé (hors demande)`) = code non touché par la demande **et** aucun critère d'acceptation ni élément de l'inventaire n'en dépend ; sinon c'est un bug à corriger avec son test.
+- Correction d'un échec causé par la réduction : tu n'es jamais escaladé ; tu as **une seule** tentative, sinon l'advisor annule la réduction (revert).
 - Aucun bug dans cette correction : « aucun ».
 
 ## Sorties brutes
@@ -68,5 +69,5 @@ Pour chaque échec ci-dessus qui est un **bug** (trouvé en revue, en recette, e
 1. Cause réelle identifiée.
 2. Fichiers modifiés (chemin + rôle) et SHA de tes commits.
 3. La vérification ciblée lancée, avec sa sortie brute (extrait) et son résultat réel.
-4. **Bugs → tests** : bug → test dédié (nom, fichier), sortie brute rouge sans la correction, sortie brute verte avec (ou pourquoi le rouge est impossible) ; invariants concernés : ID → statut.
+4. **Bugs → tests** : bug → test dédié (nom, fichier), sortie brute rouge sans la correction, sortie brute verte avec (ou pourquoi le rouge est impossible) ; invariants concernés : ID → statut (prouvé / contre-exemple / contre-exemple signalé non corrigé (hors demande) / reformulé).
 5. Tests instables ou échecs préexistants rencontrés ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.

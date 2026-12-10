@@ -44,6 +44,11 @@ Rien n'est écrit à l'utilisateur pendant cette phase. Les constats servent aux
 - [ ] **Méthode de vérification réelle** (P6) : où et comment l'utilisateur verra le résultat (app lancée, navigateur, Studio, URL de production, NAS), avec quels outils, et quelles données réelles lire en lecture seule pour contrôler les hypothèses des tests.
 - [ ] Si un environnement exécutable existe mais qu'un outil manque (aucun navigateur, Studio non pilotable) : prépare la question de phase 1 « accepter le statut non vérifiable faute d'outil pour P6 ? ». Sans accord explicite, ce cas donne NON VERT.
 
+## 5 bis. Sous-sessions et dépendances en worktree
+- [ ] **Outils de sous-session** (`references/sous-sessions.md`) : cherche-les avec `ToolSearch` : desktop `mcp__ccd_session__start_session`, `mcp__ccd_session_mgmt__list_sessions`, `get_session`, `list_events`, `set_session_model`, `set_session_effort`, `SendMessage` ; cloud `mcp__claude-code-remote__create_session`, `send_message`, `list_events`, `get_session`. Note dans le fichier d'état ceux qui existent ; aucun : tout en sous-agents. Relève l'usage (`get_usage`) : plafond de 6 sous-sessions simultanées.
+- [ ] **Plan de sous-sessions** : domaines pressentis (un par domaine ou gros lot ; petits lots : sous-agents), à annoncer dans le message de phase 1 pour que leur lancement suive directement les réponses. Registre `.dev-team/sessions.md` (modèle `templates/sessions.md`), exclu comme l'état.
+- [ ] **Installation hors ligne des dépendances** pour les worktrees (agents natifs et sessions) : trouve la commande qui marche sans réseau (`npm ci --prefer-offline`, `uv sync`, `pip install -r <fichier>` depuis le cache, etc.), teste-la si possible et note-la dans le fichier d'état et dans le bloc « Environnement » des briefs. Aucune commande fiable : le développeur écrit ses tests sans les lancer et la preuve rouge/vert vient de l'arbre intégré (`checklists/parallelisme.md` § 2).
+
 ## 6. Actions à pré-autoriser (liste pour la phase 1)
 Le classifieur de permissions bloque sinon en cours de route. Dresse la liste de ce qui sera nécessaire, parmi :
 - fusion, déploiement (le push de la branche et la MR sont couverts par l'option de livraison « MR + vérification réelle ») ;

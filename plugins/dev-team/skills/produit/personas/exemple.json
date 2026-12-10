@@ -1,0 +1,110 @@
+[
+  {
+    "id": "P001",
+    "prenom": "Thomas",
+    "age": 18,
+    "genre": "homme",
+    "pays": "France",
+    "region": "Pays de la Loire",
+    "ville_type": "grande ville",
+    "metier": "Étudiant en première année CESI école d'ingénieurs",
+    "revenu": "faible",
+    "foyer": "Colocation à trois",
+    "aisance_numerique": "forte",
+    "appareils": [
+      "smartphone",
+      "console de jeux",
+      "PC"
+    ],
+    "centres_interet": [
+      "sport",
+      "alternance et stages",
+      "bons plans"
+    ],
+    "valeurs": [
+      "entraide",
+      "efficacité"
+    ],
+    "frustrations": [
+      "budget serré",
+      "interfaces peu claires"
+    ],
+    "attitude_achat": "fidèle",
+    "temperament": "critique",
+    "langue": "français",
+    "accessibilite": "",
+    "contexte": "Cherche une alternance, code le soir et surveille chaque dépense."
+  },
+  {
+    "id": "P002",
+    "prenom": "Jérôme",
+    "age": 45,
+    "genre": "homme",
+    "pays": "France",
+    "region": "Pays de la Loire",
+    "ville_type": "ville moyenne",
+    "metier": "Gérant d'un garage",
+    "revenu": "élevé",
+    "foyer": "Marié, deux enfants",
+    "aisance_numerique": "moyenne",
+    "appareils": [
+      "smartphone",
+      "ordinateur portable",
+      "télévision connectée"
+    ],
+    "centres_interet": [
+      "vie locale",
+      "cuisine",
+      "réseaux sociaux"
+    ],
+    "valeurs": [
+      "réputation",
+      "service au client"
+    ],
+    "frustrations": [
+      "commissions",
+      "concurrence des grandes enseignes"
+    ],
+    "attitude_achat": "comparateur",
+    "temperament": "bienveillant",
+    "langue": "français",
+    "accessibilite": "fatigue visuelle importante",
+    "contexte": "Perd beaucoup de temps avec la paperasse et ne croit pas aux promesses de gain de temps. Sa fatigue visuelle l'oblige à agrandir les textes en fin de journée."
+  },
+  {
+    "id": "P003",
+    "prenom": "Lola",
+    "age": 23,
+    "genre": "femme",
+    "pays": "Belgique",
+    "region": "Bruxelles",
+    "ville_type": "grande ville",
+    "metier": "Étudiante en communication",
+    "revenu": "faible",
+    "foyer": "Kot partagé",
+    "aisance_numerique": "forte",
+    "appareils": [
+      "smartphone récent",
+      "ordinateur portable",
+      "écouteurs sans fil"
+    ],
+    "centres_interet": [
+      "projets associatifs",
+      "musique",
+      "séries"
+    ],
+    "valeurs": [
+      "efficacité",
+      "indépendance"
+    ],
+    "frustrations": [
+      "budget serré",
+      "interfaces peu claires"
+    ],
+    "attitude_achat": "sceptique",
+    "temperament": "pressé",
+    "langue": "français",
+    "accessibilite": "",
+    "contexte": "Gère un compte Instagram associatif et compare les offres de téléphonie."
+  }
+]

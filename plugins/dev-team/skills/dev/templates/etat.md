@@ -15,6 +15,7 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 
 ## Consignes permanentes (rappel, à relire après chaque compaction)
 - Parallélisme maximal, sans retirer de vérification : tout ce qui est indépendant part dans un même message, en arrière-plan (8 agents simultanés au plus, usage relevé avant chaque vague) ; jamais de `sleep` dans la conversation de l'advisor ; attente de CI ou de serveur : `subscribe_pr_activity` (GitHub), sinon `Monitor` avec une boucle `until` (60 s au moins, état terminal, délai maximal), à défaut Bash `run_in_background` avec `timeout` ; préparer le lot suivant pendant la vérification (`checklists/parallelisme.md`).
+- Sous-sessions (`references/sous-sessions.md`) : une sous-session ne se lance que pendant un tour déclenché par un message de l'utilisateur ; toutes celles prévues partent dans le tour qui suit les réponses de phase 1 ; ensuite `SendMessage` ou sous-agents ; rapport lu sur disque et vérifié avant d'annoncer ; jamais d'attente active ; 6 sessions simultanées au plus.
 - Chaque `/dev` : un lot de réduction (−50 % de lignes de la zone, comportement identique), un test de non-régression dédié par bug corrigé, les invariants implicites prouvés ou contredits (`checklists/qualite.md`).
 
 ## Demande
@@ -39,15 +40,17 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 ## Invariants, réduction et bugs → tests
 - Inventaire des invariants : `.dev-team/invariants.md` (modèle `templates/invariants.md`, exclu comme ce fichier, jamais commité). Récapitulatif : `<p>` prouvés · `<c>` contre-exemples · `<r>` reformulés · `<a>` à prouver.
 - Zone (code touché et dépendances directes) : `<fichiers>` — framework de test : `<commande | aucun (proposition faite en phase 1, réponse : …)>` ; outil de test de propriété : `<outil | aucun>`.
-- Réduction : SHA avant le lot de réduction (littéral) `<sha>` ; lignes avant par fichier `<fichier : n>` ; état `<à faire / en cours / vérifiée>`.
+- Attribution des invariants aux parties : `<INV-xx → partie ; sans partie : non traité (hors fichiers modifiés)>`.
+- Réduction : SHA avant le lot de réduction (littéral) `<sha>` ; lignes à `<base>` et avant réduction par fichier `<fichier : n / n>` ; cible `0,5 × base + ajouté = <n>` (base vide : pas d'objectif chiffré) ; état `<à faire / en cours / vérifiée>`.
 - Bugs corrigés → tests : `<bug → test (nom, fichier), rouge avant / vert après ; ajouté au fil des corrections>`.
 
 ## Plan, lots et tours de vérification
 - Lots : `<lot 1 : parties (petites, fichiers disjoints, lancées ensemble en parallèle) ; lot de réduction : zone, parties ; lot 2 : …>` (aucun plafond de lots ; condition : tours restants ≥ lots restants + 1)
 - Préparation du lot suivant pendant la vérification en cours : `<briefs prêts, exploration faite, aucun développeur lancé avant la vérification>`
 - Agents lancés en arrière-plan (jamais de `sleep` dans la conversation de l'advisor) : voir « Agents en cours »
-- Réduction (facultative, sacrifiable) : `<lancée au tour n | non faite : budget de tours | annulée : raison>`
-- Arbre de décision retenu : `<cas 1 hooks | cas 2 worktree natif | cas 3 arbre courant>`
+- Réduction (facultative, sacrifiable ; démarre s'il reste au moins 2 tours non utilisés et si le coût estimé tient dans la marge d'usage) : `<lancée au tour n | non faite : budget de tours | non faite : budget d'usage | annulée : raison>`
+- Arbre de décision retenu : `<cas 1 hooks | cas 2 worktree natif | cas 3 arbre courant>` — installation hors ligne des dépendances en worktree : `<commande notée en phase 0 | aucune>`
+- Sous-sessions : outils détectés `<liste | aucun : tout en sous-agents>` ; registre `.dev-team/sessions.md` (modèle `templates/sessions.md`, règles `references/sous-sessions.md`) ; lancées dans le tour qui suit les réponses de phase 1 : `<oui | non>`.
 - SHA de base du lot en cours (littéral) : `<sha>`
 - Tour de vérification : `<n>`/5 — dernière vérification : `<portes, résultat>`
 
@@ -55,6 +58,8 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 | Agent | Identifiant | Rôle, lot, partie | État (en cours / rendu / arrêté par la limite de tours d'agent) | Branche ou worktree |
 |---|---|---|---|---|
 | `<nom>` | `<id>` | `<…>` | `<…>` | `<dev-team/L1-api>` |
+
+Les sous-sessions sont dans `.dev-team/sessions.md` (identifiants, rapports, état) : sur une reprise, relire ce registre avec `list_sessions {linked: true}`, `get_session` et `list_events`.
 
 Un agent arrêté (limite de tours d'agent comprise) est repris avec `SendMessage` (charger l'outil par `ToolSearch select:SendMessage`), **avant** le nettoyage de son worktree. Après un redémarrage, si `SendMessage` échoue, relance depuis l'état noté. Une correction après vérification se fait toujours dans l'arbre courant, par un nouveau brief de correction.
 
