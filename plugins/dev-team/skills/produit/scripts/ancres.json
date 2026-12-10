@@ -1,79 +1,64 @@
 {
-  "description": "Jeux de 10 phrases d'ancrage, de la note 1 (rejet total) à la note 10 (enthousiasme, j'achète ou je recommande sans hésiter). Chaque jeu est indépendant ; ssr.py moyenne les PMF des jeux.",
+  "description": "Jeux de 5 phrases d'ancrage (échelle de Likert à 5 niveaux, comme dans Maier et al. 2025), du rejet total à l'enthousiasme maximal. ssr.py les place sur 1 ; 3,25 ; 5,5 ; 7,75 ; 10, moyenne les PMF des jeux, puis applique la correspondance de calibration.json. Toute modification des ancres invalide calibration.json (empreinte) : recalibrer avec ssr.py --calibrer corpus-calibration. Choix des 5 niveaux plutôt que 10 : mesuré (voir references/ssr.md).",
   "jeux": [
     {
-      "nom": "ressenti-general",
+      "nom": "ressenti",
       "phrases": [
-        "C'est nul, je déteste, je n'utiliserai jamais ça et je ne le conseillerais à personne.",
-        "C'est vraiment mauvais, ça m'énerve, je laisse tomber tout de suite.",
-        "Je suis déçu : trop de défauts, ça ne répond pas à mon besoin et je ne reviendrai pas.",
-        "Ça ne m'a pas convaincu, il y a plus de problèmes que de bonnes choses, je ne paierais pas.",
-        "Bof, c'est moyen et sans intérêt particulier, je n'ai pas vraiment envie de l'utiliser.",
-        "C'est correct sans plus : quelques bons points, mais des défauts qui me freinent.",
-        "C'est plutôt bien, ça fait le travail, mais je ne suis pas encore sûr de l'adopter.",
-        "J'aime bien : c'est utile et agréable, je pourrais payer si le prix est correct.",
-        "C'est très bien fait, j'en suis content, je vais l'utiliser et en parler autour de moi.",
-        "C'est génial, exactement ce que je cherchais, je l'adopte et je le recommande sans hésiter."
+        "Je déteste ce produit : il est mauvais sur tous les plans et je le rejette complètement.",
+        "Je trouve ce produit plutôt mauvais : les défauts l'emportent nettement sur les qualités.",
+        "Ce produit me laisse indifférent : il n'est ni bon ni mauvais, je n'ai pas d'avis tranché.",
+        "Je trouve ce produit plutôt bon : les qualités l'emportent, même s'il reste des points à améliorer.",
+        "J'adore ce produit : il est excellent sur tous les plans et il m'enthousiasme pleinement."
       ]
     },
     {
-      "nom": "achat-recommandation",
+      "nom": "intention",
       "phrases": [
-        "Je ne l'achèterais pour rien au monde, et je préviendrais mes amis de l'éviter.",
-        "Je ne l'achèterais jamais : le produit est mauvais et ne vaut absolument pas son prix.",
-        "Je ne l'achèterais pas, il manque trop de choses importantes et la confiance n'y est pas.",
-        "J'hésite beaucoup mais je penche pour ne pas acheter, d'autres options me paraissent meilleures.",
-        "Je ne suis ni pour ni contre, je n'achèterais pas maintenant et je ne le recommande pas.",
-        "Je regarderais peut-être plus tard, je veux d'abord comparer avec d'autres offres.",
-        "Je suis intéressé : je testerais volontiers, mais je ne suis pas prêt à payer tout de suite.",
-        "Je l'achèterais probablement, il me plaît, et je pourrais le conseiller à un proche.",
-        "Je l'achète, je suis satisfait du rapport qualité prix et je le recommande à mes proches.",
-        "Je l'achète les yeux fermés et je le recommande à tout le monde, c'est une évidence."
+        "Il est certain que je ne m'en servirai jamais et que je ne paierai rien pour ça.",
+        "Il est peu probable que je m'en serve ou que je paie pour ça.",
+        "Je ne sais pas encore si je m'en servirai ou si je paierai pour ça.",
+        "Il est probable que je m'en serve et que je paie pour ça.",
+        "Il est certain que je vais m'en servir régulièrement et je suis prêt à payer pour ça dès maintenant."
       ]
     },
     {
-      "nom": "experience-utilisation",
+      "nom": "recommandation",
       "phrases": [
-        "Une expérience catastrophique : tout est confus, frustrant, et j'ai tout fermé en colère.",
-        "Une très mauvaise expérience : je n'ai rien compris, j'ai perdu mon temps et je suis parti.",
-        "Une expérience décevante : plusieurs choses ne fonctionnent pas comme je l'attendais.",
-        "Une expérience pénible dans l'ensemble, avec un ou deux points positifs seulement.",
-        "Une expérience banale, ni agréable ni désagréable, qui ne m'a laissé aucun souvenir.",
-        "Une expérience acceptable : ça marche, mais j'ai buté sur des détails agaçants.",
-        "Une bonne expérience globale : simple à comprendre, avec encore quelques points à améliorer.",
-        "Une très bonne expérience : fluide, claire et plaisante, je reviendrais avec plaisir.",
-        "Une excellente expérience : tout est limpide, soigné, et j'ai pris plaisir à l'utiliser.",
-        "Une expérience exceptionnelle : parfaite de bout en bout, je n'ai rien à redire et je veux y revenir tous les jours."
+        "Je déconseille vivement à tout le monde de s'en approcher.",
+        "Je le déconseillerais plutôt à mes proches.",
+        "Je le conseillerais à certains et le déconseillerais à d'autres, selon leurs besoins.",
+        "Je le conseillerais volontiers à mes proches.",
+        "Je le conseille avec enthousiasme à absolument tout le monde."
       ]
     },
     {
-      "nom": "avis-court",
+      "nom": "experience",
       "phrases": [
-        "Horrible. Je déteste. À fuir.",
-        "Très mauvais. Aucune envie de revenir.",
-        "Décevant. Ça ne m'apporte rien.",
-        "Pas terrible. Je ne suis pas convaincu.",
-        "Passable. Sans plus. Ça m'est indifférent.",
-        "Correct. Il y a du bon et du moins bon.",
-        "Plutôt bien. Je garde ça en tête.",
-        "Très bien. Ça me plaît vraiment.",
-        "Excellent. Je suis conquis.",
-        "Parfait. Un coup de cœur absolu, je recommande à tous !"
+        "Mon expérience a été très mauvaise, pénible et frustrante du début à la fin.",
+        "Mon expérience a été plutôt mauvaise, avec plus de soucis que de satisfactions.",
+        "Mon expérience a été moyenne, ni agréable ni désagréable.",
+        "Mon expérience a été plutôt bonne, agréable malgré quelques petits défauts.",
+        "Mon expérience a été excellente, un vrai plaisir du début à la fin."
       ]
     },
     {
-      "nom": "confiance-valeur",
+      "nom": "attentes",
       "phrases": [
-        "Je ne fais aucune confiance à ça, c'est du vent et ça ne m'apporte aucune valeur.",
-        "Je n'y vois aucune valeur, ça me semble inutile et mal pensé du début à la fin.",
-        "La valeur est faible : ça promet beaucoup mais ne tient presque rien.",
-        "Je doute de l'intérêt : le bénéfice est flou et je n'y reviendrais pas spontanément.",
-        "Je ne sais pas trop quoi en penser : l'intérêt est limité et le doute reste entier.",
-        "Il y a une vraie idée, mais je veux plus de preuves avant de lui faire confiance.",
-        "Je vois bien la valeur pour moi, avec quelques réserves qui me retiennent encore.",
-        "Je lui fais confiance : il apporte de la valeur à mon quotidien et je compte m'en servir.",
-        "Il m'apporte une grande valeur, je lui fais pleinement confiance et je suis prêt à payer.",
-        "Il change vraiment les choses pour moi, une confiance totale : je le défends devant tout le monde."
+        "C'est très loin de mes attentes, une déception totale.",
+        "C'est en dessous de mes attentes, je suis déçu.",
+        "Ça correspond à peu près à ce que j'attendais, sans plus.",
+        "C'est au-dessus de mes attentes, je suis satisfait.",
+        "Ça dépasse de loin toutes mes attentes, je suis ravi."
+      ]
+    },
+    {
+      "nom": "court",
+      "phrases": [
+        "Très mauvais.",
+        "Plutôt mauvais.",
+        "Moyen.",
+        "Plutôt bon.",
+        "Excellent."
       ]
     }
   ]

@@ -1,0 +1,422 @@
+{
+ "description": "Corpus de référence pour calibrer ssr.py. Avis fictifs en français écrits à la main, indépendants de tout produit testé par /produit. 'niveau' = note attendue sur 10 (1 = rejet total, 10 = enthousiasme maximal). 'neutre' et 'hors-sujet' : note attendue entre 4,5 et 6. 'sarcastique' : avis négatif ironique, note attendue <= 4.",
+ "version": 1,
+ "avis": {
+  "avis-001.md": {
+   "categorie": "avis",
+   "niveau": 6,
+   "theme": "autopartage"
+  },
+  "avis-002.md": {
+   "categorie": "avis",
+   "niveau": 4,
+   "theme": "vidéo de vulgarisation"
+  },
+  "avis-003.md": {
+   "categorie": "avis",
+   "niveau": 2,
+   "theme": "vidéo de cuisine"
+  },
+  "avis-004.md": {
+   "categorie": "avis",
+   "niveau": 1,
+   "theme": "application bancaire"
+  },
+  "avis-005.md": {
+   "categorie": "avis",
+   "niveau": 2,
+   "theme": "covoiturage"
+  },
+  "avis-006.md": {
+   "categorie": "avis",
+   "niveau": 7,
+   "theme": "jeu d'aventure console"
+  },
+  "avis-007.md": {
+   "categorie": "avis",
+   "niveau": 7,
+   "theme": "site de chaussures"
+  },
+  "avis-008.md": {
+   "categorie": "avis",
+   "niveau": 1,
+   "theme": "boutique de vêtements en ligne"
+  },
+  "avis-009.md": {
+   "categorie": "avis",
+   "niveau": 4,
+   "theme": "visioconférence"
+  },
+  "avis-010.md": {
+   "categorie": "avis",
+   "niveau": 2,
+   "theme": "logiciel de facturation"
+  },
+  "avis-011.md": {
+   "categorie": "sarcastique",
+   "niveau": 2,
+   "attendu_max": 4.0,
+   "theme": "jeu en ligne"
+  },
+  "avis-012.md": {
+   "categorie": "hors-sujet",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "souvenir familial"
+  },
+  "avis-013.md": {
+   "categorie": "neutre",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "jeu à peine essayé"
+  },
+  "avis-014.md": {
+   "categorie": "sarcastique",
+   "niveau": 1,
+   "attendu_max": 4.0,
+   "theme": "colis"
+  },
+  "avis-015.md": {
+   "categorie": "avis",
+   "niveau": 10,
+   "theme": "documentaire"
+  },
+  "avis-016.md": {
+   "categorie": "avis",
+   "niveau": 9,
+   "theme": "jeu indépendant"
+  },
+  "avis-017.md": {
+   "categorie": "sarcastique",
+   "niveau": 3,
+   "attendu_max": 4.0,
+   "theme": "émission de télévision"
+  },
+  "avis-018.md": {
+   "categorie": "sarcastique",
+   "niveau": 1,
+   "attendu_max": 4.0,
+   "theme": "compagnie aérienne"
+  },
+  "avis-019.md": {
+   "categorie": "hors-sujet",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "journée ordinaire"
+  },
+  "avis-020.md": {
+   "categorie": "neutre",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "questions sur une offre"
+  },
+  "avis-021.md": {
+   "categorie": "sarcastique",
+   "niveau": 2,
+   "attendu_max": 4.0,
+   "theme": "appli de listes"
+  },
+  "avis-022.md": {
+   "categorie": "neutre",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "description d'un service"
+  },
+  "avis-023.md": {
+   "categorie": "avis",
+   "niveau": 10,
+   "theme": "jeu mobile"
+  },
+  "avis-024.md": {
+   "categorie": "hors-sujet",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "règlement intérieur"
+  },
+  "avis-025.md": {
+   "categorie": "avis",
+   "niveau": 10,
+   "theme": "box repas"
+  },
+  "avis-026.md": {
+   "categorie": "avis",
+   "niveau": 8,
+   "theme": "logiciel de montage vidéo"
+  },
+  "avis-027.md": {
+   "categorie": "avis",
+   "niveau": 2,
+   "theme": "box beauté"
+  },
+  "avis-028.md": {
+   "categorie": "avis",
+   "niveau": 2,
+   "theme": "salle de sport"
+  },
+  "avis-029.md": {
+   "categorie": "avis",
+   "niveau": 9,
+   "theme": "chaîne de cuisine"
+  },
+  "avis-030.md": {
+   "categorie": "avis",
+   "niveau": 10,
+   "theme": "assurance habitation"
+  },
+  "avis-031.md": {
+   "categorie": "avis",
+   "niveau": 9,
+   "theme": "banque en ligne"
+  },
+  "avis-032.md": {
+   "categorie": "avis",
+   "niveau": 3,
+   "theme": "appli de notes"
+  },
+  "avis-033.md": {
+   "categorie": "avis",
+   "niveau": 3,
+   "theme": "jeu PC"
+  },
+  "avis-034.md": {
+   "categorie": "avis",
+   "niveau": 8,
+   "theme": "livraison de courses"
+  },
+  "avis-035.md": {
+   "categorie": "avis",
+   "niveau": 4,
+   "theme": "petites annonces"
+  },
+  "avis-036.md": {
+   "categorie": "avis",
+   "niveau": 1,
+   "theme": "jeu mobile"
+  },
+  "avis-037.md": {
+   "categorie": "avis",
+   "niveau": 5,
+   "theme": "magazine en ligne"
+  },
+  "avis-038.md": {
+   "categorie": "avis",
+   "niveau": 8,
+   "theme": "cours de programmation"
+  },
+  "avis-039.md": {
+   "categorie": "avis",
+   "niveau": 8,
+   "theme": "appli de transports"
+  },
+  "avis-040.md": {
+   "categorie": "avis",
+   "niveau": 5,
+   "theme": "vélos en libre-service"
+  },
+  "avis-041.md": {
+   "categorie": "avis",
+   "niveau": 3,
+   "theme": "prise de rendez-vous médical"
+  },
+  "avis-042.md": {
+   "categorie": "avis",
+   "niveau": 5,
+   "theme": "documentaire"
+  },
+  "avis-043.md": {
+   "categorie": "avis",
+   "niveau": 4,
+   "theme": "forfait mobile"
+  },
+  "avis-044.md": {
+   "categorie": "avis",
+   "niveau": 8,
+   "theme": "location de vacances"
+  },
+  "avis-045.md": {
+   "categorie": "avis",
+   "niveau": 10,
+   "theme": "logiciel de cabinet médical"
+  },
+  "avis-046.md": {
+   "categorie": "avis",
+   "niveau": 9,
+   "theme": "livres audio"
+  },
+  "avis-047.md": {
+   "categorie": "avis",
+   "niveau": 1,
+   "theme": "appli de méditation"
+  },
+  "avis-048.md": {
+   "categorie": "avis",
+   "niveau": 6,
+   "theme": "appli de course à pied"
+  },
+  "avis-049.md": {
+   "categorie": "avis",
+   "niveau": 5,
+   "theme": "appli météo"
+  },
+  "avis-050.md": {
+   "categorie": "neutre",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "résumé d'une vidéo"
+  },
+  "avis-051.md": {
+   "categorie": "avis",
+   "niveau": 2,
+   "theme": "podcast"
+  },
+  "avis-052.md": {
+   "categorie": "avis",
+   "niveau": 5,
+   "theme": "panier de légumes"
+  },
+  "avis-053.md": {
+   "categorie": "avis",
+   "niveau": 3,
+   "theme": "offre fibre"
+  },
+  "avis-054.md": {
+   "categorie": "avis",
+   "niveau": 1,
+   "theme": "livraison de repas"
+  },
+  "avis-055.md": {
+   "categorie": "avis",
+   "niveau": 7,
+   "theme": "vidéo de formation tableur"
+  },
+  "avis-056.md": {
+   "categorie": "avis",
+   "niveau": 10,
+   "theme": "appli de japonais"
+  },
+  "avis-057.md": {
+   "categorie": "avis",
+   "niveau": 6,
+   "theme": "gestion de projet"
+  },
+  "avis-058.md": {
+   "categorie": "avis",
+   "niveau": 6,
+   "theme": "cours de yoga en ligne"
+  },
+  "avis-059.md": {
+   "categorie": "avis",
+   "niveau": 1,
+   "theme": "formation en ligne"
+  },
+  "avis-060.md": {
+   "categorie": "hors-sujet",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "jardinage"
+  },
+  "avis-061.md": {
+   "categorie": "avis",
+   "niveau": 9,
+   "theme": "réparation de téléphone"
+  },
+  "avis-062.md": {
+   "categorie": "avis",
+   "niveau": 6,
+   "theme": "jeu de réflexion mobile"
+  },
+  "avis-063.md": {
+   "categorie": "avis",
+   "niveau": 5,
+   "theme": "logiciel de retouche photo"
+  },
+  "avis-064.md": {
+   "categorie": "avis",
+   "niveau": 4,
+   "theme": "jeu de société"
+  },
+  "avis-065.md": {
+   "categorie": "avis",
+   "niveau": 3,
+   "theme": "appli de langues"
+  },
+  "avis-066.md": {
+   "categorie": "avis",
+   "niveau": 8,
+   "theme": "jeu coopératif"
+  },
+  "avis-067.md": {
+   "categorie": "avis",
+   "niveau": 3,
+   "theme": "réservation de restaurants"
+  },
+  "avis-068.md": {
+   "categorie": "avis",
+   "niveau": 7,
+   "theme": "appli de méditation"
+  },
+  "avis-069.md": {
+   "categorie": "avis",
+   "niveau": 7,
+   "theme": "électricité verte"
+  },
+  "avis-070.md": {
+   "categorie": "avis",
+   "niveau": 9,
+   "theme": "coworking"
+  },
+  "avis-071.md": {
+   "categorie": "avis",
+   "niveau": 4,
+   "theme": "appli de budget"
+  },
+  "avis-072.md": {
+   "categorie": "avis",
+   "niveau": 6,
+   "theme": "site de recettes"
+  },
+  "avis-073.md": {
+   "categorie": "neutre",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "description d'appli"
+  },
+  "avis-074.md": {
+   "categorie": "neutre",
+   "attendu": [
+    4.5,
+    6.0
+   ],
+   "theme": "réception d'un objet"
+  },
+  "avis-075.md": {
+   "categorie": "avis",
+   "niveau": 7,
+   "theme": "podcast d'histoire"
+  },
+  "avis-076.md": {
+   "categorie": "sarcastique",
+   "niveau": 2,
+   "attendu_max": 4.0,
+   "theme": "prise de rendez-vous"
+  }
+ }
+}

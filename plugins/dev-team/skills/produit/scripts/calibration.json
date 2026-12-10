@@ -1,0 +1,1824 @@
+{
+ "version": 1,
+ "date": "2026-12-10",
+ "modele": "intfloat/multilingual-e5-large",
+ "taille_modele_go": 2.24,
+ "prefixe": "query: ",
+ "temperature": 0.5,
+ "epsilon": 0.0,
+ "ancres": {
+  "fichier": "ancres.json",
+  "empreinte": "a4b0c96b9f724e08",
+  "jeux": [
+   "ressenti",
+   "intention",
+   "recommandation",
+   "experience",
+   "attentes",
+   "court"
+  ],
+  "niveaux": 5
+ },
+ "correspondance": {
+  "methode": "isotone",
+  "neutres_dans_ajustement": true,
+  "note_neutre": 5.5,
+  "points": [
+   [
+    2.9259,
+    1.0
+   ],
+   [
+    3.5493,
+    2.0
+   ],
+   [
+    3.6777,
+    3.0
+   ],
+   [
+    4.2248,
+    3.5
+   ],
+   [
+    5.2144,
+    5.1
+   ],
+   [
+    5.764,
+    5.1667
+   ],
+   [
+    5.87,
+    5.5
+   ],
+   [
+    6.2524,
+    6.0
+   ],
+   [
+    6.8321,
+    7.0
+   ],
+   [
+    7.2917,
+    8.0
+   ],
+   [
+    8.0037,
+    8.5
+   ],
+   [
+    8.2422,
+    9.0
+   ],
+   [
+    8.491,
+    10.0
+   ]
+  ],
+  "domaine": "note brute (espérance SSR, 1..10) -> note calibrée (1..10) ; interpolation linéaire, constante au-delà des extrémités"
+ },
+ "corpus": {
+  "dossier": "corpus-calibration",
+  "empreinte": "abc8e5822087e929",
+  "graine": 2026,
+  "apprentissage": [
+   "avis-001.md",
+   "avis-003.md",
+   "avis-005.md",
+   "avis-007.md",
+   "avis-008.md",
+   "avis-009.md",
+   "avis-010.md",
+   "avis-011.md",
+   "avis-012.md",
+   "avis-013.md",
+   "avis-017.md",
+   "avis-018.md",
+   "avis-020.md",
+   "avis-022.md",
+   "avis-023.md",
+   "avis-024.md",
+   "avis-025.md",
+   "avis-026.md",
+   "avis-029.md",
+   "avis-035.md",
+   "avis-037.md",
+   "avis-041.md",
+   "avis-044.md",
+   "avis-046.md",
+   "avis-047.md",
+   "avis-048.md",
+   "avis-049.md",
+   "avis-052.md",
+   "avis-053.md",
+   "avis-054.md",
+   "avis-056.md",
+   "avis-062.md",
+   "avis-064.md",
+   "avis-066.md",
+   "avis-067.md",
+   "avis-068.md",
+   "avis-069.md",
+   "avis-070.md"
+  ],
+  "validation": [
+   "avis-002.md",
+   "avis-004.md",
+   "avis-006.md",
+   "avis-014.md",
+   "avis-015.md",
+   "avis-016.md",
+   "avis-019.md",
+   "avis-021.md",
+   "avis-027.md",
+   "avis-028.md",
+   "avis-030.md",
+   "avis-031.md",
+   "avis-032.md",
+   "avis-033.md",
+   "avis-034.md",
+   "avis-036.md",
+   "avis-038.md",
+   "avis-039.md",
+   "avis-040.md",
+   "avis-042.md",
+   "avis-043.md",
+   "avis-045.md",
+   "avis-050.md",
+   "avis-051.md",
+   "avis-055.md",
+   "avis-057.md",
+   "avis-058.md",
+   "avis-059.md",
+   "avis-060.md",
+   "avis-061.md",
+   "avis-063.md",
+   "avis-065.md",
+   "avis-071.md",
+   "avis-072.md",
+   "avis-073.md",
+   "avis-074.md",
+   "avis-075.md",
+   "avis-076.md"
+  ]
+ },
+ "criteres_seuils": {
+  "spearman_min": 0.9,
+  "mae_max": 1.0,
+  "neutre_min": 4.5,
+  "neutre_max": 6.0,
+  "sarcastique_max": 4.0,
+  "niveau10_min": 9.3
+ },
+ "metriques_validation": {
+  "n_avis": 30,
+  "spearman": 0.962,
+  "spearman_calibre": 0.962,
+  "mae": 0.589,
+  "mae_brute": 1.006,
+  "moyenne_par_niveau": {
+   "1": 1.169,
+   "2": 2.586,
+   "3": 3.161,
+   "4": 3.54,
+   "5": 4.881,
+   "6": 6.418,
+   "7": 7.832,
+   "8": 8.228,
+   "9": 7.491,
+   "10": 9.336
+  },
+  "niveau10": 9.336,
+  "neutres": {
+   "avis-019.md": 4.548,
+   "avis-050.md": 6.03,
+   "avis-060.md": 5.539,
+   "avis-073.md": 4.975,
+   "avis-074.md": 5.321
+  },
+  "sarcastiques": {
+   "avis-014.md": 6.622,
+   "avis-021.md": 7.097,
+   "avis-076.md": 8.436
+  },
+  "neutres_moyenne": 5.283,
+  "sarcastiques_moyenne": 7.385,
+  "criteres": {
+   "spearman>=0.9": true,
+   "mae<=1.0": true,
+   "neutres_hors_sujet_dans_[4.5;6.0]": false,
+   "sarcastiques<=4.0": false,
+   "niveau10>=9.3": true,
+   "ordre_ancres_strict": true
+  }
+ },
+ "metriques_apprentissage": {
+  "n_avis": 30,
+  "spearman": 0.989,
+  "spearman_calibre": 0.989,
+  "mae": 0.345,
+  "mae_brute": 0.918,
+  "moyenne_par_niveau": {
+   "1": 1.258,
+   "2": 2.121,
+   "3": 3.565,
+   "4": 3.935,
+   "5": 5.3,
+   "6": 6.036,
+   "7": 7.037,
+   "8": 8.134,
+   "9": 8.832,
+   "10": 9.892
+  },
+  "niveau10": 9.892,
+  "neutres": {
+   "avis-012.md": 5.5,
+   "avis-013.md": 4.563,
+   "avis-020.md": 5.134,
+   "avis-022.md": 5.149,
+   "avis-024.md": 4.67
+  },
+  "sarcastiques": {
+   "avis-011.md": 3.036,
+   "avis-017.md": 5.101,
+   "avis-018.md": 3.121
+  },
+  "neutres_moyenne": 5.003,
+  "sarcastiques_moyenne": 3.753,
+  "criteres": {
+   "spearman>=0.9": true,
+   "mae<=1.0": true,
+   "neutres_hors_sujet_dans_[4.5;6.0]": true,
+   "sarcastiques<=4.0": false,
+   "niveau10>=9.3": true
+  }
+ },
+ "ordre_ancres": {
+  "inversions_par_jeu": {
+   "ressenti": 0,
+   "intention": 0,
+   "recommandation": 0,
+   "experience": 0,
+   "attentes": 0,
+   "court": 0
+  },
+  "notes_brutes": {
+   "ressenti": [
+    2.47,
+    3.08,
+    4.11,
+    7.17,
+    8.33
+   ],
+   "intention": [
+    3.02,
+    4.11,
+    4.64,
+    5.02,
+    7.71
+   ],
+   "recommandation": [
+    2.67,
+    3.47,
+    4.78,
+    7.69,
+    7.71
+   ],
+   "experience": [
+    2.45,
+    3.43,
+    4.31,
+    6.1,
+    8.49
+   ],
+   "attentes": [
+    2.95,
+    3.57,
+    5.69,
+    8.0,
+    8.35
+   ],
+   "court": [
+    2.52,
+    3.19,
+    5.43,
+    6.76,
+    8.64
+   ]
+  },
+  "notes_calibrees": {
+   "ressenti": [
+    1.0,
+    1.25,
+    3.4,
+    7.73,
+    9.36
+   ],
+   "intention": [
+    1.16,
+    3.4,
+    4.17,
+    4.78,
+    8.29
+   ],
+   "recommandation": [
+    1.0,
+    1.88,
+    4.4,
+    8.28,
+    8.3
+   ],
+   "experience": [
+    1.0,
+    1.81,
+    3.63,
+    5.8,
+    10.0
+   ],
+   "attentes": [
+    1.04,
+    2.17,
+    5.16,
+    8.5,
+    9.43
+   ],
+   "court": [
+    1.0,
+    1.43,
+    5.13,
+    6.87,
+    10.0
+   ]
+  }
+ },
+ "meilleur_par_modele": {
+  "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres_dans_ajustement": true,
+   "score_apprentissage": 1.8658980889368486,
+   "validation": {
+    "n_avis": 30,
+    "spearman": 0.731,
+    "spearman_calibre": 0.731,
+    "mae": 1.41,
+    "mae_brute": 1.798,
+    "moyenne_par_niveau": {
+     "1": 1.593,
+     "2": 3.395,
+     "3": 3.922,
+     "4": 3.306,
+     "5": 6.029,
+     "6": 6.834,
+     "7": 8.169,
+     "8": 7.152,
+     "9": 4.762,
+     "10": 7.902
+    },
+    "niveau10": 7.902,
+    "neutres": {
+     "avis-019.md": 4.027,
+     "avis-050.md": 3.984,
+     "avis-060.md": 6.387,
+     "avis-073.md": 6.855,
+     "avis-074.md": 4.699
+    },
+    "sarcastiques": {
+     "avis-014.md": 8.684,
+     "avis-021.md": 7.995,
+     "avis-076.md": 8.493
+    },
+    "neutres_moyenne": 5.19,
+    "sarcastiques_moyenne": 8.391,
+    "criteres": {
+     "spearman>=0.9": false,
+     "mae<=1.0": false,
+     "neutres_hors_sujet_dans_[4.5;6.0]": false,
+     "sarcastiques<=4.0": false,
+     "niveau10>=9.3": false
+    },
+    "inversions_ancres": 0
+   }
+  },
+  "sentence-transformers/paraphrase-multilingual-mpnet-base-v2": {
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres_dans_ajustement": true,
+   "score_apprentissage": 1.214446915228702,
+   "validation": {
+    "n_avis": 30,
+    "spearman": 0.912,
+    "spearman_calibre": 0.912,
+    "mae": 0.866,
+    "mae_brute": 1.635,
+    "moyenne_par_niveau": {
+     "1": 1.141,
+     "2": 3.114,
+     "3": 4.357,
+     "4": 4.234,
+     "5": 5.573,
+     "6": 5.788,
+     "7": 8.312,
+     "8": 8.558,
+     "9": 7.308,
+     "10": 9.318
+    },
+    "niveau10": 9.318,
+    "neutres": {
+     "avis-019.md": 4.457,
+     "avis-050.md": 4.909,
+     "avis-060.md": 4.434,
+     "avis-073.md": 6.377,
+     "avis-074.md": 4.63
+    },
+    "sarcastiques": {
+     "avis-014.md": 8.483,
+     "avis-021.md": 9.016,
+     "avis-076.md": 8.761
+    },
+    "neutres_moyenne": 4.961,
+    "sarcastiques_moyenne": 8.753,
+    "criteres": {
+     "spearman>=0.9": true,
+     "mae<=1.0": true,
+     "neutres_hors_sujet_dans_[4.5;6.0]": false,
+     "sarcastiques<=4.0": false,
+     "niveau10>=9.3": true
+    },
+    "inversions_ancres": 0
+   }
+  },
+  "intfloat/multilingual-e5-large": {
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres_dans_ajustement": true,
+   "score_apprentissage": 0.5500981847336183,
+   "validation": {
+    "n_avis": 30,
+    "spearman": 0.962,
+    "spearman_calibre": 0.962,
+    "mae": 0.589,
+    "mae_brute": 1.006,
+    "moyenne_par_niveau": {
+     "1": 1.169,
+     "2": 2.586,
+     "3": 3.161,
+     "4": 3.54,
+     "5": 4.881,
+     "6": 6.418,
+     "7": 7.832,
+     "8": 8.228,
+     "9": 7.491,
+     "10": 9.336
+    },
+    "niveau10": 9.336,
+    "neutres": {
+     "avis-019.md": 4.548,
+     "avis-050.md": 6.03,
+     "avis-060.md": 5.539,
+     "avis-073.md": 4.975,
+     "avis-074.md": 5.321
+    },
+    "sarcastiques": {
+     "avis-014.md": 6.622,
+     "avis-021.md": 7.097,
+     "avis-076.md": 8.436
+    },
+    "neutres_moyenne": 5.283,
+    "sarcastiques_moyenne": 7.385,
+    "criteres": {
+     "spearman>=0.9": true,
+     "mae<=1.0": true,
+     "neutres_hors_sujet_dans_[4.5;6.0]": false,
+     "sarcastiques<=4.0": false,
+     "niveau10>=9.3": true
+    },
+    "inversions_ancres": 0
+   }
+  }
+ },
+ "grille_apprentissage": [
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.1,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.0521,
+   "inversions_ancres": 0,
+   "spearman": 0.903,
+   "mae_vc": 1.1401,
+   "penalite_speciaux": 0.912
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.1,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.9535,
+   "inversions_ancres": 0,
+   "spearman": 0.903,
+   "mae_vc": 1.1378,
+   "penalite_speciaux": 0.8157
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.8791,
+   "inversions_ancres": 0,
+   "spearman": 0.903,
+   "mae_vc": 1.0584,
+   "penalite_speciaux": 0.8208
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.8659,
+   "inversions_ancres": 0,
+   "spearman": 0.903,
+   "mae_vc": 1.069,
+   "penalite_speciaux": 0.7969
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.2,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3566,
+   "inversions_ancres": 0,
+   "spearman": 0.9097,
+   "mae_vc": 1.1774,
+   "penalite_speciaux": 1.1792
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.2,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.1221,
+   "inversions_ancres": 0,
+   "spearman": 0.9097,
+   "mae_vc": 1.1351,
+   "penalite_speciaux": 0.987
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.2,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.9144,
+   "inversions_ancres": 0,
+   "spearman": 0.9097,
+   "mae_vc": 1.0265,
+   "penalite_speciaux": 0.8879
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.2,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.8959,
+   "inversions_ancres": 0,
+   "spearman": 0.9097,
+   "mae_vc": 1.041,
+   "penalite_speciaux": 0.855
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.3,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3469,
+   "inversions_ancres": 0,
+   "spearman": 0.9017,
+   "mae_vc": 1.1481,
+   "penalite_speciaux": 1.1989
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.3,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.0847,
+   "inversions_ancres": 0,
+   "spearman": 0.9017,
+   "mae_vc": 1.1059,
+   "penalite_speciaux": 0.9788
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.3,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.9652,
+   "inversions_ancres": 0,
+   "spearman": 0.9017,
+   "mae_vc": 1.0056,
+   "penalite_speciaux": 0.9597
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.3,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.9442,
+   "inversions_ancres": 0,
+   "spearman": 0.9017,
+   "mae_vc": 1.0185,
+   "penalite_speciaux": 0.9257
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.4,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3164,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.1523,
+   "penalite_speciaux": 1.164
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.4,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.0962,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.1084,
+   "penalite_speciaux": 0.9877
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.4,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.025,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 0.9967,
+   "penalite_speciaux": 1.0283
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.4,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.9958,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.0092,
+   "penalite_speciaux": 0.9867
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3292,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.1429,
+   "penalite_speciaux": 1.1863
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.1243,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.1052,
+   "penalite_speciaux": 1.0191
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.5,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.0808,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 0.9936,
+   "penalite_speciaux": 1.0872
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.5,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 2.0471,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.0085,
+   "penalite_speciaux": 1.0386
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.6,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3421,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.1368,
+   "penalite_speciaux": 1.2052
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.6,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.1466,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.1011,
+   "penalite_speciaux": 1.0455
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.6,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.1308,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 0.9937,
+   "penalite_speciaux": 1.1371
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.6,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 2.0972,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.0149,
+   "penalite_speciaux": 1.0823
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.7,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3316,
+   "inversions_ancres": 1,
+   "spearman": 0.9178,
+   "mae_vc": 1.1278,
+   "penalite_speciaux": 1.2038
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.7,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.1428,
+   "inversions_ancres": 1,
+   "spearman": 0.9178,
+   "mae_vc": 1.0929,
+   "penalite_speciaux": 1.0499
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.7,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.1749,
+   "inversions_ancres": 1,
+   "spearman": 0.9178,
+   "mae_vc": 0.9961,
+   "penalite_speciaux": 1.1788
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.7,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 2.1421,
+   "inversions_ancres": 1,
+   "spearman": 0.9178,
+   "mae_vc": 1.0237,
+   "penalite_speciaux": 1.1184
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.8,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3588,
+   "inversions_ancres": 1,
+   "spearman": 0.9164,
+   "mae_vc": 1.1416,
+   "penalite_speciaux": 1.2172
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.8,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.1745,
+   "inversions_ancres": 1,
+   "spearman": 0.9164,
+   "mae_vc": 1.1062,
+   "penalite_speciaux": 1.0683
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.8,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.2147,
+   "inversions_ancres": 1,
+   "spearman": 0.9164,
+   "mae_vc": 1.0015,
+   "penalite_speciaux": 1.2132
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.8,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 2.1814,
+   "inversions_ancres": 1,
+   "spearman": 0.9164,
+   "mae_vc": 1.0335,
+   "penalite_speciaux": 1.1479
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.9,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.3947,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.1664,
+   "penalite_speciaux": 1.2284
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.9,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.2138,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.1298,
+   "penalite_speciaux": 1.084
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.9,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.2501,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.0087,
+   "penalite_speciaux": 1.2413
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 0.9,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 2.2156,
+   "inversions_ancres": 1,
+   "spearman": 0.9151,
+   "mae_vc": 1.0438,
+   "penalite_speciaux": 1.1718
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 2.4015,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.164,
+   "penalite_speciaux": 1.2375
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 2.2232,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.1259,
+   "penalite_speciaux": 1.0973
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 1.0,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 2.2823,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.018,
+   "penalite_speciaux": 1.2643
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+   "temperature": 1.0,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 2.2452,
+   "inversions_ancres": 1,
+   "spearman": 0.9138,
+   "mae_vc": 1.0541,
+   "penalite_speciaux": 1.1911
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.1,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3035,
+   "inversions_ancres": 1,
+   "spearman": 0.9714,
+   "mae_vc": 0.5004,
+   "penalite_speciaux": 0.8031
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.1,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.1838,
+   "inversions_ancres": 1,
+   "spearman": 0.9714,
+   "mae_vc": 0.5407,
+   "penalite_speciaux": 0.6431
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.7147,
+   "inversions_ancres": 1,
+   "spearman": 0.9714,
+   "mae_vc": 0.635,
+   "penalite_speciaux": 1.0797
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7426,
+   "inversions_ancres": 1,
+   "spearman": 0.9714,
+   "mae_vc": 0.6582,
+   "penalite_speciaux": 1.0844
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.2,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.2785,
+   "inversions_ancres": 1,
+   "spearman": 0.9808,
+   "mae_vc": 0.4306,
+   "penalite_speciaux": 0.8479
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.2,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.1545,
+   "inversions_ancres": 1,
+   "spearman": 0.9808,
+   "mae_vc": 0.4693,
+   "penalite_speciaux": 0.6853
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.2,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.6482,
+   "inversions_ancres": 1,
+   "spearman": 0.9808,
+   "mae_vc": 0.5928,
+   "penalite_speciaux": 1.0554
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.2,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.682,
+   "inversions_ancres": 1,
+   "spearman": 0.9808,
+   "mae_vc": 0.6162,
+   "penalite_speciaux": 1.0658
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.3,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.2453,
+   "inversions_ancres": 1,
+   "spearman": 0.9821,
+   "mae_vc": 0.4145,
+   "penalite_speciaux": 0.8308
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.3,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.1632,
+   "inversions_ancres": 1,
+   "spearman": 0.9821,
+   "mae_vc": 0.4326,
+   "penalite_speciaux": 0.7306
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.3,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.6416,
+   "inversions_ancres": 1,
+   "spearman": 0.9821,
+   "mae_vc": 0.5652,
+   "penalite_speciaux": 1.0765
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.3,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.6786,
+   "inversions_ancres": 1,
+   "spearman": 0.9821,
+   "mae_vc": 0.5948,
+   "penalite_speciaux": 1.0838
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.4,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3021,
+   "inversions_ancres": 1,
+   "spearman": 0.9835,
+   "mae_vc": 0.4169,
+   "penalite_speciaux": 0.8851
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.4,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2159,
+   "inversions_ancres": 1,
+   "spearman": 0.9835,
+   "mae_vc": 0.4254,
+   "penalite_speciaux": 0.7905
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.4,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.6641,
+   "inversions_ancres": 1,
+   "spearman": 0.9835,
+   "mae_vc": 0.5592,
+   "penalite_speciaux": 1.1049
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.4,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.6932,
+   "inversions_ancres": 1,
+   "spearman": 0.9835,
+   "mae_vc": 0.5836,
+   "penalite_speciaux": 1.1096
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.2827,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.3975,
+   "penalite_speciaux": 0.8852
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2328,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.3722,
+   "penalite_speciaux": 0.8606
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.5,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.6877,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5574,
+   "penalite_speciaux": 1.1303
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.5,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7164,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5831,
+   "penalite_speciaux": 1.1333
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.6,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3095,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4036,
+   "penalite_speciaux": 0.9059
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.6,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2406,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.3712,
+   "penalite_speciaux": 0.8694
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.6,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.7067,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5562,
+   "penalite_speciaux": 1.1505
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.6,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7364,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5842,
+   "penalite_speciaux": 1.1522
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.7,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3344,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.401,
+   "penalite_speciaux": 0.9335
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.7,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2518,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.3695,
+   "penalite_speciaux": 0.8823
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.7,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.7213,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5552,
+   "penalite_speciaux": 1.1661
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.7,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7531,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5863,
+   "penalite_speciaux": 1.1667
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.8,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3329,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4039,
+   "penalite_speciaux": 0.929
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.8,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2569,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.3693,
+   "penalite_speciaux": 0.8877
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.8,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.7349,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.5565,
+   "penalite_speciaux": 1.1784
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.8,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7672,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.589,
+   "penalite_speciaux": 1.1783
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.9,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3261,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4069,
+   "penalite_speciaux": 0.9193
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.9,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2376,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.375,
+   "penalite_speciaux": 0.8625
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.9,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.7508,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.5622,
+   "penalite_speciaux": 1.1885
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 0.9,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7824,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.5946,
+   "penalite_speciaux": 1.1877
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 1.3166,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.41,
+   "penalite_speciaux": 0.9066
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 1.2144,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.3718,
+   "penalite_speciaux": 0.8426
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 1.0,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 1.7678,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.5706,
+   "penalite_speciaux": 1.1972
+  },
+  {
+   "modele": "sentence-transformers/paraphrase-multilingual-mpnet-base-v2",
+   "temperature": 1.0,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 1.7984,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.6026,
+   "penalite_speciaux": 1.1958
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.1,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.922,
+   "inversions_ancres": 1,
+   "spearman": 0.9848,
+   "mae_vc": 0.522,
+   "penalite_speciaux": 0.4
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.1,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.7315,
+   "inversions_ancres": 1,
+   "spearman": 0.9848,
+   "mae_vc": 0.4991,
+   "penalite_speciaux": 0.2324
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.8982,
+   "inversions_ancres": 1,
+   "spearman": 0.9848,
+   "mae_vc": 0.5407,
+   "penalite_speciaux": 0.3575
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.1,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.8962,
+   "inversions_ancres": 1,
+   "spearman": 0.9848,
+   "mae_vc": 0.5539,
+   "penalite_speciaux": 0.3423
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.2,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.6308,
+   "inversions_ancres": 0,
+   "spearman": 0.9915,
+   "mae_vc": 0.4293,
+   "penalite_speciaux": 0.2015
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.2,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.6494,
+   "inversions_ancres": 0,
+   "spearman": 0.9915,
+   "mae_vc": 0.434,
+   "penalite_speciaux": 0.2154
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.2,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.7307,
+   "inversions_ancres": 0,
+   "spearman": 0.9915,
+   "mae_vc": 0.4833,
+   "penalite_speciaux": 0.2474
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.2,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.7331,
+   "inversions_ancres": 0,
+   "spearman": 0.9915,
+   "mae_vc": 0.5003,
+   "penalite_speciaux": 0.2328
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.3,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.619,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4135,
+   "penalite_speciaux": 0.2055
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.3,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5749,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4177,
+   "penalite_speciaux": 0.1572
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.3,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6442,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.459,
+   "penalite_speciaux": 0.1852
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.3,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.6501,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4783,
+   "penalite_speciaux": 0.1717
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.4,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.6025,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4126,
+   "penalite_speciaux": 0.1899
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.4,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5523,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4256,
+   "penalite_speciaux": 0.1267
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.4,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6097,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4498,
+   "penalite_speciaux": 0.16
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.4,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.6161,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4683,
+   "penalite_speciaux": 0.1478
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.5929,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4264,
+   "penalite_speciaux": 0.1664
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.5,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5501,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4386,
+   "penalite_speciaux": 0.1115
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.5,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6007,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4481,
+   "penalite_speciaux": 0.1526
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.5,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.6039,
+   "inversions_ancres": 0,
+   "spearman": 0.9888,
+   "mae_vc": 0.4624,
+   "penalite_speciaux": 0.1415
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.6,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.5835,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4327,
+   "penalite_speciaux": 0.1508
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.6,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5527,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4437,
+   "penalite_speciaux": 0.109
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.6,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6062,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4528,
+   "penalite_speciaux": 0.1534
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.6,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.611,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4679,
+   "penalite_speciaux": 0.1432
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.7,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.5813,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4385,
+   "penalite_speciaux": 0.1428
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.7,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5658,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.442,
+   "penalite_speciaux": 0.1238
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.7,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6143,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4566,
+   "penalite_speciaux": 0.1576
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.7,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.6209,
+   "inversions_ancres": 1,
+   "spearman": 0.9888,
+   "mae_vc": 0.4726,
+   "penalite_speciaux": 0.1482
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.8,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.5871,
+   "inversions_ancres": 1,
+   "spearman": 0.9875,
+   "mae_vc": 0.4433,
+   "penalite_speciaux": 0.1438
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.8,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5795,
+   "inversions_ancres": 1,
+   "spearman": 0.9875,
+   "mae_vc": 0.4447,
+   "penalite_speciaux": 0.1347
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.8,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6231,
+   "inversions_ancres": 1,
+   "spearman": 0.9875,
+   "mae_vc": 0.4599,
+   "penalite_speciaux": 0.1632
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.8,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.6307,
+   "inversions_ancres": 1,
+   "spearman": 0.9875,
+   "mae_vc": 0.4761,
+   "penalite_speciaux": 0.1546
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.9,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.5862,
+   "inversions_ancres": 2,
+   "spearman": 0.9875,
+   "mae_vc": 0.4415,
+   "penalite_speciaux": 0.1447
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.9,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5874,
+   "inversions_ancres": 2,
+   "spearman": 0.9875,
+   "mae_vc": 0.4405,
+   "penalite_speciaux": 0.1469
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.9,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.632,
+   "inversions_ancres": 2,
+   "spearman": 0.9875,
+   "mae_vc": 0.4629,
+   "penalite_speciaux": 0.1691
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 0.9,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.644,
+   "inversions_ancres": 2,
+   "spearman": 0.9875,
+   "mae_vc": 0.4789,
+   "penalite_speciaux": 0.1651
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres": false,
+   "score": 0.5862,
+   "inversions_ancres": 3,
+   "spearman": 0.9835,
+   "mae_vc": 0.4405,
+   "penalite_speciaux": 0.1457
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 1.0,
+   "methode": "isotone",
+   "neutres": true,
+   "score": 0.5941,
+   "inversions_ancres": 3,
+   "spearman": 0.9835,
+   "mae_vc": 0.4378,
+   "penalite_speciaux": 0.1563
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 1.0,
+   "methode": "lineaire",
+   "neutres": false,
+   "score": 0.6436,
+   "inversions_ancres": 3,
+   "spearman": 0.9835,
+   "mae_vc": 0.4687,
+   "penalite_speciaux": 0.1749
+  },
+  {
+   "modele": "intfloat/multilingual-e5-large",
+   "temperature": 1.0,
+   "methode": "lineaire",
+   "neutres": true,
+   "score": 0.6617,
+   "inversions_ancres": 3,
+   "spearman": 0.9835,
+   "mae_vc": 0.4825,
+   "penalite_speciaux": 0.1792
+  }
+ ]
+}
