@@ -2,7 +2,7 @@
 
 Modèle du champ `prompt` de `start_session` (desktop) ou `create_session` (cloud) ; détail et contraintes : `references/sous-sessions.md`, dans le dossier du skill. La sous-session ne voit pas la conversation : tout doit être ici. Desktop : le champ `background` donne en plus le contexte (qui est l'utilisateur, l'objectif général, les dossiers, les règles, la liste des autres sessions en parallèle et leurs fichiers) et les paramètres sont `name` court, `title`, `cwd`, `model`, `effort`, `use_worktree` (sessions parallèles qui écrivent du code, dépôt sans hooks), `wake_when_done: true`, `initiation: "user_asked"`, mode de permission si l'outil l'expose. Cloud : pas de `cwd`, `use_worktree`, `wake_when_done` ni `background` : mettre ce contexte dans le prompt, joindre les modèles (§ 10).
 
-Lancement dans le tour qui suit les réponses de phase 1, **en tout premier** : si le brief dépend du plan, utilise (desktop seulement) la variante « brief par message » ci-dessous, et envoie le brief ensuite (`SendMessage` en desktop, `send_message` en cloud), avec le numéro de tour dans chaque message.
+Lancement dans le tour qui suit les réponses de phase 1, **en tout premier** : si le brief dépend du plan, utilise (desktop seulement) la variante « brief par message » ci-dessous, et envoie le brief ensuite (`SendMessage`), avec le numéro de tour dans chaque message.
 
 ## Domaine
 Domaine : `<nom du domaine>`. Tes fichiers : `<liste ; chaque session n'écrit que dans les siens>`. Les fichiers des autres sessions : `<liste>` (ne les modifie jamais).
@@ -11,7 +11,7 @@ Domaine : `<nom du domaine>`. Tes fichiers : `<liste ; chaque session n'écrit q
 `<une ou deux phrases : ce que le domaine doit livrer>`
 
 ## Brief
-**Cloud : variante A obligatoire** (la session ne traite que ce brief : « pousse ta seule branche puis termine »). `<variante A : le brief est ci-dessous (exigences, preuves, terminé quand) | variante B, brief par message : « Attends ton brief par message : lis les modèles ci-dessous, lis le dépôt si utile, puis arrête-toi sans rien modifier. Le brief arrivera avec son numéro de tour et son SHA de base. »>`
+**Cloud : variante A obligatoire** (la session ne traite que ce brief : « pousse ta seule branche puis termine »). `<variante A : le brief est ci-dessous (exigences, preuves, terminé quand) | variante B, brief par message (desktop seulement) : « Attends ton brief par message : lis les modèles ci-dessous, lis le dépôt si utile, puis arrête-toi sans rien modifier. Le brief arrivera avec son numéro de tour et son SHA de base. »>`
 
 ## Modèles à lire
 `<chemins absolus : <dossier du skill résolu>/templates/brief-developpeur.md, <…>/templates/brief-correction.md, <…>/checklists/commits-et-isolation.md ; ou « joints ci-dessous » (obligatoire en cloud)>`

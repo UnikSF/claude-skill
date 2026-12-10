@@ -34,7 +34,7 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 - Commande Python : `<py (Windows) | python | python3>`, dans cet ordre selon ce qui existe ; chemins entre guillemets
 - **Graine de session** : `<graine, tirée une fois en phase 1 puis figée>` ; graine du tour N = graine de session + N (aucun choix libre) ; graine des quotas = graine de session
 - **Critère d'arrêt (figé)** : la cible est atteinte quand la note calibrée moyenne ≥ cible sur un tour **et** sur un **tour de confirmation** qui suit (nouveau tirage, aucun changement entre les deux) ; 6 tours au plus, confirmation comprise. Variante écrite mais non retenue : borne basse de l'intervalle de confiance à 90 % > cible. `<critère retenu si différent>`
-- Sous-sessions (phase 0) : `<outils détectés : start_session / create_session / SendMessage / send_message … | aucun>`
+- Sous-sessions (phase 0) : `<outils détectés : start_session / SendMessage … (desktop) | aucun (cloud : sous-agents)>`
 - Personas de la session (créés par cette session, jamais partagés) : fichier `.produit/personas.json` ; graine des quotas `<graine>` ; quotas `.produit/personas-quotas/` ; fichiers des générateurs `.produit/personas-brut/` ; compléments : `<G11…, ou aucun>` ; `valider` : `<OK>`
 - Répartition des 200 personas (sortie de `personas.py valider`) : `<âge, genre, pays, ville, revenu, aisance, tempérament, attitude, critiques n/200, accessibilité n/200>`
 - Périmètre modifiable : `<…>` · Interdits : `<…>` · Livraison : `<…>`
