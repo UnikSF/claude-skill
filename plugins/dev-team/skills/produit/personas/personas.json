@@ -45,7 +45,7 @@
   "ville_type": "grande ville",
   "metier": "Élève de 6e",
   "revenu": "moyen",
-  "foyer": "Famille de quatre personnes",
+  "foyer": "Famille de quatre personnes (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone des parents",
@@ -225,8 +225,8 @@
   "foyer": "Marié, deux enfants adultes",
   "aisance_numerique": "faible",
   "appareils": [
-   "tablette offerte",
-   "smartphone ancien"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "brocante",
@@ -245,7 +245,7 @@
   "temperament": "méfiant",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Prend des notes sur papier, a peu confiance dans les applis."
+  "contexte": "Se fait aider par sa fille pour ce qui se fait en ligne et n'utilise que quelques applis."
  },
  {
   "id": "P008",
@@ -280,7 +280,7 @@
   "temperament": "bavard",
   "langue": "français",
   "accessibilite": "tremblements des mains",
-  "contexte": "Éprouve des difficultés avec les petits boutons tactiles et les champs de saisie serrés."
+  "contexte": "Se fait aider par ses petits-enfants et n'utilise que les appels et WhatsApp."
  },
  {
   "id": "P009",
@@ -292,7 +292,7 @@
   "ville_type": "ville moyenne",
   "metier": "Collégienne",
   "revenu": "moyen",
-  "foyer": "Parents divorcés",
+  "foyer": "Parents divorcés (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -364,9 +364,10 @@
   "metier": "Bibliothécaire",
   "revenu": "moyen",
   "foyer": "Vit seul",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "smartphone Android ancien"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "pédagogie",
@@ -433,7 +434,7 @@
   "ville_type": "rural",
   "metier": "Collégien en 5e",
   "revenu": "moyen",
-  "foyer": "Parents agriculteurs, deux frères",
+  "foyer": "Parents agriculteurs, deux frères (revenu du foyer moyen)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "smartphone des parents",
@@ -540,7 +541,7 @@
   "ville_type": "rural",
   "metier": "Élève de CM2",
   "revenu": "faible",
-  "foyer": "Mère seule, deux enfants",
+  "foyer": "Mère seule, deux enfants (revenu du foyer faible)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "smartphone des parents",
@@ -753,7 +754,7 @@
   "ville_type": "rural",
   "metier": "Lycéenne en bac pro commerce",
   "revenu": "faible",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer faible)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "smartphone",
@@ -822,7 +823,7 @@
   "ville_type": "grande ville",
   "metier": "Élève de CM1",
   "revenu": "moyen",
-  "foyer": "Parents séparés, garde alternée",
+  "foyer": "Parents séparés, garde alternée (revenu du foyer moyen)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "tablette familiale",
@@ -919,7 +920,7 @@
  },
  {
   "id": "P027",
-  "prenom": "Pierre",
+  "prenom": "Raphaël",
   "age": 21,
   "genre": "homme",
   "pays": "France",
@@ -1141,10 +1142,10 @@
   "metier": "Hôtesse d'accueil",
   "revenu": "moyen",
   "foyer": "Divorcée, deux enfants adultes",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone",
-   "tablette"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "cuisine",
@@ -1163,7 +1164,7 @@
   "temperament": "pressé",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Reçoit des visiteurs et aime les outils qui fonctionnent sans mode d'emploi."
+  "contexte": "Reçoit des visiteurs et aime les outils qui fonctionnent sans mode d'emploi.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P034",
@@ -1210,7 +1211,7 @@
   "ville_type": "grande ville",
   "metier": "Collégien en 3e",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -1281,10 +1282,10 @@
   "metier": "Conseillère France Travail",
   "revenu": "moyen",
   "foyer": "Mariée",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "téléphone à clapet",
-   "télévision"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "famille",
@@ -1494,7 +1495,7 @@
   "ville_type": "ville moyenne",
   "metier": "Élève de CE2",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents et une sœur",
+  "foyer": "Vit avec ses parents et une sœur (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "tablette familiale",
@@ -1530,10 +1531,10 @@
   "metier": "Pêcheur et petit restaurateur",
   "revenu": "moyen",
   "foyer": "Marié, deux enfants",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone Android",
-   "PC de bureau"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "cuisine",
@@ -1552,7 +1553,7 @@
   "temperament": "pressé",
   "langue": "français, créole",
   "accessibilite": "",
-  "contexte": "Utilise Facebook pour annoncer son menu du jour."
+  "contexte": "Utilise Facebook pour annoncer son menu du jour.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P045",
@@ -1730,7 +1731,7 @@
   "temperament": "laconique",
   "langue": "français, arabe",
   "accessibilite": "daltonisme",
-  "contexte": "Suit des formations en ligne et compare les fournisseurs."
+  "contexte": "Suit des formations en ligne et compare les fournisseurs. Le daltonisme lui fait confondre certains codes couleur dans les tableaux."
  },
  {
   "id": "P050",
@@ -1871,7 +1872,7 @@
   "temperament": "critique",
   "langue": "français",
   "accessibilite": "dyslexie",
-  "contexte": "Cherche des chantiers par bouche-à-oreille et par Google Maps."
+  "contexte": "Cherche des chantiers par bouche-à-oreille et par Google Maps. Sa dyslexie rend la lecture des devis et des longs textes pénible."
  },
  {
   "id": "P054",
@@ -1922,7 +1923,8 @@
   "foyer": "Marié",
   "aisance_numerique": "faible",
   "appareils": [
-   "smartphone Android ancien"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "jeux de cartes",
@@ -1941,7 +1943,7 @@
   "temperament": "bienveillant",
   "langue": "français, allemand",
   "accessibilite": "",
-  "contexte": "Aime les montres et les détails, se fie peu aux nouvelles technologies."
+  "contexte": "Se fait aider par son fils pour ses démarches en ligne et n'utilise que les appels et la messagerie."
  },
  {
   "id": "P056",
@@ -2016,7 +2018,7 @@
  },
  {
   "id": "P058",
-  "prenom": "Karim",
+  "prenom": "Bilal",
   "age": 32,
   "genre": "homme",
   "pays": "France",
@@ -2048,7 +2050,7 @@
   "temperament": "pressé",
   "langue": "français, arabe",
   "accessibilite": "TDAH (difficulté avec les interfaces surchargées)",
-  "contexte": "Utilise son téléphone sur la route, veut des solutions rapides."
+  "contexte": "Utilise son téléphone sur la route, veut des solutions rapides. Son TDAH lui fait vite abandonner les écrans surchargés."
  },
  {
   "id": "P059",
@@ -2191,11 +2193,11 @@
   "temperament": "bienveillant",
   "langue": "français",
   "accessibilite": "fatigue visuelle importante",
-  "contexte": "Perd beaucoup de temps avec la paperasse et ne croit pas aux promesses de gain de temps."
+  "contexte": "Perd beaucoup de temps avec la paperasse et ne croit pas aux promesses de gain de temps. Sa fatigue visuelle l'oblige à agrandir les textes en fin de journée."
  },
  {
   "id": "P063",
-  "prenom": "Inès",
+  "prenom": "Maïssa",
   "age": 21,
   "genre": "femme",
   "pays": "France",
@@ -2231,7 +2233,7 @@
  },
  {
   "id": "P064",
-  "prenom": "Océane",
+  "prenom": "Marjorie",
   "age": 22,
   "genre": "femme",
   "pays": "France",
@@ -2263,7 +2265,7 @@
   "temperament": "pressé",
   "langue": "français",
   "accessibilite": "dyslexie",
-  "contexte": "Coache une équipe de handball et suit des créateurs de contenu sportif."
+  "contexte": "Coache une équipe de handball et suit des créateurs de contenu sportif. Sa dyslexie lui fait préférer les vidéos aux longs textes."
  },
  {
   "id": "P065",
@@ -2333,7 +2335,7 @@
   "temperament": "bavard",
   "langue": "français, arabe",
   "accessibilite": "malvoyance (grossissement nécessaire)",
-  "contexte": "Utilise son smartphone pour tout, avec un forfait limité."
+  "contexte": "Utilise son smartphone pour tout, avec un forfait limité. Sa malvoyance l'oblige à agrandir l'affichage de son téléphone."
  },
  {
   "id": "P067",
@@ -2379,7 +2381,7 @@
   "ville_type": "ville moyenne",
   "metier": "Collégienne",
   "revenu": "élevé",
-  "foyer": "Parents cadres, un frère aîné",
+  "foyer": "Parents cadres, un frère aîné (revenu du foyer élevé)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -2557,10 +2559,10 @@
   "metier": "Retraité, ancien instituteur",
   "revenu": "moyen",
   "foyer": "Vit seul",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "tablette offerte",
-   "smartphone ancien"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "jardinage",
@@ -2626,7 +2628,7 @@
   "ville_type": "ville moyenne",
   "metier": "Lycéenne en terminale",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents et une sœur",
+  "foyer": "Vit avec ses parents et une sœur (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -2664,7 +2666,8 @@
   "foyer": "Marié, quatre enfants",
   "aisance_numerique": "faible",
   "appareils": [
-   "smartphone Android ancien"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "outillage",
@@ -2683,7 +2686,7 @@
   "temperament": "bavard",
   "langue": "français, arabe",
   "accessibilite": "",
-  "contexte": "Vend aux touristes, voudrait montrer son travail en ligne mais doute de la rentabilité."
+  "contexte": "Utilise surtout WhatsApp et les appels, son neveu l'aide pour tout ce qui est en ligne."
  },
  {
   "id": "P077",
@@ -2731,10 +2734,10 @@
   "metier": "Chauffeur de poids lourd",
   "revenu": "moyen",
   "foyer": "Marié, un enfant",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone",
-   "tablette"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "musique",
@@ -2753,7 +2756,7 @@
   "temperament": "laconique",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Écoute la radio sur la route, aime la simplicité."
+  "contexte": "Écoute la radio sur la route, aime la simplicité.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P079",
@@ -2870,7 +2873,7 @@
   "ville_type": "grande ville",
   "metier": "Élève de CM2",
   "revenu": "moyen",
-  "foyer": "Vit avec ses deux parents et un petit frère",
+  "foyer": "Vit avec ses deux parents et un petit frère (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "tablette familiale",
@@ -2977,10 +2980,10 @@
   "metier": "Enseignante au primaire",
   "revenu": "moyen",
   "foyer": "Mariée, deux enfants adultes",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "téléphone à clapet",
-   "télévision"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "ressources éducatives",
@@ -3070,7 +3073,7 @@
   "temperament": "bavard",
   "langue": "français",
   "accessibilite": "mobilité réduite",
-  "contexte": "Travaille sur la 4G, sensible au poids des pages et au coût des données."
+  "contexte": "Travaille sur la 4G, sensible au poids des pages et au coût des données. Sa mobilité réduite le pousse à privilégier les services à distance."
  },
  {
   "id": "P088",
@@ -3142,7 +3145,7 @@
   "temperament": "critique",
   "langue": "français, arabe",
   "accessibilite": "daltonisme",
-  "contexte": "Écrit sa thèse, cherche des outils de gestion de références simples."
+  "contexte": "Écrit sa thèse, cherche des outils de gestion de références simples. Son daltonisme complique la lecture de certains graphiques de ses articles."
  },
  {
   "id": "P090",
@@ -3154,7 +3157,7 @@
   "ville_type": "ville moyenne",
   "metier": "Collégienne en 5e",
   "revenu": "faible",
-  "foyer": "Vit chez sa grand-mère et sa mère",
+  "foyer": "Vit chez sa grand-mère et sa mère (revenu du foyer faible)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "tablette familiale",
@@ -3281,7 +3284,7 @@
   "temperament": "pressé",
   "langue": "français",
   "accessibilite": "surdité partielle",
-  "contexte": "Prend ses rendez-vous par Instagram et par téléphone."
+  "contexte": "Prend ses rendez-vous par Instagram et par téléphone. Sa surdité partielle l'incite à préférer les messages écrits aux appels."
  },
  {
   "id": "P094",
@@ -3321,7 +3324,7 @@
  },
  {
   "id": "P095",
-  "prenom": "Pierre",
+  "prenom": "Édouard",
   "age": 70,
   "genre": "homme",
   "pays": "France",
@@ -3330,10 +3333,10 @@
   "metier": "Retraité cadre",
   "revenu": "élevé",
   "foyer": "Marié",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "téléphone à clapet",
-   "télévision"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "marche",
@@ -3356,7 +3359,7 @@
  },
  {
   "id": "P096",
-  "prenom": "Antoine",
+  "prenom": "Corentin",
   "age": 19,
   "genre": "homme",
   "pays": "France",
@@ -3400,7 +3403,7 @@
   "ville_type": "grande ville",
   "metier": "Collégien",
   "revenu": "moyen",
-  "foyer": "Famille nombreuse, six personnes",
+  "foyer": "Famille nombreuse, six personnes (revenu du foyer moyen)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "tablette familiale",
@@ -3543,7 +3546,7 @@
   "ville_type": "grande ville",
   "metier": "Collégienne",
   "revenu": "moyen",
-  "foyer": "Famille de cinq personnes",
+  "foyer": "Famille de cinq personnes (revenu du foyer moyen)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "smartphone",
@@ -3650,10 +3653,10 @@
   "metier": "Retraité, ancien chef d'atelier",
   "revenu": "moyen",
   "foyer": "Marié",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone",
-   "ordinateur portable"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "marche",
@@ -3672,7 +3675,7 @@
   "temperament": "bavard",
   "langue": "français",
   "accessibilite": "surdité partielle",
-  "contexte": "Entend mal, préfère le texte à l'audio et les sous-titres sur les vidéos."
+  "contexte": "Entend mal, préfère le texte à l'audio et les sous-titres sur les vidéos.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P105",
@@ -3819,7 +3822,7 @@
  },
  {
   "id": "P109",
-  "prenom": "Camille",
+  "prenom": "Justine",
   "age": 35,
   "genre": "femme",
   "pays": "France",
@@ -3902,8 +3905,8 @@
   "foyer": "Mariée, deux enfants adultes",
   "aisance_numerique": "faible",
   "appareils": [
-   "tablette offerte",
-   "smartphone ancien"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "cuisine",
@@ -3922,7 +3925,7 @@
   "temperament": "critique",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Se prépare à la retraite et suit des conseils d'épargne dans la presse."
+  "contexte": "Se fait aider par ses enfants pour ses démarches en ligne et suit des conseils d'épargne dans la presse."
  },
  {
   "id": "P112",
@@ -3970,7 +3973,7 @@
   "ville_type": "ville moyenne",
   "metier": "Élève de 6e",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents et son chien",
+  "foyer": "Vit avec ses parents et son chien (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "tablette familiale",
@@ -4062,7 +4065,7 @@
   "temperament": "laconique",
   "langue": "français",
   "accessibilite": "malvoyance (grossissement nécessaire)",
-  "contexte": "Travaille sur de grands chantiers et vend sur recommandations."
+  "contexte": "Travaille sur de grands chantiers et vend sur recommandations. Sa malvoyance l'oblige à agrandir les textes, même sur le chantier."
  },
  {
   "id": "P116",
@@ -4074,7 +4077,7 @@
   "ville_type": "ville moyenne",
   "metier": "Lycéenne en première",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -4180,7 +4183,7 @@
   "ville_type": "grande ville",
   "metier": "Lycéenne",
   "revenu": "moyen",
-  "foyer": "Famille de cinq personnes",
+  "foyer": "Famille de cinq personnes (revenu du foyer moyen)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "smartphone",
@@ -4313,7 +4316,7 @@
  },
  {
   "id": "P123",
-  "prenom": "Océane",
+  "prenom": "Typhaine",
   "age": 20,
   "genre": "femme",
   "pays": "France",
@@ -4394,9 +4397,10 @@
   "metier": "Retraitée, ancienne comptable",
   "revenu": "moyen",
   "foyer": "Mariée",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "smartphone Android ancien"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "jeux de cartes",
@@ -4604,7 +4608,7 @@
   "ville_type": "ville moyenne",
   "metier": "Lycéen en première STI2D",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -4959,10 +4963,10 @@
   "metier": "Commerçante de fleurs",
   "revenu": "moyen",
   "foyer": "Mariée, un enfant",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone",
-   "tablette"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "voyages",
@@ -4981,7 +4985,7 @@
   "temperament": "pressé",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Voit les commandes fléchir et cherche à toucher une clientèle plus jeune."
+  "contexte": "Voit les commandes fléchir et cherche à toucher une clientèle plus jeune.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P142",
@@ -4994,10 +4998,10 @@
   "metier": "Consultant indépendant",
   "revenu": "élevé",
   "foyer": "Marié, un enfant adulte",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "smartphone d'entrée de gamme",
-   "télévision"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "actualités économiques",
@@ -5133,7 +5137,7 @@
   "ville_type": "rural",
   "metier": "Lycéen en seconde pro mécanique",
   "revenu": "faible",
-  "foyer": "Mère seule, un petit frère",
+  "foyer": "Mère seule, un petit frère (revenu du foyer faible)",
   "aisance_numerique": "moyenne",
   "appareils": [
    "smartphone",
@@ -5169,11 +5173,10 @@
   "metier": "Infirmière puéricultrice",
   "revenu": "moyen",
   "foyer": "Mariée, deux enfants",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone",
-   "ordinateur portable",
-   "télévision connectée"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "lecture",
@@ -5192,7 +5195,7 @@
   "temperament": "bavard",
   "langue": "français, créole",
   "accessibilite": "",
-  "contexte": "Fait confiance à ses collègues plus qu'aux publicités."
+  "contexte": "Fait confiance à ses collègues plus qu'aux publicités.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P148",
@@ -5372,7 +5375,7 @@
  },
  {
   "id": "P153",
-  "prenom": "Karim",
+  "prenom": "Soufiane",
   "age": 17,
   "genre": "homme",
   "pays": "Maroc",
@@ -5380,7 +5383,7 @@
   "ville_type": "grande ville",
   "metier": "Lycéen",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -5616,7 +5619,7 @@
   "temperament": "bavard",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Prend les rendez-vous et regrette qu'on rende tout numérique."
+  "contexte": "Prend les rendez-vous par téléphone et regrette qu'on rende tout numérique, sa fille l'aide avec les applis."
  },
  {
   "id": "P160",
@@ -5793,7 +5796,7 @@
   "temperament": "bavard",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Compte sur son réseau, voit les outils numériques comme un mal nécessaire."
+  "contexte": "Compte sur son réseau, utilise surtout les appels et les SMS, et voit les outils numériques comme un mal nécessaire."
  },
  {
   "id": "P165",
@@ -5805,7 +5808,7 @@
   "ville_type": "ville moyenne",
   "metier": "Collégien en 4e",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -5828,7 +5831,7 @@
   "temperament": "méfiant",
   "langue": "français",
   "accessibilite": "tremblements des mains",
-  "contexte": "Joue à Roblox et à Fortnite, pratique la pelote basque le mercredi."
+  "contexte": "Joue à Roblox et à Fortnite, pratique la pelote basque le mercredi. Ses tremblements des mains rendent la manette et les petits boutons difficiles à manier."
  },
  {
   "id": "P166",
@@ -6078,7 +6081,7 @@
   "temperament": "méfiant",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Évite les achats en ligne, veut voir et toucher les produits."
+  "contexte": "Évite les achats en ligne, veut voir et toucher les produits et se fait aider par ses enfants pour le reste."
  },
  {
   "id": "P173",
@@ -6091,11 +6094,10 @@
   "metier": "Retraité, ancien instituteur",
   "revenu": "faible",
   "foyer": "Marié, six enfants",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone",
-   "ordinateur portable",
-   "télévision connectée"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "lecture",
@@ -6114,11 +6116,11 @@
   "temperament": "pressé",
   "langue": "français, wolof",
   "accessibilite": "",
-  "contexte": "Reçoit de l'argent de ses enfants à l'étranger et utilise WhatsApp quotidiennement."
+  "contexte": "Reçoit de l'argent de ses enfants à l'étranger et utilise WhatsApp quotidiennement.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P174",
-  "prenom": "Hélène",
+  "prenom": "Jacqueline",
   "age": 68,
   "genre": "femme",
   "pays": "Belgique",
@@ -6127,9 +6129,10 @@
   "metier": "Retraitée, ancienne traductrice",
   "revenu": "moyen",
   "foyer": "Vit seule",
-  "aisance_numerique": "faible",
+  "aisance_numerique": "moyenne",
   "appareils": [
-   "smartphone Android ancien"
+   "smartphone",
+   "ordinateur portable"
   ],
   "centres_interet": [
    "télévision",
@@ -6233,10 +6236,10 @@
   "metier": "Retraitée, ancienne employée de banque",
   "revenu": "moyen",
   "foyer": "Veuve",
-  "aisance_numerique": "moyenne",
+  "aisance_numerique": "faible",
   "appareils": [
-   "smartphone Android",
-   "PC de bureau"
+   "smartphone ancien",
+   "télévision"
   ],
   "centres_interet": [
    "marche",
@@ -6255,7 +6258,7 @@
   "temperament": "laconique",
   "langue": "français",
   "accessibilite": "",
-  "contexte": "Gère ses comptes avec prudence, suit les arnaques à la télévision."
+  "contexte": "Gère ses comptes avec prudence, suit les arnaques à la télévision.  Se fait aider par un proche pour ses démarches en ligne."
  },
  {
   "id": "P178",
@@ -6267,7 +6270,7 @@
   "ville_type": "ville moyenne",
   "metier": "Lycéenne en seconde",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents et sa grand-mère",
+  "foyer": "Vit avec ses parents et sa grand-mère (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6373,7 +6376,7 @@
   "ville_type": "grande ville",
   "metier": "Lycéenne en terminale",
   "revenu": "faible",
-  "foyer": "Vit avec sa mère",
+  "foyer": "Vit avec sa mère (revenu du foyer faible)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6444,7 +6447,7 @@
   "ville_type": "grande ville",
   "metier": "Lycéenne en seconde",
   "revenu": "moyen",
-  "foyer": "Famille de cinq personnes",
+  "foyer": "Famille de cinq personnes (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6551,7 +6554,7 @@
   "ville_type": "grande ville",
   "metier": "Lycéen",
   "revenu": "élevé",
-  "foyer": "Parents expatriés",
+  "foyer": "Parents expatriés (revenu du foyer élevé)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6578,7 +6581,7 @@
  },
  {
   "id": "P187",
-  "prenom": "Camille",
+  "prenom": "Charlie",
   "age": 13,
   "genre": "non binaire",
   "pays": "France",
@@ -6586,7 +6589,7 @@
   "ville_type": "grande ville",
   "metier": "Collégienne en 4e",
   "revenu": "moyen",
-  "foyer": "Vit avec sa mère et son beau-père",
+  "foyer": "Vit avec sa mère et son beau-père (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6692,7 +6695,7 @@
   "ville_type": "grande ville",
   "metier": "Élève de secondaire 4",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6754,7 +6757,7 @@
  },
  {
   "id": "P192",
-  "prenom": "Hélène",
+  "prenom": "Odile",
   "age": 47,
   "genre": "femme",
   "pays": "Suisse",
@@ -6798,7 +6801,7 @@
   "ville_type": "grande ville",
   "metier": "Lycéen en terminale",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6856,7 +6859,7 @@
   "temperament": "bavard",
   "langue": "français",
   "accessibilite": "dyspraxie",
-  "contexte": "Suit les dossiers locaux et cherche des outils pour informer les habitants."
+  "contexte": "Suit les dossiers locaux et cherche des outils pour informer les habitants. Sa dyspraxie rend la saisie de formulaires longs laborieuse."
  },
  {
   "id": "P195",
@@ -6868,7 +6871,7 @@
   "ville_type": "ville moyenne",
   "metier": "Lycéen en première",
   "revenu": "moyen",
-  "foyer": "Vit avec ses parents",
+  "foyer": "Vit avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -6903,7 +6906,7 @@
   "ville_type": "grande ville",
   "metier": "Collégien en 3e",
   "revenu": "moyen",
-  "foyer": "Vit en appartement avec ses parents",
+  "foyer": "Vit en appartement avec ses parents (revenu du foyer moyen)",
   "aisance_numerique": "forte",
   "appareils": [
    "smartphone",
@@ -7002,7 +7005,7 @@
  },
  {
   "id": "P199",
-  "prenom": "Antoine",
+  "prenom": "Gauthier",
   "age": 23,
   "genre": "homme",
   "pays": "Canada",
