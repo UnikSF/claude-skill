@@ -50,7 +50,7 @@ Sous la cible (ou après une confirmation ratée), lis les avis, repère ce qui 
 - `.produit/problemes.md` : note tout problème rencontré (outil en panne, étape du protocole inapplicable, consigne contradictoire, doute sur la mesure) avec ce que tu as fait. Ils sont repris au compte rendu.
 
 ## Finir le travail
-Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, délai, fichier verrouillé, résultat vide, outil en panne : diagnostique puis réessaie, corrige ou passe par un autre outil. Un refus d'accès, un fichier à ne pas toucher ou une règle du dépôt sont des blocages voulus : laisse-les, signale-les, cherche une autre voie sûre.
+Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, délai, fichier verrouillé, résultat vide, outil en panne : diagnostique puis réessaie, corrige ou passe par un autre outil. Un refus d'accès, un fichier à ne pas toucher ou une règle du dépôt sont des blocages voulus : laisse-les, signale-les, cherche une autre voie sûre. Tout cela reste dans les limites de budget et de tours (6 au plus) fixées plus haut.
 
 ## Communication
 - Français concis, phrases simples, y compris entre deux appels d'outils ; pas de récit ni de résumé intermédiaire.

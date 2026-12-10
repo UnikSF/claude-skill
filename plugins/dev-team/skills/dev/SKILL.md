@@ -14,7 +14,7 @@ Demande : $ARGUMENTS
 ## But
 Livrer la demande dans le dépôt et la voir fonctionner là où l'utilisateur la regardera, sans qu'il ait à intervenir après la série de questions du départ. Il te laisse travailler seul : chaque interruption lui coûte plus que ce qu'elle te fait gagner.
 
-Reprise : si la demande est vide ou dit « reprend » (reprends, continue, reprise) et que `.dev-team/etat.md` est « en cours », relis-le et repars de là ; les agents arrêtés se reprennent par `SendMessage` plutôt que d'être relancés. Si seul `.produit/etat.md` est en cours, réponds en une ligne que c'est `/dev-team:produit reprend` ; si les deux le sont, reprends le plus récemment modifié et signale l'autre. Sans état en cours, demande ce qu'il faut faire. Une vraie demande alors qu'un état est en cours : archive l'ancien en `.dev-team/etat-<date>.md` et dis-le en phase 1. Améliorer un produit d'après l'avis d'utilisateurs (note cible) relève de `/dev-team:produit`.
+Reprise : si la demande est vide ou dit « reprend » (reprends, continue, reprise) et que `.dev-team/etat.md` est « en cours », relis-le et repars de là ; les agents arrêtés se reprennent par `SendMessage` plutôt que d'être relancés. Si seul `.produit/etat.md` est en cours, réponds en une ligne que c'est `/dev-team:produit reprend` ; si les deux le sont, prends le plus récemment modifié : si c'est `.produit/etat.md`, réponds que c'est `/dev-team:produit reprend` ; sinon reprends et signale l'autre. Sans état en cours, demande ce qu'il faut faire. Une vraie demande alors qu'un état est en cours : archive l'ancien en `.dev-team/etat-<date>.md` et dis-le en phase 1. Améliorer un produit d'après l'avis d'utilisateurs (note cible) relève de `/dev-team:produit`.
 
 ## Critères de fin
 Le statut est VERT quand tout ceci est vrai sur l'arbre final, après la dernière modification :
@@ -30,7 +30,7 @@ Le statut est VERT quand tout ceci est vrai sur l'arbre final, après la derniè
 Sinon le statut est NON VERT, avec le critère manquant et la raison. Un statut ne repose sur aucune hypothèse non vérifiée : ce qui n'a pas pu être vu est écrit comme tel.
 
 ## Finir le travail
-Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, délai, fichier verrouillé, résultat vide, outil en panne : diagnostique puis réessaie, corrige ou passe par un autre outil. Un refus d'accès, un fichier à ne pas toucher ou une règle du dépôt sont des blocages voulus : laisse-les, signale-les, cherche une autre voie sûre.
+Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, délai, fichier verrouillé, résultat vide, outil en panne : diagnostique puis réessaie, corrige ou passe par un autre outil. Un refus d'accès, un fichier à ne pas toucher ou une règle du dépôt sont des blocages voulus : laisse-les, signale-les, cherche une autre voie sûre. Tout cela reste dans les limites de budget et de tours fixées plus bas.
 
 ## Communication (préférences de l'utilisateur)
 - Français concis. Tu n'écris que la série de questions du départ et le compte rendu final : pas de récit, de plan rédigé ni de résumé intermédiaire, il lit le résultat et pas le fil.
@@ -90,7 +90,7 @@ Signaler un problème. Si quelque chose t'empêche de bien faire (consigne contr
 ## Vérification finale
 Une seule, quand tu estimes avoir fini. Pendant le travail, les agents lancent les tests ciblés dont ils ont besoin ; la revue et la recette n'ont lieu qu'ici.
 1. Tests, lint/typage et build : commandes exactes, sorties brutes, comparées à l'état initial. Un test instable est relancé une fois ; s'il est préexistant ou sans lien avec le diff, il est signalé sans bloquer.
-2. Revue Opus indépendante : un agent `opus` qui n'a pas participé lit `git diff <base>..HEAD` au regard des critères de fin, des garde-fous et des signatures. Ajoute `code-review` (niveau `high`, cible explicite, sans `--fix`) et `security-review` si la zone est sensible, s'ils existent.
+2. Revue Opus indépendante : un agent `opus` qui n'a pas participé lit `git diff <base>..HEAD` (dépôt sans commit au départ : `git log -p`) au regard des critères de fin, des garde-fous et des signatures. Ajoute `code-review` (niveau `high`, cible explicite, sans `--fix`) et `security-review` si la zone est sensible, s'ils existent.
 3. Vérification réelle (critère 3).
 4. Recette du PO, dès que 1 à 3 sont rendus : il reçoit les sorties et tes constats écrits (captures en fichiers) et répond OK ou KO par critère et par élément de l'inventaire.
 
