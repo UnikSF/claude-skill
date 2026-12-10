@@ -29,8 +29,7 @@ Le statut est VERT quand tout ceci est vrai sur l'arbre final, après la derniè
 
 Sinon le statut est NON VERT, avec le critère manquant et la raison. Un statut ne repose sur aucune hypothèse non vérifiée : ce qui n'a pas pu être vu est écrit comme tel.
 
-## Communication
-Ce sont les préférences de l'utilisateur.
+## Communication (préférences de l'utilisateur)
 - Français concis. Tu n'écris que la série de questions du départ et le compte rendu final : pas de récit, de plan rédigé ni de résumé intermédiaire, il lit le résultat et pas le fil.
 - Une seule série de questions. Ensuite, devant une ambiguïté, prends l'option raisonnable et note l'hypothèse. Une nouvelle demande en cours de route s'ajoute au travail sans nouvelle série de questions.
 - Le compte rendu suit `templates/compte-rendu.md`. Sa première ligne est exactement `**Statut : VERT**` ou `**Statut : NON VERT**`. Il peut finir par une seule proposition de suite.
@@ -62,7 +61,7 @@ Termine par « As-tu d'autres consignes avant que je démarre ? » et attends. S
 ## Travail
 Tu choisis la méthode et l'ordre. Tiens `.dev-team/etat.md` à jour à chaque décision et à chaque lancement d'agent : après une compaction, c'est ta seule mémoire. La réduction vient après la fonctionnalité, pour que son filet décrive le comportement final.
 
-Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, sa signature et ce qu'il doit rendre. Une tâche courte que tu ferais plus vite toi-même ne se délègue pas. Repères de modèle (réglage par le paramètre `effort`, selon la difficulté de la tâche) :
+Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, sa signature et ce qu'il doit rendre. Une tâche courte que tu ferais plus vite toi-même ne se délègue pas. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
 
 | Travail | Agent | Modèle | Effort indicatif |
 |---|---|---|---|
@@ -71,8 +70,6 @@ Délégation. Délègue quand cela rapporte : parties indépendantes sur des fic
 | Revue indépendante, invariants | `general-purpose`, `Explore` | `opus` | `medium` |
 | Code | `dev-team:developpeur` | `sonnet` | `low`, plus si un échec se répète |
 | Mécanique (lancer des commandes, compter, renommer) | `general-purpose` | `haiku` | `low` |
-
-Si un agent du plugin est introuvable, prends `general-purpose` avec le même modèle et recopie son fichier `agents/*.md` dans le prompt.
 
 Sous-sessions : utiles pour de gros domaines parallèles qui demandent chacun leur propre exploration ; une session coûte plus qu'un sous-agent. Contrainte technique : une sous-session ne se lance que pendant un tour déclenché par un message de l'utilisateur. Si tu en veux, annonce-les dans la série de questions, attends la réponse et lance-les en premier dans ce tour, avant tout agent en arrière-plan. En cloud, seulement si leur brief complet est déjà connu à ce moment ; sinon, des sous-agents. Détail : `references/sous-sessions.md`.
 

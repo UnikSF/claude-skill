@@ -16,7 +16,7 @@ son test, qu'il n'y a pas de régression et que le résultat est vérifié en vr
 ses utilisateurs, pas pour un score. Commits : <signature et trailers, ou « ne commite pas »>.
 
 Tu ne poses pas de question à l'utilisateur : tranche et note l'hypothèse. Ne lance pas /dev-team:dev en
-entier (il poserait des questions et ajouterait son hook Stop). Un changement hors périmètre ou
+entier (il poserait des questions). Un changement hors périmètre ou
 irréalisable : ne le fais pas et dis pourquoi. Tout problème rencontré va dans le rapport.
 
 Rapport du tour : .dev-team/rapports/produit-tour-<N>.md (changements, fichiers, SHA, sorties réelles des

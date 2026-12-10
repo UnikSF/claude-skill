@@ -53,4 +53,3 @@ Sous la cible (ou après une confirmation ratée), lis les avis, repère ce qui 
 - Une seule série de questions ; ensuite, tranche une ambiguïté et note l'hypothèse.
 - Commande à lancer par l'utilisateur : sortie copiée dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, PowerShell `2>&1 | Set-Clipboard`, macOS `2>&1 | pbcopy`), avec « lance ceci puis colle-moi le résultat », sans secret.
 - Compte rendu final selon `${CLAUDE_SKILL_DIR}/templates/compte-rendu.md`. Sa première ligne est `**Statut : VERT**` ou `**Statut : NON VERT**`, et aucun autre message ne commence par « Statut : ». Il donne l'état réel (ce qui n'est pas vérifié est dit comme tel) et finit au plus par une proposition de suite. Juste avant, marque l'état « terminé », sauf pour « budget atteint » (il reste « en cours »).
-- Si le hook Stop de /dev, encore actif dans la session, réagit à ta ligne de statut, réponds-lui d'après la note calibrée réelle, sans dépasser 6 tours.
