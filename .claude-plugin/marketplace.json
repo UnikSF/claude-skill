@@ -10,8 +10,8 @@
     {
       "name": "dev-team",
       "source": "./plugins/dev-team",
-      "description": "Skills /dev et /produit : Fable advisor, Opus PO, Sonnet développeurs, sous-sessions ; /produit note le produit par enquête de personas (SSR)",
-      "version": "1.9.1"
+      "description": "Skills /dev et /produit : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR)",
+      "version": "2.0.0"
     },
     {
       "name": "pc-insomnia",

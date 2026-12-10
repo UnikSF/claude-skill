@@ -23,6 +23,7 @@ Satisfaire les critères de ta partie par le changement le plus simple et le plu
 ## Commits
 Chaque ligne doit rester attribuable à son auteur, et les fichiers de l'utilisateur ne doivent jamais partir dans un commit.
 - `git add -- <fichiers>` puis `git commit --author="<signature du brief> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers du brief>" -- <fichiers>`, avec les seuls fichiers de ta partie (ancien et nouveau chemin pour un renommage), sans `git add -A`, `git add .` ni `git commit -a`.
+- Une commande git par appel, sans `&&`, `;` ni pipe : c'est une préférence de l'utilisateur, chaque commande simple demande moins d'autorisations.
 - Pas d'amend, de rebase ni de push. `--no-verify` et `--no-gpg-sign` seulement si le brief dit que l'utilisateur l'a autorisé : un hook qui échoue se signale.
 - Si le brief dit que le dépôt a des hooks de commit, ne commite pas : rends la liste exacte de tes fichiers.
 - En worktree avec un SHA de base : `git checkout --detach <sha>`, vérifie que `git rev-parse HEAD` rend ce SHA (sinon arrête-toi et signale-le), travaille, commite, puis `git branch -f <branche du brief> HEAD`. Laisse le worktree en place.

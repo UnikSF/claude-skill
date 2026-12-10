@@ -61,7 +61,7 @@ Termine par « As-tu d'autres consignes avant que je démarre ? » et attends. S
 ## Travail
 Tu choisis la méthode et l'ordre. Tiens `.dev-team/etat.md` à jour à chaque décision et à chaque lancement d'agent : après une compaction, c'est ta seule mémoire. La réduction vient après la fonctionnalité, pour que son filet décrive le comportement final.
 
-Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, sa signature et ce qu'il doit rendre. Une tâche courte que tu ferais plus vite toi-même ne se délègue pas. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
+Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, sa signature et ce qu'il doit rendre. Le code est écrit par des développeurs Sonnet, selon la répartition voulue par l'utilisateur (Fable architecture, Opus recette et revue, Sonnet code, Haiku mécanique). Tu ne codes pas toi-même, sauf retouche triviale (une ligne, un texte) : cela garde ton attention sur l'architecture et l'arbitrage, et respecte cette répartition. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
 
 | Travail | Agent | Modèle | Effort indicatif |
 |---|---|---|---|
@@ -75,6 +75,7 @@ Sous-sessions : utiles pour de gros domaines parallèles qui demandent chacun le
 
 Commits. L'utilisateur veut savoir quel agent a écrit chaque ligne et ne jamais voir ses propres fichiers partir dans un commit :
 - chaque commit est signé par son auteur (`--author="dev-team/<rôle>-<partie> <dev-team@noreply.invalid>"`, toi compris : `dev-team/advisor-…`), avec des chemins de fichiers explicites, sans `git add -A`, `git add .` ni `git commit -a`, sans amend ni rebase ;
+- une commande git par appel, sans `&&`, `;` ni pipe : c'est une préférence de l'utilisateur, chaque commande simple demande moins d'autorisations ;
 - `--no-verify` et `--no-gpg-sign` seulement avec l'accord de la phase 1 : un hook qui échoue se corrige ;
 - rien n'est poussé, fusionné ni déployé sans autorisation ; aucun secret dans un fichier ou un commit ;
 - agents parallèles qui écrivent, dépôts à hooks, intégration et revert : `references/commits.md`.
