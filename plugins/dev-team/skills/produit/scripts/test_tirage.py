@@ -119,11 +119,43 @@ class TestTirage(unittest.TestCase):
         r = tirage.tirer(self.personas, 20, precedent, 0.0, 5)
         self.assertEqual(set(r["ids"]) & set(precedent), set())
 
-    def test_cible_assez_grande_sans_repris_forces(self):
-        # 100 personas, 20 au tour 1 : le tour 2 peut ne contenir aucun repris
-        precedent = tirage.tirer(self.personas, 20, [], 0.3, 1)["ids"]
-        r = tirage.tirer(self.personas, 20, precedent, 0.3, 2)
-        self.assertEqual(r["repris"], [])
+    def test_repris_possibles_mais_jamais_plus_de_6(self):
+        """Tirage uniforme : on retombe parfois sur des personas déjà vus, au plus 6 sur 20."""
+        personas_200 = fabriquer_personas(200)
+        vus_au_moins_une_fois = 0
+        for graine in range(1, 201):
+            precedent = tirage.tirer(personas_200, 20, [], 0.3, 1000 + graine)["ids"]
+            r = tirage.tirer(personas_200, 20, precedent, 0.3, graine)
+            self.assertEqual(len(r["ids"]), 20)
+            self.assertEqual(len(set(r["ids"])), 20)
+            self.assertTrue(r["complet"])
+            deja = set(r["ids"]) & set(precedent)
+            self.assertEqual(deja, set(r["repris"]))
+            self.assertLessEqual(len(deja), 6)
+            if deja:
+                vus_au_moins_une_fois += 1
+        # espérance : 2 repris par tirage ; presque tous les tirages en contiennent
+        self.assertGreater(vus_au_moins_une_fois, 100)
+
+    def test_repris_en_trop_remplaces_par_des_nouveaux(self):
+        # 40 personas dont 20 déjà vus : un tirage uniforme en reprend ~10, le plafond en garde 6
+        cible = self.personas[:40]
+        precedent = [p["id"] for p in cible[:20]]
+        retires_vus = False
+        for graine in range(100):
+            r = tirage.tirer(cible, 20, precedent, 0.3, graine)
+            self.assertLessEqual(len(r["repris"]), 6)
+            self.assertEqual(len(r["ids"]), 20)
+            self.assertEqual(len(r["nouveaux"]) + len(r["repris"]), 20)
+            self.assertTrue(set(r["repris_retires_au_hasard"]).isdisjoint(r["ids"]))
+            retires_vus = retires_vus or bool(r["repris_retires_au_hasard"])
+        self.assertTrue(retires_vus)
+
+    def test_repris_non_systematiquement_les_memes(self):
+        cible = self.personas[:40]
+        precedent = [p["id"] for p in cible[:20]]
+        ensembles = {tuple(tirage.tirer(cible, 20, precedent, 0.3, g)["repris"]) for g in range(30)}
+        self.assertGreater(len(ensembles), 5)
 
     def test_cible_trop_petite_dit_incomplet(self):
         cible = self.personas[:25]
@@ -179,6 +211,26 @@ class TestCli(unittest.TestCase):
             self.assertEqual(t2["graine"], 2)
             self.assertLessEqual(len(set(t1["ids"]) & set(t2["ids"])), 6)
             self.assertEqual(len(t2["ids"]), 20)
+
+    def test_cli_cree_le_dossier_et_refuse_d_ecraser(self):
+        with tempfile.TemporaryDirectory() as d:
+            chemin_p = os.path.join(d, "personas.json")
+            with open(chemin_p, "w", encoding="utf-8") as f:
+                json.dump(fabriquer_personas(), f)
+            sortie = os.path.join(d, "tour-1", "profond", "tirage.json")
+            self.assertEqual(tirage.main(["--personas", chemin_p, "--graine", "1", "--sortie", sortie]), 0)
+            self.assertTrue(os.path.isfile(sortie))
+            with open(sortie, encoding="utf-8") as f:
+                avant = f.read()
+            # un tirage existant n'est pas écrasé
+            self.assertEqual(tirage.main(["--personas", chemin_p, "--graine", "2", "--sortie", sortie]), 2)
+            with open(sortie, encoding="utf-8") as f:
+                self.assertEqual(f.read(), avant)
+            # sauf avec --force
+            self.assertEqual(tirage.main(["--personas", chemin_p, "--graine", "2", "--sortie", sortie,
+                                          "--force"]), 0)
+            with open(sortie, encoding="utf-8") as f:
+                self.assertNotEqual(f.read(), avant)
 
     def test_cli_fichier_absent(self):
         self.assertEqual(tirage.main(["--personas", "/nexiste/pas.json"]), 2)

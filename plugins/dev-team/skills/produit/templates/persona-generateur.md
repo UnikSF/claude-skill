@@ -46,7 +46,9 @@ Réponds seulement : « Fichier écrit : <chemin> ».
 
 ## Après les générateurs (par toi)
 
-1. `<py> ${CLAUDE_SKILL_DIR}/scripts/personas.py fusionner --entrees .produit/personas-brut --quotas .produit/personas-quotas --sortie .produit/personas.json`
-2. Si des personas manquent (fiches écartées ou doublons) : le script affiche la commande à lancer ; un seul générateur complémentaire (`G11`) : `quotas --total <manquants> --generateurs 1 --premier-generateur 11 --graine <autre graine> --sortie .produit/personas-quotas` (même dossier), même brief, puis `fusionner` de nouveau avec tous les fichiers (`--entrees .produit/personas-brut`, `--quotas .produit/personas-quotas`).
-3. `<py> ${CLAUDE_SKILL_DIR}/scripts/personas.py valider --personas .produit/personas.json` : doit répondre « OK ». Sinon, ne retouche rien à la main : relance un générateur de complément.
-4. Note dans l'état la graine, le chemin et la répartition affichée.
+Ordre de commande : `<py>` est le lanceur noté en phase 0 ; chemins entre guillemets (ils peuvent contenir des espaces).
+
+1. `<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" fusionner --entrees .produit/personas-brut --quotas .produit/personas-quotas --sortie .produit/personas.json`. Le script lit chaque fichier séparément (un bloc ```` ```json ```` est toléré), contrôle chaque persona comme `valider`, retire `id_provisoire` et `age_tranche`, ignore les éléments qui ne sont pas des objets (avertissement) et écrit `.produit/personas-quotas/a-completer.json`. Un fichier illisible est rejeté **en le nommant** : relance **ce** générateur (même fiche de cadrage).
+2. Si des personas manquent (fichier rejeté, persona invalide, quota non respecté, doublon) : le script imprime la commande complète, avec le même dossier de quotas : `<py> "…/personas.py" quotas --completer --sortie ".produit/personas-quotas"`. Elle régénère **exactement** les fiches rejetées ou absentes dans de nouveaux fichiers `quotas-Gxx.json` (20 fiches au plus chacun, premier numéro libre ; `resume.json` et les autres fichiers ne sont pas touchés). Un générateur par nouveau fichier (même brief, même dossier `.produit/personas-brut/`), puis `fusionner` de nouveau avec **les mêmes arguments**.
+3. `<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" valider --personas .produit/personas.json` : doit répondre « OK ». Sinon, ne retouche rien à la main : complément comme ci-dessus.
+4. Note dans l'état la graine, le chemin, les compléments et la répartition affichée.

@@ -51,7 +51,7 @@ Liste exhaustive du PO (écrans, objets, fonctions, cas) : la recette et la vér
 - Partie confiée à ce développeur : `<périmètre exact (fichiers), si découpage en parties>` — lot `<n>`
 
 ## Signature
-- Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api` ; `mecanique` pour un sous-agent de tâche mécanique), e-mail `dev-team@noreply.invalid`
+- Auteur Git : `dev-team/<rôle>-L<lot>-<partie>` (ex. `dev-team/developpeur-L1-api` ; `mecanique` pour un sous-agent de tâche mécanique ; dans une sous-session : `dev-team/<rôle>-L<lot>-<domaine>-<partie>`), e-mail `dev-team@noreply.invalid`
 - Mode de commit : `<tu commites toi-même | tu ne commites PAS (hooks de commit dans le dépôt) : rends la liste exacte de tes fichiers, anciens et nouveaux chemins ; l'advisor commite pour toi avec cette signature et le trailer `Commite-par: advisor`>`
 - Trailers : `Agent: <rôle>-L<lot>-<partie>` · `Modele: <model>/<effort>` · `Lot: <n>` · `Tour: <n>` (numéro du tour de vérification), et tout autre (ex. `Co-Authored-By`), tous dans **un seul dernier paragraphe** du message.
 - Commande : `git add -- <fichiers>` puis `git commit --author="<auteur> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers>" -- <fichiers>`. Des **fichiers**, jamais des dossiers, uniquement ceux de ta partie. Renommage ou suppression : `mv` / `rm`, l'ancien ET le nouveau chemin dans `git add` et `git commit` (avec `git mv` / `git rm`, `git add` des seuls chemins encore présents, puis `git commit` de l'ancien et du nouveau chemin).

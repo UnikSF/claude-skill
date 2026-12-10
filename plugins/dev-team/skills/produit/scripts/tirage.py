@@ -4,7 +4,7 @@
 Usage :
     py tirage.py --personas .produit/personas.json --n 20 \
                  --precedent .produit/tour-1/tirage.json --max-repris 0.3 \
-                 --graine 123 --sortie .produit/tour-2/tirage.json
+                 --graine 123 --sortie .produit/tour-2/tirage.json [--force]
     py tirage.py --personas personas.json --filtre filtre.json --compter
 
 Les personas d'une session /produit sont créés pour la cible (scripts/personas.py) :
@@ -14,11 +14,17 @@ restreindre un fichier de personas plus large.
 Règles :
 - le filtre (facultatif) restreint la cible (voir ci-dessous) ; absent : tous les personas ;
 - le tirage est déterministe pour une graine donnée ;
-- au plus floor(n * max_repris) personas du tour précédent sont repris
-  (plafond strict, appliqué ici) ; les nouveaux personas passent d'abord ;
+- tirage vraiment aléatoire : n personas sont tirés uniformément dans toute la
+  cible, personas du tour précédent compris : on peut donc retomber sur des
+  personas déjà vus ;
+- plafond strict de floor(n * max_repris) repris (20 -> 6) : s'il y en a plus,
+  les repris en trop sont retirés au hasard et remplacés par des nouveaux tirés
+  au hasard ;
 - si la cible est trop petite pour tirer n personas sans dépasser le plafond,
   le tirage est plus court que n, le champ "complet" vaut false et un
-  avertissement est écrit (il faut alors compléter la liste de personas).
+  avertissement est écrit (il faut alors compléter la liste de personas) ;
+- le dossier de sortie est créé ; un tirage existant n'est jamais écrasé sans
+  --force (un tirage fait fait foi).
 
 Format du filtre (JSON, tous les critères sont combinés par ET) :
     {
@@ -42,6 +48,7 @@ le champ est une liste). Un filtre vide ou absent retient tout le monde.
 import argparse
 import json
 import math
+import os
 import random
 import sys
 import unicodedata
@@ -114,24 +121,34 @@ def plafond_repris(n, max_repris):
 
 
 def tirer(cible, n, precedents, max_repris, graine):
-    """Tire au plus n ids dans la cible.
+    """Tire au plus n ids dans la cible, uniformément, avec plafond de repris.
 
     cible : liste de personas (dicts avec "id") ; precedents : ids du tour
-    précédent. Retourne un dict avec ids, nouveaux, repris, complet,
+    précédent. Tirage uniforme de n ids dans toute la cible (les personas déjà
+    vus peuvent donc revenir) ; si plus de floor(n * max_repris) sont repris,
+    les repris en trop sont retirés au hasard et remplacés par des nouveaux
+    tirés au hasard. Retourne un dict avec ids, nouveaux, repris, complet,
     avertissements.
     """
     rng = random.Random(graine)
     ids_cible = sorted({p["id"] for p in cible})
     deja = set(precedents or [])
     anciens = [i for i in ids_cible if i in deja]
-    neufs = [i for i in ids_cible if i not in deja]
     max_repris_n = plafond_repris(n, max_repris)
 
-    nb_neufs = min(n, len(neufs))
-    nb_repris = min(n - nb_neufs, max_repris_n, len(anciens))
-    nouveaux = sorted(rng.sample(neufs, nb_neufs))
-    repris = sorted(rng.sample(anciens, nb_repris))
-    ids = sorted(nouveaux + repris)
+    tires = rng.sample(ids_cible, min(n, len(ids_cible)))
+    repris = [i for i in tires if i in deja]
+    retires = []
+    if len(repris) > max_repris_n:
+        retires = rng.sample(sorted(repris), len(repris) - max_repris_n)
+        gardes = [i for i in tires if i not in set(retires)]
+        candidats = [i for i in ids_cible if i not in deja and i not in set(gardes)]
+        gardes += rng.sample(candidats, min(len(retires), len(candidats)))
+        tires = gardes
+
+    ids = sorted(tires)
+    repris = sorted(i for i in ids if i in deja)
+    nouveaux = sorted(i for i in ids if i not in deja)
 
     avertissements = []
     complet = len(ids) == n
@@ -145,6 +162,7 @@ def tirer(cible, n, precedents, max_repris, graine):
         "ids": ids,
         "nouveaux": nouveaux,
         "repris": repris,
+        "repris_retires_au_hasard": sorted(retires),
         "plafond_repris": max_repris_n,
         "taille_cible": len(ids_cible),
         "complet": complet,
@@ -182,6 +200,7 @@ def main(argv=None):
     p.add_argument("--max-repris", type=float, default=0.3, help="part maximale de repris (défaut 0.3)")
     p.add_argument("--graine", type=int, help="graine du tirage (défaut : aléatoire, notée dans la sortie)")
     p.add_argument("--sortie", help="fichier JSON de sortie (sinon : affichage)")
+    p.add_argument("--force", action="store_true", help="écrase un tirage existant (à ne jamais faire pour un tour déjà tiré)")
     p.add_argument("--compter", action="store_true", help="affiche seulement le nombre de personas de la cible")
     args = p.parse_args(argv)
 
@@ -207,6 +226,11 @@ def main(argv=None):
         print(len(cible))
         return 0
 
+    if args.sortie and os.path.exists(args.sortie) and not args.force:
+        print("Erreur : %s existe déjà : un tirage fait fait foi et n'est pas refait. "
+              "Relis-le, ou ajoute --force pour l'écraser." % args.sortie, file=sys.stderr)
+        return 2
+
     graine = args.graine if args.graine is not None else random.SystemRandom().randrange(1, 10 ** 9)
     resultat = tirer(cible, args.n, precedents, args.max_repris, graine)
     resultat["graine"] = graine
@@ -218,6 +242,8 @@ def main(argv=None):
         print("Attention : " + avert, file=sys.stderr)
     texte = json.dumps(resultat, ensure_ascii=False, indent=2)
     if args.sortie:
+        dossier = os.path.dirname(os.path.abspath(args.sortie))
+        os.makedirs(dossier, exist_ok=True)
         with open(args.sortie, "w", encoding="utf-8") as f:
             f.write(texte + "\n")
         print("%d personas tirés (%d nouveaux, %d repris), graine %d -> %s" % (

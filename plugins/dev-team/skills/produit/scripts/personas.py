@@ -6,8 +6,14 @@ Trois commandes :
   quotas     génère les fiches de cadrage (quotas de diversité) des générateurs
              py personas.py quotas --cible .produit/cible.json --graine 42 \
                                    --sortie .produit/personas-quotas
-  fusionner  assemble les fichiers des générateurs, renumérote P001..P200,
-             écarte les doublons et les fiches qui ne respectent pas leurs quotas
+             py personas.py quotas --completer --sortie .produit/personas-quotas
+             (complément : régénère exactement les fiches que la dernière fusion
+             a rejetées ou n'a pas reçues, dans de nouveaux fichiers quotas-Gxx.json ;
+             ne touche ni aux autres fichiers ni à resume.json)
+  fusionner  assemble les fichiers des générateurs (lus un par un, blocs ```json
+             tolérés), contrôle chaque persona comme `valider`, renumérote P001..P200,
+             écarte les doublons, les fiches invalides et celles qui ne respectent
+             pas leurs quotas, puis écrit <quotas>/a-completer.json
              py personas.py fusionner --entrees .produit/personas-brut \
                                       --quotas .produit/personas-quotas \
                                       --sortie .produit/personas.json
@@ -231,14 +237,63 @@ def resume_fiches(fiches):
     return resume
 
 
+def cmd_completer(args):
+    """Régénère exactement les fiches listées par la dernière fusion (a-completer.json)."""
+    try:
+        with open(os.path.join(args.sortie, "a-completer.json"), encoding="utf-8") as f:
+            ids = json.load(f)["ids"]
+        fiches = _charger_fiches(args.sortie)
+    except (OSError, ValueError, KeyError) as e:
+        print("Erreur : %s (lance d'abord `fusionner --quotas %s`)" % (e, args.sortie), file=sys.stderr)
+        return 2
+    if not ids:
+        print("Rien à compléter : toutes les fiches sont retenues.")
+        return 0
+    inconnues = [i for i in ids if i not in fiches]
+    if inconnues:
+        print("Erreur : fiches introuvables dans %s : %s" % (args.sortie, inconnues), file=sys.stderr)
+        return 2
+    existants = []
+    for c in glob.glob(os.path.join(args.sortie, "quotas-G*.json")):
+        m = re.fullmatch(r"quotas-G(\d+)\.json", os.path.basename(c))
+        if m:
+            existants.append(int(m.group(1)))
+    premier = args.premier_generateur or (max(existants) + 1 if existants else 1)
+    description = ""
+    for c in sorted(glob.glob(os.path.join(args.sortie, "quotas-G*.json"))):
+        with open(c, encoding="utf-8") as f:
+            description = json.load(f).get("description_cible", "")
+        break
+    lots = [ids[i:i + 20] for i in range(0, len(ids), 20)]
+    for k, lot in enumerate(lots):
+        gid = "G%02d" % (premier + k)
+        contenu = {
+            "generateur": gid,
+            "complement": True,
+            "description_cible": description,
+            "fiches": [fiches[i] for i in lot],
+        }
+        with open(os.path.join(args.sortie, "quotas-%s.json" % gid), "w", encoding="utf-8") as f:
+            json.dump(contenu, f, ensure_ascii=False, indent=2)
+            f.write("\n")
+    print("%d fiches à régénérer (mêmes fiches, mêmes id) : générateurs %s à G%02d dans %s" % (
+        len(ids), "G%02d" % premier, premier + len(lots) - 1, args.sortie))
+    return 0
+
+
 def cmd_quotas(args):
+    if args.completer:
+        return cmd_completer(args)
+    if not args.cible or args.graine is None:
+        print("Erreur : --cible et --graine sont obligatoires (sauf avec --completer).", file=sys.stderr)
+        return 2
     with open(args.cible, encoding="utf-8") as f:
         cible = json.load(f)
     if not str(cible.get("description", "")).strip():
         print("Erreur : le fichier de cible doit avoir une \"description\".", file=sys.stderr)
         return 2
     fiches = construire_fiches(cible, args.total, args.graine)
-    lots = repartir_en_generateurs(fiches, args.generateurs, args.premier_generateur)
+    lots = repartir_en_generateurs(fiches, args.generateurs, args.premier_generateur or 1)
     os.makedirs(args.sortie, exist_ok=True)
     for gid, lot in lots.items():
         contenu = {
@@ -305,16 +360,30 @@ def ecarts_fiche(persona, fiche):
 def fusionner_listes(listes, n=N_TOTAL, fiches_par_id=None):
     """Assemble des listes de personas (ordre = ordre des listes).
 
-    - écarte les personas dont l'id provisoire n'a pas de fiche ou qui ne
-      respectent pas leur fiche (si fiches_par_id est fourni) ;
+    - ignore les éléments qui ne sont pas des objets (avertissement) ;
+    - retire `id_provisoire` et `age_tranche` (champs de la fiche recopiés par erreur) ;
+    - écarte les personas qui ne passent pas le contrôle de schéma de `valider`
+      (champs manquants ou inconnus, types, énumérations) : ils comptent pour le complément ;
+    - écarte ceux dont l'id provisoire n'a pas de fiche ou qui ne respectent pas leur
+      fiche (si fiches_par_id est fourni), et les ids déjà retenus ;
     - écarte les doublons (trop proches d'un persona déjà retenu) ;
     - garde les n premiers et les renumérote P001..Pnnn.
-    Retourne (personas, rapport) ; rapport["manquants"] = n - retenus.
+    Retourne (personas, rapport) ; rapport["manquants"] = n - retenus ;
+    rapport["ids_retenus"] = ids d'origine des personas gardés.
     """
-    retenus, rejets = [], []
+    retenus, rejets, avertissements, ids_vus = [], [], [], set()
     for liste in listes:
-        for p in liste:
+        for rang, p in enumerate(liste, start=1):
+            if not isinstance(p, dict):
+                avertissements.append("élément n°%d ignoré : ce n'est pas un objet (%s)" % (
+                    rang, type(p).__name__))
+                continue
+            p = {k: v for k, v in p.items() if k not in ("id_provisoire", "age_tranche")}
             pid = p.get("id", "?")
+            erreurs = erreurs_persona(p, pid, controler_id=False)
+            if erreurs:
+                rejets.append((pid, "schéma invalide : " + " ; ".join(erreurs)))
+                continue
             if fiches_par_id is not None:
                 fiche = fiches_par_id.get(pid)
                 if fiche is None:
@@ -324,11 +393,15 @@ def fusionner_listes(listes, n=N_TOTAL, fiches_par_id=None):
                 if ecarts:
                     rejets.append((pid, "quota non respecté : " + "; ".join(ecarts)))
                     continue
+            if pid in ids_vus:
+                rejets.append((pid, "id déjà retenu"))
+                continue
             proche = next((q for q in retenus if trop_proches(p, q)), None)
             if proche is not None:
                 rejets.append((pid, "trop proche de %s" % proche.get("id", "?")))
                 continue
             retenus.append(p)
+            ids_vus.add(pid)
     en_trop = retenus[n:]
     retenus = retenus[:n]
     personas = []
@@ -339,8 +412,10 @@ def fusionner_listes(listes, n=N_TOTAL, fiches_par_id=None):
     rapport = {
         "retenus": len(personas),
         "rejets": rejets,
+        "avertissements": avertissements,
         "en_trop": len(en_trop),
         "manquants": max(0, n - len(personas)),
+        "ids_retenus": [p.get("id", "?") for p in retenus],
     }
     return personas, rapport
 
@@ -366,27 +441,99 @@ def _lire_liste(chemin):
     return data
 
 
-def cmd_fusionner(args):
+def _lire_liste_tolerante(chemin):
+    """Lit un fichier de générateur : JSON simple, ou JSON dans un bloc ```json.
+
+    Lève ValueError (avec le nom du fichier) s'il est illisible.
+    """
+    nom = os.path.basename(chemin)
+    gen = re.match(r"(G\d+)", nom)
+    conseil = "relance ce générateur%s pour qu'il réécrive son fichier" % (
+        " (%s)" % gen.group(1) if gen else "")
     try:
-        listes = [_lire_liste(c) for c in _fichiers(args.entrees)]
-        fiches = None
-        if args.quotas:
-            fiches = {}
-            for c in sorted(glob.glob(os.path.join(args.quotas, "quotas-*.json"))):
-                with open(c, encoding="utf-8") as f:
-                    for fiche in json.load(f)["fiches"]:
-                        fiches[fiche["id_provisoire"]] = fiche
-    except (OSError, ValueError, KeyError) as e:
-        print("Erreur : %s" % e, file=sys.stderr)
+        with open(chemin, encoding="utf-8-sig") as f:
+            texte = f.read()
+    except (OSError, UnicodeDecodeError) as e:
+        raise ValueError("fichier rejeté %s : illisible (%s) ; %s" % (chemin, e, conseil))
+    candidats = [texte.strip()]
+    bloc = re.search(r"```[A-Za-z]*[ \t]*\r?\n(.*?)```", texte, re.S)
+    if bloc:
+        candidats.append(bloc.group(1).strip())
+    data, derniere = None, None
+    for c in candidats:
+        try:
+            data = json.loads(c)
+            break
+        except ValueError as e:
+            derniere = e
+    else:
+        raise ValueError("fichier rejeté %s : JSON invalide (%s) ; %s" % (chemin, derniere, conseil))
+    if isinstance(data, dict):
+        data = data.get("personas", [])
+    if not isinstance(data, list):
+        raise ValueError("fichier rejeté %s : une liste de personas est attendue ; %s" % (chemin, conseil))
+    return data
+
+
+def _commande_complement(quotas):
+    return '<py> "%s" quotas --completer --sortie "%s"' % (os.path.abspath(__file__), quotas)
+
+
+def _charger_fiches(dossier):
+    fiches = {}
+    for c in sorted(glob.glob(os.path.join(dossier, "quotas-*.json"))):
+        with open(c, encoding="utf-8") as f:
+            for fiche in json.load(f)["fiches"]:
+                fiches[fiche["id_provisoire"]] = fiche
+    return fiches
+
+
+def cmd_fusionner(args):
+    listes, fichiers_rejetes = [], []
+    for chemin in _fichiers(args.entrees):
+        try:
+            listes.append(_lire_liste_tolerante(chemin))
+        except ValueError as e:
+            fichiers_rejetes.append(chemin)
+            print("Attention : %s" % e, file=sys.stderr)
+    fiches = None
+    if args.quotas:
+        try:
+            fiches = _charger_fiches(args.quotas)
+        except (OSError, ValueError, KeyError) as e:
+            print("Erreur : %s" % e, file=sys.stderr)
+            return 2
+        if not fiches:
+            print("Erreur : aucun fichier quotas-*.json dans %s" % args.quotas, file=sys.stderr)
+            return 2
+    elif not listes:
+        print("Erreur : aucun fichier de générateur lisible dans %s" % args.entrees, file=sys.stderr)
         return 2
     personas, rapport = fusionner_listes(listes, args.n, fiches)
+    for avert in rapport["avertissements"]:
+        print("Attention : " + avert, file=sys.stderr)
     for pid, raison in rapport["rejets"]:
         print("Écarté %s : %s" % (pid, raison))
+    if fichiers_rejetes:
+        print("%d fichier(s) de générateur rejeté(s) en entier : %s" % (
+            len(fichiers_rejetes), ", ".join(fichiers_rejetes)))
+    if fiches is not None:
+        retenus = set(rapport["ids_retenus"])
+        a_completer = [i for i in fiches if i not in retenus] if rapport["manquants"] else []
+        os.makedirs(args.quotas, exist_ok=True)
+        with open(os.path.join(args.quotas, "a-completer.json"), "w", encoding="utf-8") as f:
+            json.dump({"ids": a_completer}, f, ensure_ascii=False, indent=2)
+            f.write("\n")
     if rapport["manquants"]:
-        print("Il manque %d personas pour atteindre %d (%d retenus). Génère un complément :\n"
-              "  py personas.py quotas --cible ... --total %d --generateurs 1 "
-              "--premier-generateur <numéro libre> --graine <autre graine> --sortie <dossier>"
-              % (rapport["manquants"], args.n, rapport["retenus"], rapport["manquants"]))
+        print("Il manque %d personas pour atteindre %d (%d retenus)." % (
+            rapport["manquants"], args.n, rapport["retenus"]))
+        if fichiers_rejetes:
+            print("Relance les générateurs dont le fichier est rejeté (même fiche de cadrage), ou génère un complément.")
+        if args.quotas:
+            print("Complément (régénère exactement les fiches rejetées ou absentes, mêmes quotas, "
+                  "sans toucher à resume.json) :\n  %s\n"
+                  "puis un générateur par nouveau fichier quotas-Gxx.json, puis relance `fusionner` "
+                  "avec les mêmes arguments." % _commande_complement(args.quotas))
     if rapport["en_trop"]:
         print("%d personas en trop ignorés (les premiers sont gardés)." % rapport["en_trop"])
     sortie_dir = os.path.dirname(os.path.abspath(args.sortie))
@@ -402,6 +549,36 @@ def cmd_fusionner(args):
 # valider
 # --------------------------------------------------------------------------
 
+def erreurs_persona(p, pid, controler_id=True):
+    """Contrôle de schéma d'un persona (dict) : liste de messages, vide si valide.
+
+    controler_id=False : l'id (provisoire, avant renumérotation) n'est pas exigé.
+    """
+    erreurs = []
+    manquants = [c for c in CHAMPS if c not in p and (controler_id or c != "id")]
+    en_plus = [c for c in p if c not in CHAMPS]
+    if manquants:
+        erreurs.append("%s : champs manquants %s" % (pid, manquants))
+    if en_plus:
+        erreurs.append("%s : champs inconnus %s" % (pid, en_plus))
+    age = p.get("age")
+    if isinstance(age, bool) or not isinstance(age, int) or not 5 <= age <= 100:
+        erreurs.append("%s : age invalide %r" % (pid, age))
+    for c in CHAMPS_TEXTE:
+        if c in p and not (isinstance(p[c], str) and p[c].strip()):
+            erreurs.append("%s : %s doit être un texte non vide" % (pid, c))
+    for c in CHAMPS_LISTE:
+        v = p.get(c)
+        if c in p and not (isinstance(v, list) and v and all(isinstance(x, str) and x.strip() for x in v)):
+            erreurs.append("%s : %s doit être une liste non vide de textes" % (pid, c))
+    if "accessibilite" in p and not isinstance(p["accessibilite"], str):
+        erreurs.append("%s : accessibilite doit être un texte (vide si aucun besoin)" % pid)
+    for c, permis in ENUMS.items():
+        if c in p and p[c] not in permis:
+            erreurs.append("%s : %s=%r hors de %s" % (pid, c, p[c], permis))
+    return erreurs
+
+
 def valider_personas(personas, n=N_TOTAL):
     """Retourne (erreurs, repartition). erreurs vide = valide."""
     erreurs = []
@@ -415,32 +592,12 @@ def valider_personas(personas, n=N_TOTAL):
         if not isinstance(p, dict):
             erreurs.append("%s : doit être un objet" % pid)
             continue
-        manquants = [c for c in CHAMPS if c not in p]
-        en_plus = [c for c in p if c not in CHAMPS]
-        if manquants:
-            erreurs.append("%s : champs manquants %s" % (pid, manquants))
-        if en_plus:
-            erreurs.append("%s : champs inconnus %s" % (pid, en_plus))
         if not re.fullmatch(r"P\d{3,}", str(p.get("id", ""))):
             erreurs.append("%s : id invalide (attendu P001)" % pid)
         if pid in ids:
             erreurs.append("%s : id en double" % pid)
         ids.add(pid)
-        age = p.get("age")
-        if isinstance(age, bool) or not isinstance(age, int) or not 5 <= age <= 100:
-            erreurs.append("%s : age invalide %r" % (pid, age))
-        for c in CHAMPS_TEXTE:
-            if c in p and not (isinstance(p[c], str) and p[c].strip()):
-                erreurs.append("%s : %s doit être un texte non vide" % (pid, c))
-        for c in CHAMPS_LISTE:
-            v = p.get(c)
-            if c in p and not (isinstance(v, list) and v and all(isinstance(x, str) and x.strip() for x in v)):
-                erreurs.append("%s : %s doit être une liste non vide de textes" % (pid, c))
-        if "accessibilite" in p and not isinstance(p["accessibilite"], str):
-            erreurs.append("%s : accessibilite doit être un texte (vide si aucun besoin)" % pid)
-        for c, permis in ENUMS.items():
-            if c in p and p[c] not in permis:
-                erreurs.append("%s : %s=%r hors de %s" % (pid, c, p[c], permis))
+        erreurs.extend(erreurs_persona(p, pid))
 
     valides = [p for p in personas if isinstance(p, dict)]
     total = len(valides) or 1
@@ -519,12 +676,16 @@ def main(argv=None):
     sous = p.add_subparsers(dest="commande", required=True)
 
     q = sous.add_parser("quotas", help="génère les fiches de cadrage des générateurs")
-    q.add_argument("--cible", required=True, help="fichier JSON de la cible (voir l'en-tête du script)")
-    q.add_argument("--graine", type=int, required=True, help="graine (notée dans l'état)")
+    q.add_argument("--cible", help="fichier JSON de la cible (voir l'en-tête du script)")
+    q.add_argument("--graine", type=int, help="graine (notée dans l'état)")
+    q.add_argument("--completer", action="store_true",
+                   help="régénère exactement les fiches rejetées par la dernière fusion "
+                        "(lit <sortie>/a-completer.json ; n'écrase pas resume.json)")
     q.add_argument("--sortie", required=True, help="dossier des fichiers quotas-Gxx.json")
     q.add_argument("--total", type=int, default=N_TOTAL, help="nombre de personas (défaut 200)")
     q.add_argument("--generateurs", type=int, default=N_GENERATEURS, help="nombre de générateurs (défaut 10)")
-    q.add_argument("--premier-generateur", type=int, default=1, help="numéro du premier générateur (défaut 1)")
+    q.add_argument("--premier-generateur", type=int, default=None,
+                   help="numéro du premier générateur (défaut 1 ; avec --completer : le premier libre)")
     q.set_defaults(fonction=cmd_quotas)
 
     f = sous.add_parser("fusionner", help="assemble, renumérote et déduplique")

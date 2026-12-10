@@ -1,6 +1,8 @@
 """Tests de personas.py (sans réseau ni modèle)."""
 
+import contextlib
 import copy
+import io
 import json
 import os
 import tempfile
@@ -229,6 +231,131 @@ class TestFusion(unittest.TestCase):
                 self.assertEqual(len(json.load(f)), 12)
             # il en manque : code de sortie 1
             self.assertEqual(personas.main(["fusionner", "--entrees", brut, "--sortie", sortie, "--n", "20"]), 1)
+
+
+class TestFusionRobuste(unittest.TestCase):
+    """Fusion : lecture fichier par fichier, blocs ```json, schéma, complément."""
+
+    def lot_parfait(self, gid, fiches, depart):
+        brut = []
+        for k, f in enumerate(fiches):
+            p = persona_valide(depart + k, id=f["id_provisoire"], genre=f["genre"], pays=f["pays"],
+                               ville_type=f["ville_type"], revenu=f["revenu"],
+                               aisance_numerique=f["aisance_numerique"], temperament=f["temperament"],
+                               attitude_achat=f["attitude_achat"], age=f["age_tranche"][0],
+                               accessibilite=f["accessibilite"])
+            brut.append(p)
+        return brut
+
+    def monter(self, d, total=20, generateurs=2):
+        c = os.path.join(d, "cible.json")
+        with open(c, "w", encoding="utf-8") as f:
+            json.dump(cible(), f)
+        quotas = os.path.join(d, "quotas")
+        self.assertEqual(personas.main(["quotas", "--cible", c, "--graine", "3", "--total", str(total),
+                                        "--generateurs", str(generateurs), "--sortie", quotas]), 0)
+        brut = os.path.join(d, "brut")
+        os.makedirs(brut)
+        lots = {}
+        for gid in ["G%02d" % (i + 1) for i in range(generateurs)]:
+            with open(os.path.join(quotas, "quotas-%s.json" % gid), encoding="utf-8") as f:
+                lots[gid] = json.load(f)["fiches"]
+        return quotas, brut, lots
+
+    def test_bloc_json_tolere_et_fichier_illisible_nomme(self):
+        with tempfile.TemporaryDirectory() as d:
+            quotas, brut, lots = self.monter(d)
+            ecrit = self.lot_parfait("G01", lots["G01"], 1)
+            with open(os.path.join(brut, "G01.json"), "w", encoding="utf-8") as f:
+                f.write("Voici le fichier :\n```json\n" + json.dumps(ecrit) + "\n```\n")
+            with open(os.path.join(brut, "G02.json"), "w", encoding="utf-8") as f:
+                f.write("{ pas du json")
+            sortie = os.path.join(d, "personas.json")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()) as out:
+                code = personas.main(["fusionner", "--entrees", brut, "--quotas", quotas,
+                                      "--sortie", sortie, "--n", "20"])
+            self.assertEqual(code, 1)
+            self.assertIn("G02.json", err.getvalue())
+            self.assertIn("relance ce générateur (G02)", err.getvalue())
+            with open(sortie, encoding="utf-8") as f:
+                self.assertEqual(len(json.load(f)), 10)
+            # la commande de complément reprend le même dossier de quotas
+            self.assertIn("--completer", out.getvalue())
+            self.assertIn(quotas, out.getvalue())
+
+    def test_elements_non_objets_ignores_et_schema_applique(self):
+        liste = [persona_valide(1, id="G01-01"), "texte", 42, None,
+                 persona_valide(2, id="G01-02", bonus="x"),
+                 persona_valide(3, id="G01-03", revenu="riche"),
+                 persona_valide(4, id="G01-04", id_provisoire="G01-04", age_tranche=[30, 40])]
+        liste[-1].pop("id_provisoire")
+        liste[-1].pop("age_tranche")
+        extra = persona_valide(5, id="G01-05", id_provisoire="G01-05", age_tranche=[30, 40])
+        liste.append(extra)
+        res, rapport = personas.fusionner_listes([liste], 5)
+        self.assertEqual(len(res), 3)  # G01-01, G01-04, G01-05
+        self.assertEqual(len(rapport["avertissements"]), 3)
+        raisons = dict(rapport["rejets"])
+        self.assertIn("champs inconnus", raisons["G01-02"])
+        self.assertIn("revenu='riche'", raisons["G01-03"])
+        for p in res:
+            self.assertNotIn("id_provisoire", p)
+            self.assertNotIn("age_tranche", p)
+        erreurs, _ = personas.valider_personas(res, 3)
+        self.assertFalse([e for e in erreurs if "champs" in e or "invalide" in e])
+
+    def test_champ_manquant_ecarte_et_compte_pour_le_complement(self):
+        p = persona_valide(1, id="G01-01")
+        del p["foyer"]
+        res, rapport = personas.fusionner_listes([[p, persona_valide(2, id="G01-02")]], 2)
+        self.assertEqual(len(res), 1)
+        self.assertEqual(rapport["manquants"], 1)
+        self.assertIn("champs manquants", dict(rapport["rejets"])["G01-01"])
+
+    def test_completer_regenere_exactement_les_fiches_rejetees(self):
+        with tempfile.TemporaryDirectory() as d:
+            quotas, brut, lots = self.monter(d)
+            g1 = self.lot_parfait("G01", lots["G01"], 1)
+            g2 = self.lot_parfait("G02", lots["G02"], 100)
+            g2[0]["revenu"] = "faible" if g2[0]["revenu"] != "faible" else "élevé"   # quota non respecté
+            del g2[1]["foyer"]                                                     # schéma invalide
+            with open(os.path.join(brut, "G01.json"), "w", encoding="utf-8") as f:
+                json.dump(g1, f)
+            with open(os.path.join(brut, "G02.json"), "w", encoding="utf-8") as f:
+                json.dump(g2, f)
+            sortie = os.path.join(d, "personas.json")
+            with open(os.path.join(quotas, "resume.json"), encoding="utf-8") as f:
+                resume_avant = f.read()
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(personas.main(["fusionner", "--entrees", brut, "--quotas", quotas,
+                                                "--sortie", sortie, "--n", "20"]), 1)
+                self.assertEqual(personas.main(["quotas", "--completer", "--sortie", quotas]), 0)
+            with open(os.path.join(quotas, "a-completer.json"), encoding="utf-8") as f:
+                ids = json.load(f)["ids"]
+            self.assertEqual(ids, [g2[0]["id"], g2[1]["id"]])
+            with open(os.path.join(quotas, "quotas-G03.json"), encoding="utf-8") as f:
+                comp = json.load(f)
+            self.assertEqual([x["id_provisoire"] for x in comp["fiches"]], ids)
+            self.assertEqual(comp["fiches"], [f for f in lots["G02"][:2]])
+            with open(os.path.join(quotas, "resume.json"), encoding="utf-8") as f:
+                self.assertEqual(f.read(), resume_avant)
+            # le générateur de complément livre ces 2 fiches : la fusion est complète
+            with open(os.path.join(brut, "G03.json"), "w", encoding="utf-8") as f:
+                json.dump(self.lot_parfait("G03", comp["fiches"], 200), f)
+            with contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(personas.main(["fusionner", "--entrees", brut, "--quotas", quotas,
+                                                "--sortie", sortie, "--n", "20"]), 0)
+            with open(sortie, encoding="utf-8") as f:
+                self.assertEqual(len(json.load(f)), 20)
+            with contextlib.redirect_stdout(io.StringIO()) as out:
+                self.assertEqual(personas.main(["quotas", "--completer", "--sortie", quotas]), 0)
+            self.assertIn("Rien à compléter", out.getvalue())
+
+    def test_completer_sans_fusion_prealable(self):
+        with tempfile.TemporaryDirectory() as d:
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(personas.main(["quotas", "--completer", "--sortie", d]), 2)
 
 
 class TestValider(unittest.TestCase):

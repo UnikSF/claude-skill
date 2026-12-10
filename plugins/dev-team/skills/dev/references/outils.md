@@ -118,7 +118,7 @@ Le but est de voir le changement fonctionner, pas seulement de lire que les test
 - Les autres plugins (cuisine, cesi, token-whip) ne servent pas à /dev.
 
 ## Sous-sessions Claude Code
-- Création, pilotage, messages, contrainte du tour utilisateur, isolation, registre, budget et repli : `references/sous-sessions.md` (référence unique). Outils à charger par `ToolSearch` : `mcp__ccd_session__start_session`, `mcp__ccd_session_mgmt__list_sessions`, `get_session`, `list_events`, `set_session_effort`, `set_session_model`, `SendMessage` ; en session cloud `mcp__claude-code-remote__create_session`, `send_message`, `list_events`, `get_session`. Détection en phase 0 ; aucun outil : tout en sous-agents.
+- Création, pilotage, messages, contrainte du tour utilisateur, isolation, registre, budget et repli : `references/sous-sessions.md` (référence unique). Outils à charger par `ToolSearch` : `mcp__ccd_session__start_session`, `mcp__ccd_session_mgmt__list_sessions` (`{linked: true}`), `get_session`, `list_events`, `set_session_effort`, `set_session_model`, `SendMessage` ; en session cloud (conteneur séparé, protocole dédié) `mcp__claude-code-remote__create_session`, `send_message`, `list_sessions` (`{children: true}`), `list_events`, `get_session` ; `interrupt_session` et `archive_session` si disponibles ; `Monitor` pour le délai maximal. Détection en phase 0 ; aucun outil : tout en sous-agents.
 
 ## Outils de session utiles
 

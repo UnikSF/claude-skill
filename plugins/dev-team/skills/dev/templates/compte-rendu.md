@@ -75,7 +75,7 @@ Total zone : `<base → avant réduction → après>`, écart `<−x %>` par rap
 | `<INV-01>` | `<énoncé>` | `<prouvé / contre-exemple (corrigé) / contre-exemple signalé non corrigé (hors demande) / non traité (hors fichiers modifiés) / reformulé>` | `<…>` |
 
 ## Sous-sessions
-`<aucune (tout en sous-agents : outil absent, refus, ou petits lots) | liste : domaine, modèle/effort, rapport lu, état>`. Les vérifications, la passe finale et le statut sont ceux de l'advisor.
+`<aucune (tout en sous-agents : outil absent, refus, ou petits lots) | liste : domaine, mode (desktop ou cloud), modèle/effort, rapport lu, état (fermée), repli éventuel après délai dépassé>`. Les vérifications, la passe finale et le statut sont ceux de l'advisor.
 
 ## Tours de vérification
 `<n>`/5 tours de vérification, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`. (Distincts des tours d'agent, `maxTurns`.)
