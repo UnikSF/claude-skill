@@ -22,12 +22,12 @@ Le compte rendu est en français, sans récit de la démarche, sans question, sa
 - Modèle réel de l'advisor : `<modèle qui a réellement servi>`
 
 ## Note par tour
-| Tour | Type | Graine | Avis | Note brute | Note calibrée | Écart-type | IC 90 % | Min–max | Repris du tour précédent | Changements faits ensuite |
+| Tour | Type | Graine | Avis | `moyenne_brute` | `moyenne_calibree` | `ecart_type_calibre` | `ic90_calibre` | Min–max calibré | Repris du tour précédent | Changements faits ensuite |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | mesure | `<graine>` | `<20>` | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | 0 | `<résumé>` |
 | `<k>` | `<mesure / confirmation>` | `<graine>` | `<20>` | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<r>` (plafond `<p>`) | `<résumé, ou « aucun » pour une confirmation>` |
 
-Protocole constant : température `<T>`, modèle `<nom>`, jeux d'ancres `<5>`, calibration `scripts/calibration.json`, notes calculées par `scripts/ssr.py` ; la note calibrée fonde le statut, la note brute est donnée pour mémoire. Critère d'arrêt : `<confirmation sur un second tour / autre>`.
+Protocole constant : température `<T>` et modèle `<nom>` (lus dans `calibration.json`, jamais forcés), jeux d'ancres `<6>`, calibration `scripts/calibration.json`, notes calculées par `scripts/ssr.py` ; `moyenne_calibree` fonde le statut, la note brute est donnée pour mémoire. Critère d'arrêt : `<confirmation sur un second tour / autre>`.
 
 ## Personas tirés
 | Tour | Ids | Repris |
@@ -65,10 +65,12 @@ Avis rejetés puis redemandés à un agent neuf (aucun persona n'est retiré) : 
 - Les notes viennent de personas **simulés**, pas de vrais utilisateurs : elles ne remplacent pas une étude réelle.
 - La valeur absolue est indicative (dépend du modèle d'embedding, des ancres, de la température et de la calibration) ; la progression d'un tour à l'autre, à protocole constant, est plus fiable.
 - **La note dépend en partie du tempérament imposé aux personas** (répartition fixée par les quotas, dont au moins 30 % de profils critiques, méfiants, sceptiques ou exigeants) : une autre répartition donnerait une autre note.
+- **Limites de la notation** : l'ironie, le sarcasme et un ton joyeux hors sujet gonflent la note ; un avis « 9 » vaut en moyenne ~7,5 calibré et un « 10 » ~9,3, donc une moyenne de 9 exige des avis presque tous sans réserve. Calibration sur 76 textes d'un seul auteur : métriques optimistes.
 - `<écart-type élevé, tirage petit, matériel montré aux personas (produit non testable en vrai, description fidèle…), autres limites>`
 
 ## Choix modifiés
 `<choix initial → raison → alternative ; « aucun » sinon>`
+Exemple prérempli si e5-large a servi : « Modèle de notation : MiniLM (220 Mo) prévu → e5-large (2,24 Go), car MiniLM ne permettait pas d'atteindre 9/10 (avis maximal plafonné à ~8,2) ». Si e5-large est absent : NON VERT « outil de notation incomplet » (notes brutes seules, cible non jugeable, jamais de VERT sur une note brute).
 
 ## Actions manuelles demandées
 `<action, étapes exactes ; « aucune » sinon>`. Une commande à lancer sur le PC de l'utilisateur copie sa sortie dans le presse-papiers (Git Bash : `> /dev/clipboard 2>&1` ; PowerShell : `2>&1 | Set-Clipboard` ; macOS : `2>&1 | pbcopy` ; Linux : `2>&1 | xclip -selection clipboard` ou `2>&1 | wl-copy`), avec la ligne « lance ceci puis colle-moi le résultat », sans secret.

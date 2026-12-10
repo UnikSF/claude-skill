@@ -29,7 +29,7 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 ## Cible et protocole (figés)
 - Produit et où le voir : `<lien, dépôt, fichiers, captures ; dossier montré aux personas : .produit/produit/>`
 - Cible d'utilisateurs : `<description>` ; fichier de cible `.produit/cible.json` (description sans le produit ; poids éventuels de répartition)
-- Note cible : `<N>/10` · Température T : `<0.2>` · Modèle d'embedding : `<nom>` · Ancres : `scripts/ancres.json`
+- Note cible : `<N>/10` · Température T et modèle d'embedding : lus dans `scripts/calibration.json` (`<0.5>`, `<intfloat/multilingual-e5-large>`), jamais forcés · Ancres : `scripts/ancres.json`
 - Commande Python : `<py (Windows) | python | python3>`, dans cet ordre selon ce qui existe ; chemins entre guillemets
 - **Graine de session** : `<graine, tirée une fois en phase 1 puis figée>` ; graine du tour N = graine de session + N (aucun choix libre) ; graine des quotas = graine de session
 - **Critère d'arrêt (figé)** : la cible est atteinte quand la note calibrée moyenne ≥ cible sur un tour **et** sur un **tour de confirmation** qui suit (nouveau tirage, aucun changement entre les deux) ; 6 tours au plus, confirmation comprise. Variante écrite mais non retenue : borne basse de l'intervalle de confiance à 90 % > cible. `<critère retenu si différent>`
@@ -51,7 +51,7 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 - Au plus 6 tours d'enquête, tour de confirmation compris.
 
 ## Tours
-| Tour | Type | Graine (session + N) | Personas tirés (ids) | Repris / plafond | Note brute | Note calibrée | Écart-type (calibrée) | IC 90 % | Min–max | Changements faits ensuite |
+| Tour | Type | Graine (session + N) | Personas tirés (ids) | Repris / plafond | `moyenne_brute` | `moyenne_calibree` | `ecart_type_calibre` | `ic90_calibre` | Min–max | Changements faits ensuite |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | mesure | `<graine>` | `<P…>` | 0 / 0 | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<résumé, ou « aucun (confirmation) »>` |
 | `<k>` | `<mesure / confirmation>` | `<graine>` | `<P…>` | `<r> / <plafond>` | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<…>` |

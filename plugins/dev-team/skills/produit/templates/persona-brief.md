@@ -42,13 +42,13 @@ en français, avec les mots de cette personne. Raconte :
 - si tu en parlerais autour de toi, et comment.
 Pas de note chiffrée, pas d'étoiles, pas de « x sur 10 ». Pas de liste à puces ni de titre : un texte
 qui coule, comme un vrai message laissé par un utilisateur. Dis ce que cette personne dirait vraiment,
-y compris du mal ou de l'indifférence si c'est ce qu'elle ressentirait. N'invente pas de fonctions que tu
+y compris du mal ou de l'indifférence si c'est ce qu'elle ressentirait. Écris franchement, au premier degré, sans ironie ni sarcasme ; parle du produit (pas d'autre sujet). N'invente pas de fonctions que tu
 n'as pas vues. Réponds uniquement par l'avis, sans introduction ni commentaire.
 ````
 
 ## Contrôle de l'avis reçu (par toi)
 
-- Longueur : 8 à 15 phrases, **5 à 15 pour un persona « laconique »** (tempérament de la fiche). Première personne, aucune note chiffrée, aucune sortie du rôle ni commentaire sur l'exercice, aucune mention de `.produit/` ou d'un fichier hors matériel. Sinon l'avis est **rejeté** : redemande-le **au même persona** (même fiche, même matériel) à un agent **neuf**, autant de fois qu'il faut (5 essais au plus).
+- Longueur : 8 à 15 phrases, **5 à 15 pour un persona « laconique »** (tempérament de la fiche). Première personne, aucune note chiffrée, aucune sortie du rôle ni commentaire sur l'exercice, aucune mention de `.produit/` ou d'un fichier hors matériel, texte hors sujet (qui ne parle pas du produit). Sinon l'avis est **rejeté** : redemande-le **au même persona** (même fiche, même matériel) à un agent **neuf**, autant de fois qu'il faut (5 essais au plus).
 - **Aucun persona n'est jamais retiré** du tour par toi : un retrait non aléatoire biaiserait la note. Si après 5 essais un persona reste sans avis utilisable, ne le remplace pas à la main : le tour garde ce nombre d'avis, et le compte rendu le dit (personas concernés, raison).
 - Tu n'édites jamais un avis (ni pour l'adoucir ni pour le raccourcir), tu ne supprimes jamais un avis négatif et tu n'écris jamais un avis toi-même.
 - En tête du fichier `avis-<id>.md`, rien d'autre que l'avis (le script retire de toute façon les titres Markdown et l'en-tête YAML).

@@ -78,7 +78,8 @@ Boucle de vérification :
 
 `/produit <produit>` améliore un produit jusqu'à une note cible (défaut 9/10), mesurée par une enquête auprès d'utilisateurs simulés.
 - Déroulé : une série de questions au départ ; 200 personas créés par la session pour la cible, par 10 générateurs indépendants ; tours de 20 personas tirés au hasard, au plus 30 % repris du tour précédent ; avis sans filtre donnés par des agents neufs.
-- Note par Semantic Similarity Rating (SSR) : modèle local gratuit fastembed + `paraphrase-multilingual-MiniLM-L12-v2`, température 0,2.
+- Note par Semantic Similarity Rating (SSR) : modèle local gratuit fastembed + `intfloat/multilingual-e5-large` (2,24 Go, téléchargé une fois). Note calibrée sur un corpus de 76 textes (Spearman 0,96, erreur moyenne 0,6 en validation).
+- Limites de la notation : l'ironie et le sarcasme gonflent la note ; la cible 9/10 est exigeante (un avis « 9 » vaut ~7,5 calibré, un « 10 » ~9,3).
 - Puis changements et nouveau tour, 6 tours au maximum ; travail en sous-sessions.
 - Installation : `py -m pip install fastembed`.
 - Limites : les notes sont simulées, donc indicatives.
