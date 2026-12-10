@@ -4,11 +4,11 @@ Fichier de l'advisor, à la racine du dépôt dans `.dev-team/` (dossier déjà 
 
 Un invariant **implicite** n'est garanti ni par un type, ni par une validation, ni par un test existant. Catégories à parcourir : formats de données, préconditions, unicité, ordres, bornes, idempotence, relations entre champs, états impossibles, conventions d'API.
 
-Statuts : `à prouver` · `prouvé` (test de propriété, tests d'exemples aux bords, ou assertion + raisonnement) · `contre-exemple` (bug : correction et test de non-régression, voir « Bugs → tests ») · `reformulé` (comportement voulu : nouvel énoncé et raison).
+Statuts : `à prouver` · `prouvé` (test de propriété, tests d'exemples aux bords, ou assertion + raisonnement) · `contre-exemple` (bug : correction et test de non-régression, voir « Bugs → tests ») · `contre-exemple signalé non corrigé (hors demande)` (code non touché par la demande, correction hors périmètre : contre-exemple concret noté, listé au compte rendu, ne bloque pas le VERT ; jamais corrigé dans un commit de réduction) · `reformulé` (comportement voulu : nouvel énoncé et raison). Avec plusieurs agents d'inventaire, l'advisor renumérote les `INV-xx`. Tests de propriété à graine fixe.
 
 ## Zone `<nom de la zone : fichiers touchés et dépendances directes>`
 | ID | Énoncé | Où (fichier:ligne) | Statut | Preuve ou contre-exemple |
 |---|---|---|---|---|
-| INV-01 | `<ex. le total d'un panier n'est jamais négatif>` | `<fichier:ligne>` | `<à prouver / prouvé / contre-exemple / reformulé>` | `<test (nom, fichier), ou raisonnement, ou entrée → résultat obtenu et attendu>` |
+| INV-01 | `<ex. le total d'un panier n'est jamais négatif>` | `<fichier:ligne>` | `<à prouver / prouvé / contre-exemple / contre-exemple signalé non corrigé / reformulé>` | `<test (nom, fichier), ou raisonnement, ou entrée → résultat obtenu et attendu>` |
 
-Récapitulatif : `<p>` prouvés · `<c>` contre-exemples (dont `<b>` corrigés avec test) · `<r>` reformulés · `<a>` à prouver (doit être 0 à la passe finale pour les zones touchées).
+Récapitulatif : `<p>` prouvés · `<c>` contre-exemples (dont `<b>` corrigés avec test, `<h>` signalés non corrigés hors demande) · `<r>` reformulés · `<a>` à prouver (doit être 0 à la passe finale pour les zones touchées).

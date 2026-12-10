@@ -14,7 +14,7 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 - Commande à lancer par l'utilisateur : sortie copiée dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, autres shells : `checklists/phase-0.md` § 8), jamais de secret ; sauf commande interactive.
 
 ## Consignes permanentes (rappel, à relire après chaque compaction)
-- Parallélisme maximal, sans retirer de vérification : tout ce qui est indépendant part dans un même message, en arrière-plan ; ni `sleep` ni `Monitor` ; préparer le lot suivant pendant la vérification (`checklists/parallelisme.md`).
+- Parallélisme maximal, sans retirer de vérification : tout ce qui est indépendant part dans un même message, en arrière-plan (8 agents simultanés au plus, usage relevé avant chaque vague) ; jamais de `sleep` dans la conversation de l'advisor ; attente de CI ou de serveur : `subscribe_pr_activity` (GitHub), sinon `Monitor` avec une boucle `until` (60 s au moins, état terminal, délai maximal), à défaut Bash `run_in_background` avec `timeout` ; préparer le lot suivant pendant la vérification (`checklists/parallelisme.md`).
 - Chaque `/dev` : un lot de réduction (−50 % de lignes de la zone, comportement identique), un test de non-régression dédié par bug corrigé, les invariants implicites prouvés ou contredits (`checklists/qualite.md`).
 
 ## Demande
@@ -45,7 +45,8 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 ## Plan, lots et tours de vérification
 - Lots : `<lot 1 : parties (petites, fichiers disjoints, lancées ensemble en parallèle) ; lot de réduction : zone, parties ; lot 2 : …>` (aucun plafond de lots ; condition : tours restants ≥ lots restants + 1)
 - Préparation du lot suivant pendant la vérification en cours : `<briefs prêts, exploration faite, aucun développeur lancé avant la vérification>`
-- Agents lancés en arrière-plan (aucun `sleep` ni `Monitor`) : voir « Agents en cours »
+- Agents lancés en arrière-plan (jamais de `sleep` dans la conversation de l'advisor) : voir « Agents en cours »
+- Réduction (facultative, sacrifiable) : `<lancée au tour n | non faite : budget de tours | annulée : raison>`
 - Arbre de décision retenu : `<cas 1 hooks | cas 2 worktree natif | cas 3 arbre courant>`
 - SHA de base du lot en cours (littéral) : `<sha>`
 - Tour de vérification : `<n>`/5 — dernière vérification : `<portes, résultat>`

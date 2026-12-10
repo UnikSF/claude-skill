@@ -31,7 +31,7 @@ Règle générale : un outil absent n'est jamais bloquant. On applique le repli 
 - Le même relecteur, lancé pendant les lots précédents, **repère les candidats à la réduction** (code mort, doublons, abstractions inutiles, configuration superflue) pour le lot de réduction ; pour ce lot, un relecteur `opus` indépendant contrôle que le comportement est identique (voir `checklists/qualite.md`).
 
 ### Agents en parallèle et en arrière-plan
-- Plusieurs appels `Agent` (et autres appels indépendants) dans **un même message** ; `run_in_background: true` pour les agents et commandes longues : tu es relancé à leur fin. Pas de `sleep`, pas de `Monitor` (voir `checklists/parallelisme.md`).
+- Plusieurs appels `Agent` (et autres appels indépendants) dans **un même message** ; `run_in_background: true` pour les agents et commandes longues : tu es relancé à leur fin. Pas de `sleep` dans ta conversation (attentes de CI ou de serveur : voir « Attente de pipeline » ci-dessous et `checklists/parallelisme.md` § 4). Plafond : 8 agents simultanés.
 - Inventaire des invariants : `Agent(subagent_type="Explore", model="opus")`, lecture seule ; il rend la liste, tu l'écris dans `.dev-team/invariants.md`.
 - Mécanique (tests, lint, build, comptages, contrôles de signatures et de Markdown, captures « avant ») : `general-purpose`, `haiku`, effort `low`, sorties brutes.
 
@@ -103,7 +103,7 @@ Le but est de voir le changement fonctionner, pas seulement de lire que les test
 - Un écart vu en production après fusion : nouvelle branche et nouvelle MR de correction, jamais de réécriture de la branche fusionnée.
 
 ### Attente de pipeline
-- Pas de `sleep` ni de `Monitor` dans la conversation de l'advisor : `subscribe_pr_activity` sur GitHub, sinon une commande lancée en arrière-plan (`run_in_background`) qui rend la main quand la condition est vraie. Pendant l'attente, l'advisor prépare le lot suivant.
+- Attente de CI, de déploiement ou de serveur : jamais de `sleep` au premier plan, jamais d'interrogation répétée à la main. GitHub : `subscribe_pr_activity` si l'outil existe. Sinon (GitLab, autre CI, serveur local) : `Monitor` (`ToolSearch select:Monitor`) avec une boucle `until` qui interroge toutes les 60 s au moins, s'arrête sur tout état terminal (success, failed, canceled, skipped, manual) et a un délai maximal explicite. À défaut de `Monitor`, la même boucle en Bash `run_in_background` avec un `timeout`. Le `sleep` n'est permis qu'à l'intérieur de cette boucle d'arrière-plan (et pour la courte attente des développeurs sur `index.lock`). Pendant ce temps l'advisor prépare le lot suivant ou termine son tour ; à la notification, il lit l'état réel.
 - Un job de déploiement rouge n'est pas forcément un échec du changement. Vérifier l'état réel avant de conclure.
 
 ### Jetons manquants
@@ -119,7 +119,7 @@ Le but est de voir le changement fonctionner, pas seulement de lire que les test
 
 ## Outils de session utiles
 
-- `Monitor` : **non utilisé par /dev** (aucune attente passive) ; les agents et commandes en arrière-plan relancent l'advisor à leur fin.
+- `Monitor` : attendre une condition (CI, serveur prêt, fichier créé) sans bloquer l'advisor.
 - `SendMessage` : reprendre un sous-agent arrêté (limite de tours d'agent, `maxTurns`), **avant** le nettoyage de son worktree. Outil différé : faire `ToolSearch select:SendMessage` à chaque reprise. S'il échoue après un redémarrage, relancer depuis l'état noté. Une correction après vérification n'est pas une reprise : c'est un nouveau brief de correction dans l'arbre courant.
 - `TaskStop` : arrêter une tâche de fond qui ne sert plus.
 - `Workflow` : seulement si l'utilisateur l'a autorisé, par exemple pour une revue en éventail. Un workflow peut être perdu en plein lot : l'état noté permet de reprendre.

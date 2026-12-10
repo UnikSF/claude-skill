@@ -41,9 +41,9 @@ Une entrée par échec de ce développeur :
 
 ## Bugs à transformer en test de non-régression
 Pour chaque échec ci-dessus qui est un **bug** (trouvé en revue, en recette, en vérification réelle, par un contre-exemple d'invariant, ou signalé par l'utilisateur) : `<bug : symptôme, reproduction, source>`.
-- Écris un test **dédié, nommé d'après le bug**, qui **échoue sans ta correction** : lance-le (rouge, sortie brute), corrige, relance (vert, sortie brute). Ces deux lancements s'ajoutent à ta vérification ciblée. Rouge impossible : explique-le et donne le contrôle le plus proche (test d'intégration, script reproductible). Framework de test : `<commande, ou « aucun : script de vérification reproductible »>`.
-- Échec dû à une régression déjà couverte par un test existant (rouge avant la correction) : ce test sert, cite-le.
-- Contre-exemple d'invariant : `<ID, énoncé, contre-exemple>` — corrige et teste, ou, si le comportement est voulu, reformule l'invariant et dis pourquoi.
+- Écris un test **dédié, nommé d'après le bug**, qui **échoue sans ta correction**, par un **échec d'assertion qui montre le symptôme** (pas une erreur d'import ou de compilation) : lance-le (rouge, sortie brute), corrige, relance (vert, sortie brute). Ces deux lancements s'ajoutent à ta vérification ciblée. Rouge impossible : explique-le et donne le contrôle le plus proche (test d'intégration, script reproductible). Framework de test : `<commande, ou « aucun : script de vérification reproductible »>`.
+- Dérogation limitée : seulement pour une régression **introduite pendant ce `/dev`**, détectée en P1 par un test existant qui n'était pas rouge à l'état initial et que ta correction ne modifie pas : cite ce test au lieu d'en écrire un. Jamais pour un bug trouvé en P4, P5, P6, par un invariant ou signalé par l'utilisateur. Les corrections de P2 (lint) et de P3 (build) n'exigent pas de test.
+- Contre-exemple d'invariant : `<ID, énoncé, contre-exemple>` — corrige et teste (commit séparé, jamais dans un commit de réduction), ou, si le comportement est voulu, reformule l'invariant et dis pourquoi.
 - Aucun bug dans cette correction : « aucun ».
 
 ## Sorties brutes

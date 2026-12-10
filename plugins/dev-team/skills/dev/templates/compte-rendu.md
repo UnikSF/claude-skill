@@ -50,13 +50,15 @@ Couverture : `<x>`/`<n>` OK, `<y>`/`<n>` non vérifiables faute d'outil (accord 
 Un élément n'est jamais « Non vérifiable » quand un environnement exécutable existe : il est KO (seule exception : outil absent, signalé et accepté en phase 1, alors écrit « non vérifiable faute d'outil » avec sa raison, et compté dans le total n, sur la ligne y/n). Le statut VERT exige que tous les autres éléments soient OK (x + y = n).
 
 ## Réduction du code
-Zone : `<fichiers touchés par la demande et dépendances directes>`. Objectif : −50 % de lignes de code de production existant de la zone, comportement strictement identique (prouvé par les tests et les invariants).
+Statut de la réduction (facultative et sacrifiable) : `<faite | non faite : budget de tours | annulée : raison (git revert de ses commits)>` ; elle n'empêche pas le VERT.
 
-| Fichier | Lignes avant | Lignes après | Écart (%) |
-|---|---|---|---|
-| `<fichier>` | `<n>` (`git show <sha>:<fichier> \| wc -l`) | `<n>` (`wc -l <fichier>`) | `<−x %>` |
+Zone : `<fichiers touchés par la demande et dépendances directes>`. Objectif : −50 % de lignes de code de production existant de la zone, comportement strictement identique (prouvé par le filet de tests de caractérisation, les tests et les invariants). Méthode de comptage : `<cloc | tokei | scc | wc -l hors lignes vides et commentaires>`, après le formateur du dépôt des deux côtés.
 
-Total zone : `<avant → après, −x %>` ; `git diff --shortstat <base>..HEAD -- <zone>` : `<sortie>`. Code ajouté par la fonctionnalité et tests, comptés à part : `<lignes>`. Objectif −50 % : `<atteint | maximum sûr atteint, car … (par fichier)>`. Nombre de tests avant / après : `<n / n>` (jamais en baisse).
+| Fichier | Lignes à `<base>` | Avant réduction (code ajouté par la fonctionnalité compris) | Après | Écart (%) |
+|---|---|---|---|---|
+| `<fichier>` | `<n>` (`git show <base>:<fichier>`) | `<n>` | `<n>` (0 si supprimé ; fichier créé par la réduction inclus) | `<−x %>` |
+
+Total zone : `<base → après, −x %>`. Delta net du dépôt entier (`git diff --shortstat <base>..HEAD`) : `<sortie>`. Code ajouté par la fonctionnalité, tests et assertions d'invariant ajoutées, comptés à part : `<lignes>`. Objectif −50 % : `<atteint | maximum sûr atteint, car … (par fichier)>`. Nombre de tests avant / après : `<n / n>` (jamais en baisse). Fichiers du filet inchangés depuis leur commit : `<oui>`. Candidats à réduire (dépendances directes non couvertes par le filet, non réduites) : `<liste, ou « aucun »>`.
 
 ## Bugs → tests
 | Bug | Trouvé par | Test dédié (nom, fichier) | Rouge sans correction | Vert avec |
@@ -66,11 +68,11 @@ Total zone : `<avant → après, −x %>` ; `git diff --shortstat <base>..HEAD -
 « Aucun bug corrigé » sinon. Dépôt sans framework : `<script de vérification reproductible, ou framework minimal pré-autorisé>`.
 
 ## Invariants
-`<p>` prouvés · `<c>` contre-exemples (dont `<b>` corrigés avec test) · `<r>` reformulés · `<a>` à prouver (doit être 0).
+`<p>` prouvés · `<c>` contre-exemples (dont `<b>` corrigés avec test, `<h>` signalés non corrigés hors demande) · `<r>` reformulés · `<a>` à prouver (doit être 0). Les contre-exemples hors demande sont listés ci-dessous et ne bloquent pas le VERT.
 
 | ID | Énoncé | Statut | Preuve (test, raisonnement) ou contre-exemple / reformulation |
 |---|---|---|---|
-| `<INV-01>` | `<énoncé>` | `<prouvé / contre-exemple / reformulé>` | `<…>` |
+| `<INV-01>` | `<énoncé>` | `<prouvé / contre-exemple (corrigé) / contre-exemple signalé non corrigé (hors demande) / reformulé>` | `<…>` |
 
 ## Tours de vérification
 `<n>`/5 tours de vérification, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`. (Distincts des tours d'agent, `maxTurns`.)

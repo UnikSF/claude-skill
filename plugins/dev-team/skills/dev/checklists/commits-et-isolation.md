@@ -45,7 +45,7 @@ Le worktree natif part de la branche distante par défaut, pas de la branche de 
    1. **garde contre la perte de travail** : `git -C <chemin du worktree> status --porcelain` doit être **vide**. Sinon, **ne supprime rien** : récupère le travail (demande au développeur de le commiter, ou reprends-le par `SendMessage`). Ne récupère que les **fichiers de la partie** ; les artefacts non suivis (build, dépendances) sont signalés dans le fichier d'état puis supprimés avec le worktree ;
    2. `git worktree remove --force <chemin>` (toléré si le worktree n'existe déjà plus), puis `git worktree prune` ;
    3. `git branch -D dev-team/L<lot>-<partie>`, et aussi la branche `worktree-agent-*` laissée par le harnais (`git branch --list 'worktree-agent-*'`).
-6. Un développeur sans dépendances installées dans son worktree (`node_modules`, etc.) le signale au lieu de contourner ; sa vérification ciblée peut être « aucune ».
+6. Un développeur sans dépendances installées dans son worktree (`node_modules`, etc.) le signale au lieu de contourner ; sa vérification ciblée peut être « aucune ». Une partie de **réduction, de bug ou d'invariant** (elle lance des tests) ne va **jamais** en worktree sans dépendances installées : repli sur l'arbre courant, en séquentiel (`checklists/parallelisme.md` § 2).
 
 ## Reprise d'un agent et corrections
 - Une **correction** (échec de porte) se fait **toujours dans l'arbre courant**, par un nouveau brief de correction, après l'intégration et le nettoyage. Jamais dans un worktree.
