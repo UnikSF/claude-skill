@@ -9,7 +9,7 @@ Rien n'est écrit à l'utilisateur pendant cette phase. Les constats servent aux
 - [ ] Repère les **commandes de vérification** (tests, lint/typage, build) via `package.json`, `Makefile`, la CI, etc. **Lance-les avant toute modification** pour établir l'**état initial** ; note à part les échecs préexistants. Une commande qui exige réseau, secret ou service absent devient une demande d'accès en phase 1.
 - [ ] **Captures « avant »** : si le changement est visuel, prends-les maintenant, avant toute modification, dans l'environnement où l'utilisateur regardera (voir § 5). Si l'accès à cet environnement (jeton, NAS, URL de production) n'est obtenu qu'en phase 1, prends-les **juste après la phase 1, avant le premier lot**. Note leurs chemins dans le fichier d'état.
 - [ ] Lance le PO fonctionnel en mode **cadrage** avec la demande et le contexte : il rend aussi l'**inventaire exhaustif** des éléments couverts.
-- [ ] **Parallélisme** : exploration (un `Explore` par zone), état initial (un agent Tests `haiku` par commande, en arrière-plan), cadrage du PO, inventaire des invariants (§ 1 bis), tests d'accès (§ 4), captures « avant » et lectures de maquette ou de spec (§ 5) sont lancés **ensemble, dans un même message** (`checklists/parallelisme.md`). Pas de `sleep` dans ta conversation ni d'interrogation à la main : tu es relancé à la fin de chaque agent (attente de CI ou de serveur : règle de `checklists/parallelisme.md` § 4, avec `Monitor` en boucle `until`). Plafond de 8 agents simultanés ; relève l'usage avant chaque vague.
+- [ ] **Parallélisme** : exploration (un `Explore` par zone), état initial (un agent Tests `haiku` par commande, en arrière-plan), cadrage du PO, inventaire des invariants (§ 1 bis), tests d'accès (§ 4), captures « avant » et lectures de maquette ou de spec (§ 5) sont lancés **ensemble, dans un même message** (`checklists/parallelisme.md`). Pas de `sleep` dans ta conversation ni d'interrogation à la main : tu es relancé à la fin de chaque agent (attente de CI ou de serveur : règle de `checklists/parallelisme.md` § 4, avec `Monitor` en boucle `until`). Plafond de 8 agents simultanés ; relève l'usage avant chaque vague. Les agents de phase 0 lancés en arrière-plan (inventaire des invariants…) doivent avoir rendu leur résultat avant le message de phase 1.
 
 ## 1 bis. Zone, framework de test et invariants (`checklists/qualite.md`)
 - [ ] **Zone** : le code touché par la demande et ses dépendances directes (appelés et appelants), d'après l'exploration. Elle sert à l'inventaire des invariants et au lot de réduction ; note-la dans le fichier d'état.
@@ -58,6 +58,7 @@ Le classifieur de permissions bloque sinon en cours de route. Dresse la liste de
 - droits d'assets (Roblox, etc.), élévation administrateur ;
 - écriture dans Notion, Drive, Gmail ;
 - ajout d'un framework de test minimal si le dépôt n'en a pas (liste les fichiers de configuration et la dépendance de développement qu'il ajoute) ;
+- push des branches de session et suppression des branches distantes de session (mode cloud, `references/sous-sessions.md` § 10) ;
 - tout autre geste sensible propre au projet.
 
 ## 7. Budget

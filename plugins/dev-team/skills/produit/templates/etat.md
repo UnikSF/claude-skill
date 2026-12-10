@@ -27,7 +27,7 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 `<question → réponse (ou hypothèse retenue) : produit et accès, cible d'utilisateurs, note cible, périmètre modifiable et interdits, livraison, installation de l'outil de notation, actions pré-autorisées, budget>`
 
 ## Cible et protocole (figés)
-- Produit et où le voir : `<lien, dépôt, fichiers, captures ; dossier montré aux personas : .produit/produit/>`
+- Produit et où le voir : `<lien, dépôt, fichiers, captures ; dossier temporaire hors du projet, un par tour (voir § Tours)>`
 - Cible d'utilisateurs : `<description>` ; fichier de cible `.produit/cible.json` (description sans le produit ; poids éventuels de répartition)
 - Note cible : `<N>/10` · Température T et modèle d'embedding : lus dans `scripts/calibration.json` (`<0.5>`, `<intfloat/multilingual-e5-large>`), jamais forcés · Ancres : `scripts/ancres.json`
 - Commande Python : `<py (Windows) | python | python3>`, dans cet ordre selon ce qui existe ; chemins entre guillemets

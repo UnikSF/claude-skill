@@ -56,7 +56,7 @@ Pour le tour (`resume`) :
 
 - **Modèle** : `intfloat/multilingual-e5-large` (fastembed, 2,24 Go téléchargés une fois, préfixe « query: » ajouté automatiquement). Durée mesurée : environ 30 s pour 76 textes sur 4 cœurs, chargement compris.
 - **T = 0,5**. Correspondance **isotone**, neutres inclus à 5,5. Points (brute → calibrée) : 2,93→1 ; 3,55→2 ; 3,68→3 ; 4,22→3,5 ; 5,21→5,1 ; 5,76→5,17 ; 5,87→5,5 ; 6,25→6 ; 6,83→7 ; 7,29→8 ; 8,00→8,5 ; 8,24→9 ; 8,49→10.
-- **Ancres** : 6 jeux de 5 niveaux. Les 10 niveaux ont été mesurés (même axes, niveaux intermédiaires) : 1 à 4 inversions par jeu pour chaque modèle, sans gain de précision. Les 5 niveaux ont été retenus : 0 inversion avec e5 de T = 0,2 à 0,5.
+- **Ancres** : 6 jeux de 5 niveaux. Comparaison mesurée sur l'apprentissage ; la validation a aussi été vue (voir ci-dessous). Les 10 niveaux ont été mesurés (même axes, niveaux intermédiaires) : 1 à 4 inversions par jeu pour chaque modèle, sans gain de précision. Les 5 niveaux ont été retenus : 0 inversion avec e5 de T = 0,2 à 0,5.
 
 ### Métriques réelles (moitié de validation, 30 avis + 8 textes spéciaux)
 
@@ -133,8 +133,8 @@ La commande réécrit `calibration.json` : modèle, T, empreintes des ancres et 
 ## Limites (à rappeler dans le compte rendu)
 
 - Les avis viennent de personas **simulés** par un modèle de langage, pas de vrais utilisateurs : ils ne remplacent ni une étude ni des retours réels.
-- La note **dépend de la composition des personas**. Le tempérament imposé à chaque fiche (critique, enthousiaste, pressé…) et la répartition tirée pèsent autant que le produit. Deux tours ne se comparent qu'à protocole constant (même lot de personas, même tirage, même calibration).
+- La note **dépend de la composition des personas**. Le tempérament imposé à chaque fiche (critique, enthousiaste, pressé…) et la répartition tirée pèsent autant que le produit. Deux tours ne se comparent qu'à protocole constant (même procédure de tirage, même calibration).
 - La calibration vient d'un corpus de 76 textes écrits par un seul auteur. Les métriques sont optimistes (voir l'essai hors corpus) : la valeur **absolue** est indicative, la **progression** à protocole constant est plus fiable. L'IC à 90 % de la moyenne donne l'incertitude due au nombre d'avis, pas celle de la calibration.
 - La méthode mesure le **ton**, pas la justesse ni le sujet. Un avis sarcastique ou un texte hors sujet au ton enjoué est noté trop haut ; un avis poli mais plein de réserves peut l'être aussi.
-- Haut de l'échelle : en validation, les avis de niveau 9 valent 7,5 en moyenne et ceux de niveau 10 valent 9,3. Une moyenne de 9/10 exige que presque tous les avis soient d'un enthousiasme sans réserve.
+- Haut de l'échelle : en validation, les avis de niveau 9 valent 7,5 en moyenne et ceux de niveau 10 valent 9,3. Une moyenne de 9/10 exige que presque tous les avis soient d'un enthousiasme sans réserve. Le haut de l'échelle est très sensible : des notes brutes de 8,2 à 8,5 deviennent 9 à 10 une fois calibrées.
 - Interdit : adapter le produit aux ancres ou au script (mots enthousiastes plaqués), choisir les avis, changer T, le modèle, les ancres, la calibration ou la cible après avoir vu une note.

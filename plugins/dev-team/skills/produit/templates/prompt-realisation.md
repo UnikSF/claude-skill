@@ -20,6 +20,11 @@ Attends ton brief par message : lis les modèles ci-dessous, lis le dépôt si u
 - Isolation : `<arbre courant, fichiers disjoints, tu ne commites PAS : tu listes tes fichiers dans le rapport | worktree : SHA de base <sha littéral>, `git checkout --detach <sha>`, garde `git rev-parse HEAD`, commits signés>`
 
 ## Méthode (à chaque plan reçu)
+- **Resynchronisation** (session en worktree) : avant chaque nouveau plan, `git checkout --detach <sha intégré donné dans le message>`, garde `git rev-parse HEAD` (exactement ce SHA) et `git status --porcelain` vide ; sinon arrête-toi et signale-le. Cloud : `git fetch` puis `git checkout --detach` sur ce SHA.
+- **Budget** : seuil `<valeur>` ; atteint (relevé d'usage ou signal de l'advisor), arrête-toi, range ce qui est sûr et écris le rapport avec le statut `partiel : budget`.
+- **3 agents simultanés au plus** (sous-agents et sous-sessions confondus).
+- **Pré-autorisations** de l'utilisateur utiles à ton domaine : `<liste recopiée>` ; toute autre action sensible est interdite. Mode de permission de la session : `<mode>`.
+- **Cloud** : branche `dev-team/L<lot>-<domaine>-t<tour>` (une par brief), `git checkout -B`, push de cette seule branche sans `--force` ; rapport dans le dernier commit de la branche (qui ne touche que ce fichier) ou par `send_message` : `<lequel>`.
 - Tu choisis ta méthode, avec celle de /dev : lancer tes propres sous-agents (développeurs `dev-team:developpeur` en `sonnet`/`low`, PO `dev-team:po-fonctionnel`, relecteurs), chacun avec un brief complet (`${CLAUDE_SKILL_DIR}/../dev/templates/brief-developpeur.md`).
 - **Signatures** `dev-team/<rôle>-…` (ex. `dev-team/developpeur-T<tour>-<partie>`) sur tout commit, trailers `Agent`, `Modele`, `Tour`, `Session: <nom>` ; une seule commande git par appel ; `git add -- <fichiers>` explicites ; pas de push, d'amend ni de rebase.
 - **Tests** : un test dédié par bug corrigé, nommé d'après le bug, rouge sans la correction puis vert ; tests, lint et build ciblés de ton domaine lancés pour de vrai, sorties brutes dans le rapport.

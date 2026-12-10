@@ -70,7 +70,7 @@ Avis rejetés puis redemandés à un agent neuf (aucun persona n'est retiré) : 
 
 ## Choix modifiés
 `<choix initial → raison → alternative ; « aucun » sinon>`
-Exemple prérempli si e5-large a servi : « Modèle de notation : MiniLM (220 Mo) prévu → e5-large (2,24 Go), car MiniLM ne permettait pas d'atteindre 9/10 (avis maximal plafonné à ~8,2) ». Si e5-large est absent : NON VERT « outil de notation incomplet » (notes brutes seules, cible non jugeable, jamais de VERT sur une note brute).
+Exemple prérempli si e5-large a servi : « Modèle de notation : MiniLM (220 Mo) prévu → e5-large (2,24 Go), car MiniLM ne permettait pas d'atteindre 9/10 (avis maximal plafonné à ~7,9 pour un avis de niveau 10, mesuré en validation) ». Si e5-large est absent : NON VERT « outil de notation incomplet » (notes brutes seules, cible non jugeable, jamais de VERT sur une note brute).
 
 ## Actions manuelles demandées
 `<action, étapes exactes ; « aucune » sinon>`. Une commande à lancer sur le PC de l'utilisateur copie sa sortie dans le presse-papiers (Git Bash : `> /dev/clipboard 2>&1` ; PowerShell : `2>&1 | Set-Clipboard` ; macOS : `2>&1 | pbcopy` ; Linux : `2>&1 | xclip -selection clipboard` ou `2>&1 | wl-copy`), avec la ligne « lance ceci puis colle-moi le résultat », sans secret.

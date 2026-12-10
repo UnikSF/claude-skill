@@ -138,7 +138,10 @@ plugins/
     skills/produit/SKILL.md
     skills/produit/references/ssr.md
     skills/produit/scripts/        (personas.py, tirage.py, ssr.py, ancres.json, test_*.py)
+    skills/produit/scripts/calibration.json
+    skills/produit/scripts/corpus-calibration/
     skills/produit/templates/      (persona-brief.md, persona-generateur.md, etat.md, compte-rendu.md)
+    skills/produit/templates/prompt-realisation.md
     skills/produit/personas/exemple.json
     skills/plan-puis-critique/SKILL.md
     agents/po-fonctionnel.md
