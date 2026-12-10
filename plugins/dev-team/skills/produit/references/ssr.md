@@ -11,33 +11,16 @@ Méthode de Maier et al. 2025 (PyMC Labs) : au lieu de demander un chiffre à un
 5. **Note calibrée** = correspondance monotone (régression isotone, interpolation linéaire entre ses points, constante au-delà) appliquée à la note brute. C'est la note à utiliser.
 6. **Note du tour** = moyenne des notes calibrées, avec écart-type, intervalle de confiance à 90 %, min, max et distribution.
 
-## Commande
+## Utilisation
 
 ```
-py ssr.py --avis .produit/tour-1 --json --sortie .produit/tour-1/notes.json
+<py> ssr.py --avis .produit/tour-1 --json --sortie .produit/tour-1/notes.json
 ```
-`python3` à la place de `py` hors Windows. Ne **pas** passer `--temperature` ni `--modele` : ils viennent de `calibration.json`. Si on les force à d'autres valeurs (ou si `ancres.json` a changé depuis la calibration), le script le signale (« Avertissement » sur la sortie d'erreur et dans `avertissements`) et **ne calcule pas** de note calibrée (`null`), car la correspondance ne vaut que pour ses réglages.
+`<py>` : `py` sous Windows, sinon `python3`. Le modèle et T viennent de `calibration.json` : ne passe ni `--temperature` ni `--modele`. Si on les force, ou si `ancres.json` a changé depuis la calibration, le script l'écrit dans `avertissements` et rend `note_calibree` à `null`, car la correspondance ne vaut que pour ses réglages.
 
-`--avis` accepte un dossier (seulement ses fichiers `avis-*.md`, pas les sous-dossiers ni les autres `.md`) ou des fichiers nommés explicitement. `--sortie` écrit le JSON en UTF-8. Autres options : `--calibration autre.json`, `--sans-calibration` (notes brutes seules, MiniLM et T = 0,2 par défaut), `--ancres`, `--epsilon`.
+`--avis` prend un dossier (seulement ses `avis-*.md`) ou des fichiers. Autres options : `--calibration`, `--sans-calibration` (notes brutes, MiniLM, T = 0,2, non comparables), `--ancres`, `--epsilon`.
 
-## Sortie (`--json` / `--sortie`)
-
-En tête : `modele`, `temperature`, `calibration_version` (`null` si la calibration n'est pas appliquée), `jeux_ancres`, `echelle_ancres`, `avertissements`.
-
-Par avis (`avis[]`) : `fichier`, `note_brute`, `note_calibree` (`null` sans calibration applicable), `pmf`.
-
-Pour le tour (`resume`) :
-
-| Champ | Sens |
-|---|---|
-| `n` | nombre d'avis notés |
-| `moyenne_brute`, `ecart_type_brut`, `ic90_brut`, `min_brute`, `max_brute`, `distribution_brute` | mêmes indicateurs sur les notes brutes (diagnostic) |
-| `moyenne_calibree` | **note du tour** |
-| `ecart_type_calibre` | écart-type d'échantillon (n − 1) des notes calibrées |
-| `ic90_calibre` | `[bas, haut]` : IC à 90 % de la moyenne calibrée, moyenne ± t(0,95 ; n − 1) × écart-type / √n (loi de Student), borné à [1 ; 10] ; `null` si n = 1 |
-| `min_calibree`, `max_calibree` | extrêmes |
-| `distribution_calibree` | effectif de chaque note calibrée arrondie (demis vers le haut : floor(x + 0,5), sans arrondi pair) |
-| `pmf_moyenne` | PMF moyenne sur les 5 niveaux |
+Sortie : en tête `modele`, `temperature`, `calibration_version`, `avertissements` ; par avis `note_brute`, `note_calibree`, `pmf` ; dans `resume` : `moyenne_calibree` (la note du tour), `ecart_type_calibre`, `ic90_calibre` (IC à 90 % de la moyenne, loi de Student, `null` si un seul avis), `min_calibree`, `max_calibree`, `distribution_calibree`, et les mêmes indicateurs bruts pour diagnostic.
 
 ## Calibration (figée dans `scripts/calibration.json`, version 1, 2026-12-10)
 
@@ -103,32 +86,22 @@ Pour comparaison, les anciennes ancres (5 jeux de 10 niveaux) avec e5-large à T
 
 Très négatif 1,2 ; mitigé 5,0 ; positif avec réserves 6,5 ; texte descriptif neutre 6,3 ; **enthousiaste maximal 8,6** ; **récit de vacances au ton joyeux, sans rapport avec le produit, 8,2** ; **sarcastique 8,4**. Les métriques du corpus sont donc **optimistes** : le corpus est petit et écrit par un seul auteur. Un enthousiasme maximal n'atteint pas toujours 9, et un texte hors sujet au ton positif est noté haut, car la méthode mesure le ton.
 
-## Modèle d'embedding
+## Modèle et installation
 
-- Modèle figé par `calibration.json` : `intfloat/multilingual-e5-large` via `fastembed` (local, gratuit, environ 2,24 Go téléchargés une fois, aucune clé d'API).
-- Cache des modèles : `$FASTEMBED_CACHE_PATH` s'il est défini, sinon `~/.cache/fastembed` (jamais un dossier temporaire, pour ne pas retélécharger).
-- Sans `calibration.json` (ou avec `--sans-calibration`) : MiniLM (0,22 Go) et T = 0,2, notes brutes seulement, non comparables aux notes calibrées.
-- Repli : si `fastembed` est absent mais `sentence-transformers` installé, le script l'utilise.
-- Jamais d'API payante.
-
-## Installation
-
-```
-py -m pip install fastembed
-python3 -m pip install fastembed
-```
-Si pip répond « externally-managed-environment » : `python3 -m pip install --user fastembed`, ou un environnement virtuel (`python3 -m venv .venv-ssr`, puis `.venv-ssr/bin/python -m pip install fastembed` ; sous Windows `.venv-ssr\Scripts\python`), et lancer `ssr.py` avec ce Python. Sans `fastembed`, `ssr.py` s'arrête avec ce message. Si le réseau empêche le téléchargement du modèle : le dire, avec la sortie exacte, et conclure NON VERT « outil de notation indisponible ».
+- `intfloat/multilingual-e5-large` via `fastembed` : local, gratuit, sans clé d'API, 2,24 Go téléchargés une fois. Cache : `$FASTEMBED_CACHE_PATH`, sinon `~/.cache/fastembed`. Si `fastembed` manque mais `sentence-transformers` est installé, le script l'utilise.
+- Installation : `<py> -m pip install fastembed`. Si pip répond « externally-managed-environment » : `--user`, ou un environnement virtuel (`python3 -m venv .venv-ssr`) dont on utilise le Python pour lancer `ssr.py`.
+- Sans `fastembed` ou sans réseau pour le modèle, il n'y a pas de note calibrée : le dire avec la sortie exacte.
 
 ## Recalibrer
 
-À faire seulement si l'on change les ancres, le modèle candidat ou le corpus, **jamais** au cours d'une session /produit ni après avoir vu une note :
+Seulement si l'on change les ancres, le modèle ou le corpus, et jamais pendant une session /produit : la note ne serait plus comparable d'un tour à l'autre.
 
 ```
-python3 ssr.py --calibrer corpus-calibration            # 3 modèles candidats (environ 3,5 Go à télécharger)
+python3 ssr.py --calibrer corpus-calibration            # 3 modèles candidats (environ 3,5 Go)
 python3 ssr.py --calibrer corpus-calibration --modele intfloat/multilingual-e5-large
-python3 -B -m unittest test_ssr test_calibration        # cohérence + critères (intégration ignorée sans fastembed ou sans le modèle en cache ; SSR_TEST_TELECHARGER=1 pour l'autoriser à télécharger)
+python3 -B -m unittest test_ssr test_calibration        # SSR_TEST_TELECHARGER=1 pour autoriser le téléchargement
 ```
-La commande réécrit `calibration.json` : modèle, T, empreintes des ancres et du corpus, points, métriques, grille complète et date. `test_ssr` échoue si `ancres.json` ou le corpus ont changé sans recalibration. Pour enrichir le corpus : ajouter des `avis-NNN.md` et leurs étiquettes dans `labels.json`, sans regarder les notes avant d'étiqueter.
+La commande réécrit `calibration.json`. `test_ssr` échoue si `ancres.json` ou le corpus ont changé sans recalibration. Pour enrichir le corpus : ajouter des `avis-NNN.md` et leurs étiquettes dans `labels.json`, sans regarder les notes avant d'étiqueter.
 
 ## Limites (à rappeler dans le compte rendu)
 

@@ -76,13 +76,11 @@ Boucle de vérification :
 
 #### `/produit`
 
-`/produit <produit>` améliore un produit jusqu'à une note cible (défaut 9/10), mesurée par une enquête auprès d'utilisateurs simulés.
-- Déroulé : une série de questions au départ ; 200 personas créés par la session pour la cible, par 10 générateurs indépendants ; tours de 20 personas tirés au hasard, au plus 30 % repris du tour précédent ; avis sans filtre donnés par des agents neufs.
-- Note par Semantic Similarity Rating (SSR) : modèle local gratuit fastembed + `intfloat/multilingual-e5-large` (2,24 Go, téléchargé une fois). Note calibrée sur un corpus de 76 textes (Spearman 0,96, erreur moyenne 0,6 en validation).
-- Limites de la notation : l'ironie et le sarcasme gonflent la note ; la cible 9/10 est exigeante (un avis « 9 » vaut ~7,5 calibré, un « 10 » ~9,3).
-- Puis changements et nouveau tour, 6 tours au maximum ; travail en sous-sessions.
+`/produit <produit> [cible N/10]` améliore un produit jusqu'à une note cible (défaut 9/10), mesurée par une enquête auprès d'utilisateurs simulés. Une série de questions au départ, puis travail autonome.
+- Mesure, identique à chaque tour pour que les notes soient comparables : 200 personas créés pour la cible par 10 générateurs qui ne voient pas le produit ; 20 tirés par tour (`tirage.py`, au plus 30 % repris) ; un agent neuf par persona, sans connaître l'auteur ni la note visée, écrit un avis sans filtre ; note par Semantic Similarity Rating calibré (`ssr.py`, fastembed + `intfloat/multilingual-e5-large`, 2,24 Go téléchargés une fois, local et gratuit ; Spearman 0,96, erreur moyenne 0,6 en validation).
+- Fin : cible atteinte puis confirmée sur un tour sans changement (VERT), sinon NON VERT après 6 tours, au budget (~70 % de la fenêtre de 5 h) ou sur blocage. Entre les tours, Claude choisit et réalise les changements (critères de fin de /dev).
+- Limites : notes simulées, donc indicatives ; le sarcasme et un ton joyeux hors sujet gonflent la note ; un avis « 9 » vaut ~7,5 calibré.
 - Installation : `py -m pip install fastembed`.
-- Limites : les notes sont simulées, donc indicatives.
 
 `/dev` et `/produit` travaillent en sous-sessions (voir `skills/dev/references/sous-sessions.md`).
 
@@ -140,8 +138,7 @@ plugins/
     skills/produit/scripts/        (personas.py, tirage.py, ssr.py, ancres.json, test_*.py)
     skills/produit/scripts/calibration.json
     skills/produit/scripts/corpus-calibration/
-    skills/produit/templates/      (persona-brief.md, persona-generateur.md, etat.md, compte-rendu.md)
-    skills/produit/templates/prompt-realisation.md
+    skills/produit/templates/      (persona-brief.md, persona-generateur.md, etat.md, compte-rendu.md, prompt-realisation.md)
     skills/produit/personas/exemple.json
     skills/plan-puis-critique/SKILL.md
     agents/po-fonctionnel.md

@@ -1,12 +1,14 @@
-# Consigne type du sous-agent générateur de personas
+# Création des 200 personas de la session
 
-10 générateurs **indépendants** par session (`G01` à `G10`), chacun crée **20 personas** : `subagent_type` `general-purpose`, `model` `sonnet`, `effort` `low`. Lancés en parallèle, **8 au plus par vague** (8 puis 2) ; tous les agents d'une vague partent dans un même message. Jamais réutilisés, jamais prévenus des autres.
+Les personas sont créés une fois par session, pour la cible, par 10 générateurs indépendants (`G01` à `G10`, `general-purpose`, défaut `sonnet` effort `low`). Chacun ne reçoit que la description de la cible et ses 20 fiches de cadrage : ni le produit, ni son auteur, ni l'enjeu, ni la note visée, ni la méthode de notation. Ainsi les personas sont des gens de la cible, pas des gens écrits pour ce produit.
 
-**À ne jamais mettre dans le prompt** : le produit (nom, lien, description), son auteur, l'enjeu, la note visée, la méthode de notation, ce que les personas auront à juger. Le générateur ne connaît que la description de la cible et ses fiches de cadrage. Les personas ne sont pas écrits « pour » le produit : ce sont des personnes réelles de la cible.
+## 1. Fiches de cadrage
+`<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" quotas --cible .produit/cible.json --graine <graine de session> --sortie .produit/personas-quotas`
 
-Le générateur écrit **son fichier** `.produit/personas-brut/<Gxx>.json` (liste JSON de 20 objets) et répond seulement « Fichier écrit : <chemin> ». Tu ne modifies jamais ses personas : `scripts/personas.py fusionner` écarte ceux qui ne respectent pas leur fiche et les doublons, puis renumérote.
+Le script écrit 10 fichiers de 20 fiches qui fixent la diversité (âge, genre, pays, ville, revenu, aisance numérique, tempérament, attitude d'achat, environ 10 % de besoins d'accessibilité, au moins 30 % de profils critiques, méfiants, sceptiques ou exigeants).
 
-## Bloc à copier
+## 2. Générateurs
+Un agent par fichier de quotas, avec le bloc ci-dessous (les `<…>` remplacés). Il écrit `.produit/personas-brut/<Gxx>.json`. Tu ne modifies pas ses personas : le script écarte ceux qui ne respectent pas leur fiche.
 
 ````text
 Tu crées 20 personnes fictives mais crédibles, qui représentent des habitants réels d'une population
@@ -44,11 +46,9 @@ QUALITÉ
 Réponds seulement : « Fichier écrit : <chemin> ».
 ````
 
-## Après les générateurs (par toi)
+## 3. Fusion et validation
+`<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" fusionner --entrees .produit/personas-brut --quotas .produit/personas-quotas --sortie .produit/personas.json`
 
-Ordre de commande : `<py>` est le lanceur noté en phase 0 ; chemins entre guillemets (ils peuvent contenir des espaces).
+Le script contrôle chaque persona, écarte doublons et fiches non conformes, puis renumérote P001 à P200. Un fichier illisible est nommé : relance ce générateur. S'il manque des personas, il imprime la commande `quotas --completer` à lancer : un générateur par nouveau fichier de quotas, puis `fusionner` avec les mêmes arguments.
 
-1. `<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" fusionner --entrees .produit/personas-brut --quotas .produit/personas-quotas --sortie .produit/personas.json`. Le script lit chaque fichier séparément (un bloc ```` ```json ```` est toléré), contrôle chaque persona comme `valider`, retire `id_provisoire` et `age_tranche`, ignore les éléments qui ne sont pas des objets (avertissement) et écrit `.produit/personas-quotas/a-completer.json`. Un fichier illisible est rejeté **en le nommant** : relance **ce** générateur (même fiche de cadrage).
-2. Si des personas manquent (fichier rejeté, persona invalide, quota non respecté, doublon) : le script imprime la commande complète, avec le même dossier de quotas : `<py> "…/personas.py" quotas --completer --sortie ".produit/personas-quotas"`. Elle régénère **exactement** les fiches rejetées ou absentes dans de nouveaux fichiers `quotas-Gxx.json` (20 fiches au plus chacun, premier numéro libre ; `resume.json` et les autres fichiers ne sont pas touchés). Un générateur par nouveau fichier (même brief, même dossier `.produit/personas-brut/`), puis `fusionner` de nouveau avec **les mêmes arguments**.
-3. `<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" valider --personas .produit/personas.json` : doit répondre « OK ». Sinon, ne retouche rien à la main : complément comme ci-dessus.
-4. Note dans l'état la graine, le chemin, les compléments et la répartition affichée.
+`<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" valider --personas .produit/personas.json` doit répondre « OK ». Note dans l'état la répartition affichée et les compléments.

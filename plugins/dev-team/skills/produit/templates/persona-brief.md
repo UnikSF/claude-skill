@@ -1,17 +1,15 @@
-# Consigne type du sous-agent enquêté
+# Brief du persona enquêté
 
-Un sous-agent **neuf** par persona et par tour : `subagent_type` `general-purpose`, `model` `sonnet`, `effort` `low` (ou `haiku`). Jamais réutilisé d'un tour à l'autre, jamais prévenu des autres. Copie le bloc ci-dessous tel quel dans le prompt, en remplaçant les `<…>` (`<N>` vaut 8, ou 5 si le tempérament de la fiche est « laconique »). Il se suffit à lui-même : l'agent ne voit pas la conversation.
+Un agent neuf par persona et par tour (`general-purpose`, modèle et effort fixés aux questions, défaut `sonnet` et `low`). Le bloc ci-dessous est copié tel quel, `<…>` remplacés (`<N>` vaut 8, ou 5 si le tempérament de la fiche est « laconique ») : le même texte à chaque tour garde les notes comparables.
 
-**À ne jamais mettre dans le prompt** : qui a fait le produit, qu'il est en cours d'amélioration, la note visée, la méthode de notation, les avis ou notes des autres personas ou du tour précédent, la liste des changements faits, le nom du plugin ou du skill, le numéro de tour, le dossier `.produit/` (ni son nom, ni un chemin qui y mène). Pas d'indice sur la réponse attendue : ni « sois honnête » appuyé, ni « sois sévère », ni « sois indulgent ». Le ton vient de la fiche persona (champ `temperament`).
+Le prompt ne contient rien d'autre que la fiche et le matériel : ni l'auteur, ni le fait que le produit est en cours d'amélioration, ni la note visée, ni la méthode de notation, ni le numéro de tour, ni les changements faits, ni les avis des autres, ni consigne de ton (« sois sévère », « sois indulgent »). Chacun de ces indices pousserait l'avis dans un sens ; le ton vient de la fiche.
 
-## Matériel montré (impartialité)
-Le matériel est **hors du projet**, pour que l'agent ne puisse pas tomber sur `.produit/etat.md`, les synthèses, les avis ni la note visée :
-- **Produit accessible directement** (lien, application installée) : donne le lien ou la façon de l'ouvrir ; rien d'autre.
-- **Fichiers ou captures** : copie **seulement** ces fichiers dans un dossier temporaire **dédié au tour**, hors du projet (`mktemp -d` sous Linux ou macOS, `$env:TEMP` sous PowerShell, `$TMPDIR` sous Git Bash), sans `.produit/`, `.git/`, `.dev-team/`, état, synthèses ni avis ; donne à l'agent les chemins de ce dossier. Un nouveau dossier à chaque tour ; le même contenu pour tous les personas du tour ; supprime-le après le tour.
-- **Petit matériel** (quelques lignes de texte, un court extrait) : passe-le directement dans le prompt, sans fichier.
-- **Produit non accessible ou non testable en vrai** : une **description fidèle** (faits seulement, aucun jugement, aucune mention de l'auteur, des tours ni des changements), **rédigée par un sous-agent neutre** (`general-purpose`, `sonnet`, `low`) à qui tu ne donnes que les faits (fichiers, captures, extraits). Tu ne la rédiges ni ne la retouches toi-même. Même description pour tous les personas du tour.
-
-Le sous-agent **renvoie son avis en texte** : c'est toi qui l'enregistres dans `.produit/tour-N/avis-<id>.md` (il n'écrit aucun fichier, pour ne pas voir les autres avis).
+## Matériel montré
+Le même pour tous les personas du tour, et hors du projet, pour que l'agent ne tombe pas sur `.produit/` (état, synthèses, avis, note visée) :
+- produit accessible : le lien ou la façon de l'ouvrir ;
+- fichiers ou captures : une copie de ces seuls fichiers dans un dossier temporaire neuf pour le tour (`mktemp -d`, `$env:TEMP`, `$TMPDIR`), supprimé après ;
+- petit texte : directement dans le prompt ;
+- produit inaccessible : une description fidèle (faits seulement) rédigée par un agent neutre à qui tu ne donnes que les faits. Si tu l'écrivais toi-même, ton regard sur le produit passerait dans la mesure.
 
 ## Bloc à copier
 
@@ -46,9 +44,7 @@ y compris du mal ou de l'indifférence si c'est ce qu'elle ressentirait. Écris 
 n'as pas vues. Réponds uniquement par l'avis, sans introduction ni commentaire.
 ````
 
-## Contrôle de l'avis reçu (par toi)
-
-- Longueur : 8 à 15 phrases, **5 à 15 pour un persona « laconique »** (tempérament de la fiche). Première personne, aucune note chiffrée, aucune sortie du rôle ni commentaire sur l'exercice, aucune mention de `.produit/` ou d'un fichier hors matériel, texte hors sujet (qui ne parle pas du produit). Sinon l'avis est **rejeté** : redemande-le **au même persona** (même fiche, même matériel) à un agent **neuf**, autant de fois qu'il faut (5 essais au plus).
-- **Aucun persona n'est jamais retiré** du tour par toi : un retrait non aléatoire biaiserait la note. Si après 5 essais un persona reste sans avis utilisable, ne le remplace pas à la main : le tour garde ce nombre d'avis, et le compte rendu le dit (personas concernés, raison).
-- Tu n'édites jamais un avis (ni pour l'adoucir ni pour le raccourcir), tu ne supprimes jamais un avis négatif et tu n'écris jamais un avis toi-même.
-- En tête du fichier `avis-<id>.md`, rien d'autre que l'avis (le script retire de toute façon les titres Markdown et l'en-tête YAML).
+## Avis reçu
+- L'agent répond en texte ; tu l'enregistres tel quel dans `.produit/tour-<N>/avis-<id>.md`, sans rien en tête. Il n'écrit aucun fichier, pour ne pas voir les autres avis.
+- Forme attendue : 8 à 15 phrases (5 à 15 si « laconique »), première personne, sans note chiffrée, sans sortie du rôle, sur le produit. Le premier degré compte parce que la notation mesure le ton : un avis ironique ou hors sujet serait mal noté.
+- Avis hors de cette forme : redemande-le au même persona, même matériel, à un agent neuf (5 essais au plus). Aucun persona n'est retiré ni remplacé à la main, et aucun avis n'est édité, écarté ou écrit par toi : tout tri non aléatoire biaiserait la note. Un persona sans avis utilisable après 5 essais est dit au compte rendu.
