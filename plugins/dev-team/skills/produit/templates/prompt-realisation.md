@@ -1,12 +1,18 @@
 # Prompt d'une sous-session « réalisation des changements »
 
-Modèle du champ `prompt` de `start_session` pour `/produit`. Il suit `${CLAUDE_SKILL_DIR}/../dev/templates/prompt-sous-session.md` (règles et contraintes : `${CLAUDE_SKILL_DIR}/../dev/references/sous-sessions.md`) avec trois différences : la session **attend son brief par message** (le plan de changements change à chaque tour), elle ne lance **jamais** `/dev-team:dev` en entier (ni phase de questions, ni hook Stop), et elle ne voit ni les avis ni les notes. La session ne voit pas la conversation : tout est ici. Paramètres de l'appel : `name` court, `title`, `cwd` (dossier du produit), `model`, `effort`, `use_worktree` (seulement si plusieurs sessions écrivent du code en parallèle, dépôt sans hooks de commit), `wake_when_done: true`, `initiation: "user_asked"`. Lancement : **en tout premier** dans le tour qui suit les réponses de phase 1, avant tout agent en arrière-plan.
+Modèle du champ `prompt` de `start_session` (desktop) ou `create_session` (cloud) pour `/produit`. Il suit `${CLAUDE_SKILL_DIR}/../dev/templates/prompt-sous-session.md` (règles et contraintes : `${CLAUDE_SKILL_DIR}/../dev/references/sous-sessions.md`) avec la **variante B « brief par message »** de sa section « Brief », et trois différences : la session **attend son brief par message** (le plan de changements change à chaque tour), elle ne lance **jamais** `/dev-team:dev` en entier (ni phase de questions, ni hook Stop), et elle ne voit ni les avis ni les notes. La session ne voit pas la conversation : tout est ici. Paramètres de l'appel (desktop) : `name` court, `title`, `cwd` (dossier du produit), `model`, `effort`, `use_worktree` (seulement si plusieurs sessions écrivent du code en parallèle, dépôt sans hooks de commit), `wake_when_done: true`, `initiation: "user_asked"` ; cloud : contexte et modèles joints dans le prompt (voir le modèle de /dev). Lancement : **en tout premier** dans le tour qui suit les réponses de phase 1, avant tout agent en arrière-plan.
 
 ## Domaine
 Domaine : `<réalisation des changements — partie du produit>`. Tes fichiers : `<liste ; chaque session n'écrit que dans les siens>`. Les fichiers des autres sessions : `<liste>` (ne les modifie jamais). N'écris rien dans `.produit/`.
 
 ## But
-Réaliser, **tour après tour**, les changements du produit `<nom>` que l'advisor te demandera. **Tu n'as aucun brief pour l'instant : attends ton brief par message** (`SendMessage`), sans rien modifier avant. Chaque message contient le plan de changements du tour (numéro de tour inclus), dans le périmètre autorisé.
+Réaliser, **tour après tour**, les changements du produit `<nom>` que l'advisor te demandera.
+
+## Brief (variante B, brief par message)
+Attends ton brief par message : lis les modèles ci-dessous, lis le dépôt si utile, puis arrête-toi sans rien modifier. Chaque message de l'advisor (`SendMessage` en desktop, `send_message` en cloud) contient le plan de changements du tour, avec son numéro de tour et son SHA de base, dans le périmètre autorisé.
+
+## Modèles à lire
+`<chemins absolus : <dossier du skill /dev résolu>/templates/brief-developpeur.md, <…>/templates/brief-correction.md, <…>/checklists/commits-et-isolation.md ; ou « joints ci-dessous » (obligatoire en cloud)>`
 
 ## Réponses de phase 1 (recopiées)
 - Périmètre modifiable : `<…>` · Interdits : `<…>` · Livraison : `<branche locale, fichiers… ; pas de push ni de déploiement sauf pré-autorisation écrite ici>`
@@ -21,10 +27,10 @@ Réaliser, **tour après tour**, les changements du produit `<nom>` que l'adviso
 - Si un changement du plan est hors périmètre ou irréalisable : ne le fais pas, note-le dans le rapport avec la valeur par défaut retenue.
 
 ## Livrable (à chaque tour)
-Un rapport `.dev-team/rapports/produit-tour-<N>.md` écrit dans ton dossier de travail : changements faits (fichiers, SHA), preuves (sorties brutes), questions avec la **valeur par défaut retenue**, statut (`terminé` ou `partiel : <raison>`). Ta réponse finale du tour : 10 lignes au plus (statut, chemin du rapport, SHA, points bloquants).
+Un rapport `.dev-team/rapports/produit-tour-<N>.md` écrit dans ton dossier de travail : changements faits (fichiers, SHA), preuves (sorties brutes), questions avec la **valeur par défaut retenue**, statut (`terminé` ou `partiel : <raison>`). Ta réponse finale du tour : 10 lignes au plus, première ligne `Résultat : terminé` ou `Résultat : partiel (<raison>)`, puis chemin du rapport, SHA, points bloquants.
 
 ## Règles communes (recopiées)
 - Tout en **français**, y compris entre deux appels d'outils. Aucune narration, aucun plan, aucun résumé intermédiaire.
 - **Aucune question à l'utilisateur** : tranche, note l'hypothèse dans le rapport, continue.
 - Markdown avec Edit ou Write uniquement. Aucun secret dans un fichier ou un commit.
-- Aucun message ne commence par « Statut : ».
+- Aucun de tes messages ne commence par le mot « statut » (ni « Statut : ») : reformule.
