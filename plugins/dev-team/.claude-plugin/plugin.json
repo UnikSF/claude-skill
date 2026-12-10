@@ -1,6 +1,6 @@
 {
   "name": "dev-team",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "Skills /dev et /produit : Fable advisor, Opus PO, Sonnet développeurs, sous-sessions ; /produit note le produit par enquête de personas (SSR)",
   "author": { "name": "UnikSF" },
   "repository": "https://github.com/UnikSF/claude-skill",
