@@ -21,6 +21,8 @@ Demande de l'utilisateur : **$ARGUMENTS**
 
 **Reprise** : si `$ARGUMENTS` est vide ou dit « reprend », « reprends », « continue » ou « reprise », et que `.dev-team/etat.md` existe avec le statut « en cours », c'est une reprise (voir « Reprise et budget »). Si `$ARGUMENTS` est vide ou ne dit que « reprend », « reprends », « continue » ou « reprise », et que le fichier est « terminé » ou absent, demande à l'utilisateur ce qu'il faut réaliser avant toute autre action (pas de phase 0 sur le mot « reprend »). Si `$ARGUMENTS` est une vraie demande alors qu'un état est « en cours » : archive l'ancien état et l'ancien inventaire des invariants (`.dev-team/etat-<date>.md`, `.dev-team/invariants-<date>.md`), signale-le dans le message de phase 1, et traite la nouvelle demande.
 
+**Amélioration d'après des utilisateurs** : si la demande vise à améliorer un produit d'après l'avis d'utilisateurs (note cible, enquête), utilise `/produit` (`/dev-team:produit`) au lieu de `/dev`.
+
 **Vocabulaire** : un **tour de vérification** (5 au plus) = la vérification d'un lot ou d'une vague de corrections. Un **tour d'agent** (`maxTurns`, 80) = la limite d'activité d'un sous-agent. Ils n'ont aucun rapport.
 
 ## Règles de communication

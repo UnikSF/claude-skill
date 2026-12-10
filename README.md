@@ -74,6 +74,17 @@ Boucle de vérification :
 - **statut** : le message final commence par `**Statut : VERT**` ou `**Statut : NON VERT**` (portes en échec et extraits de sortie à l'appui) et suit le modèle `templates/compte-rendu.md` : tableau des portes P1 à P6, captures, couverture de l'inventaire, choix modifiés, modèle réel qui a servi l'advisor ;
 - **hook Stop** : un script (`scripts/stop-gate.sh`) détecte cette ligne de statut et bloque l'arrêt **au plus une fois, puis se réarme après un message qui ne commence pas par la ligne de statut**, pour faire confirmer que la passe finale complète (P1 à P6) a été faite après la dernière modification (VERT), ou que les portes en échec, la recette et la vérification réelle ont été relancées (NON VERT, sauf sortie « budget atteint » ou « blocage » dont les portes non relancées sont déclarées). Il reste actif jusqu'à la fin de la session et ne réagit qu'à un message qui **commence** par la ligne de statut (aucun autre message ne doit commencer par « Statut : »).
 
+#### `/produit`
+
+`/produit <produit>` améliore un produit jusqu'à une note cible (défaut 9/10), mesurée par une enquête auprès d'utilisateurs simulés.
+- Déroulé : une série de questions au départ ; 200 personas créés par la session pour la cible, par 10 générateurs indépendants ; tours de 20 personas tirés au hasard, au plus 30 % repris du tour précédent ; avis sans filtre donnés par des agents neufs.
+- Note par Semantic Similarity Rating (SSR) : modèle local gratuit fastembed + `paraphrase-multilingual-MiniLM-L12-v2`, température 0,2.
+- Puis changements et nouveau tour, 6 tours au maximum ; travail en sous-sessions.
+- Installation : `py -m pip install fastembed`.
+- Limites : les notes sont simulées, donc indicatives.
+
+`/dev` et `/produit` travaillent en sous-sessions (voir `skills/dev/references/sous-sessions.md`).
+
 Le plugin fournit aussi le skill `plan-puis-critique` : pour une modification de code importante, cartographier le code, faire un plan puis le faire critiquer avant d'implémenter.
 
 Limite connue : l'expansion de `${CLAUDE_PLUGIN_ROOT}` dans un hook de skill n'a pas pu être testée en session réelle ; à vérifier une fois avec `/hooks`.
@@ -123,6 +134,11 @@ plugins/
     skills/dev/templates/invariants.md
     skills/dev/scripts/stop-gate.sh
     skills/dev/scripts/test-stop-gate.sh
+    skills/produit/SKILL.md
+    skills/produit/references/ssr.md
+    skills/produit/scripts/        (personas.py, tirage.py, ssr.py, ancres.json, test_*.py)
+    skills/produit/templates/      (persona-brief.md, persona-generateur.md, etat.md, compte-rendu.md)
+    skills/produit/personas/exemple.json
     skills/plan-puis-critique/SKILL.md
     agents/po-fonctionnel.md
     agents/developpeur.md

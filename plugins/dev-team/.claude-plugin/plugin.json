@@ -1,7 +1,7 @@
 {
   "name": "dev-team",
-  "version": "1.8.0",
-  "description": "Skill /dev : une équipe de dev avec Fable en advisor, Opus en PO fonctionnel et Sonnet en développeur.",
+  "version": "1.9.0",
+  "description": "Skills /dev et /produit : Fable advisor, Opus PO, Sonnet développeurs, sous-sessions ; /produit note le produit par enquête de personas (SSR)",
   "author": { "name": "UnikSF" },
   "repository": "https://github.com/UnikSF/claude-skill",
   "keywords": ["dev", "agents", "product-owner", "workflow"]
