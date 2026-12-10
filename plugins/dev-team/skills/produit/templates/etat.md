@@ -18,7 +18,7 @@ Français concis ; plus de question après la phase de questions ; pas de récit
 - Enquêtés : `<modèle, effort>` · notation : réglages de `scripts/calibration.json`, jamais forcés · `<py>` : `<lanceur>`
 - Cible : `.produit/cible.json` · personas : `.produit/personas.json`, `valider` `<OK>`, compléments `<…>`, répartition `<…>`
 - Matériel montré aux personas : `<lien | dossier temporaire du tour | texte | description par agent neutre>`
-- Sous-sessions : `<aucune | noms, registre .produit/sessions.md>`
+- Sous-sessions : `<aucune | noms>` (une ligne par session dans « Agents en cours »)
 
 ## Budget
 `<70 % de la fenêtre de 5 h, ou valeur donnée>` · dernier relevé : `<valeur, heure>`

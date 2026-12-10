@@ -28,18 +28,19 @@ Ces étapes restent identiques d'un tour à l'autre : c'est ce qui rend la note 
 ## Changements entre les tours
 Sous la cible (ou après une confirmation ratée), lis les avis, repère ce qui pèse le plus, puis décide et réalise les changements dans le périmètre autorisé, de la façon qui te semble la meilleure : toi-même, des sous-agents ou des sous-sessions. Note ta synthèse dans `.produit/synthese-<N>.md`.
 - Un lot de changements est fini avec les critères de /dev : tests verts, un test par bug corrigé, aucune régression, produit vérifié en vrai là où les personas le verront.
+- Le code est écrit par `dev-team:developpeur` (Sonnet), sauf retouche triviale (choix de l'utilisateur, comme dans /dev). Les règles Commits et Anti-triche de `${CLAUDE_SKILL_DIR}/../dev/SKILL.md` et de `${CLAUDE_SKILL_DIR}/../dev/references/commits.md` s'appliquent, et aucun secret ne va dans un fichier ou un commit.
 - Améliore le produit, pas le score : des mots enthousiastes plaqués pour les ancres fausseraient la mesure sans rien apporter à l'utilisateur.
 - Sous-sessions (desktop seulement) : elles ne peuvent être lancées que dans un tour ouvert par un message de l'utilisateur. Si tu en veux, annonce-les dans le message de questions et lance-les en premier juste après les réponses, en attente de plan par message (`${CLAUDE_SKILL_DIR}/templates/prompt-realisation.md`, règles dans `${CLAUDE_SKILL_DIR}/../dev/references/sous-sessions.md`). Plus tard, ce sera des sous-agents.
 
 ## Départ
 - **Reprise** : si la demande est vide ou dit « reprend », « reprends », « continue » ou « reprise », prends le fichier d'état « en cours » le plus récemment modifié entre `.produit/etat.md` et `.dev-team/etat.md`. Si c'est celui de /dev, réponds en une ligne « utilise `/dev-team:dev reprend` ». Si c'est le tien, relis-le, puis `.produit/problemes.md`, et reprends à « Suite » sans nouvelle question. Aucun : demande ce qu'il faut améliorer. Une vraie demande alors qu'un état est « en cours » : archive-le en `.produit/etat-<date>.md` et dis-le.
-- **Préparation**, sans écrire à l'utilisateur : ouvre le produit et vois comment des agents pourront le voir ; devine la cible ; relève OS, shell, `<py>`, `import fastembed`, git ; cherche avec `ToolSearch` les outils de sous-session et `get_usage` ; note l'heure de début.
+- **Préparation**, sans écrire à l'utilisateur : ouvre le produit et vois comment des agents pourront le voir ; devine la cible ; relève OS, shell, `<py>`, `import fastembed`, git ; cherche avec `ToolSearch` les outils de sous-session et `get_usage` ; si le produit touche des instructions pour Claude ou du code qui appelle l'API Claude, lance le même audit que /dev (`${CLAUDE_SKILL_DIR}/../dev/SKILL.md`, « Démarrage ») ; note l'heure de début.
 - **Questions**, en un seul message, chacune avec l'hypothèse retenue sans réponse : produit et accès (pas de secret dans le chat), cible d'utilisateurs, note cible (mesurée sur des personas simulés), périmètre modifiable et interdits, livraison (défaut : branche locale ou fichiers, sans push ni déploiement), pré-autorisations (installation de fastembed et du modèle e5-large, 2,24 Go téléchargés une fois ; écriture, push, déploiement), budget, modèle des enquêtés, et ton plan de sous-sessions s'il y en a. Pour un long travail, conseille `/insomnia <durée>` (plugin pc-insomnia).
 - **Après les réponses** : sous-sessions éventuelles d'abord, puis graine de session (`<py> -c "import secrets; print(secrets.randbelow(10**8))"`), `.produit/cible.json` (poids de répartition seulement si la cible l'impose, jamais pour favoriser le produit ; format en tête de `scripts/personas.py`) et `.produit/etat.md`.
 
 ## Ressources et garde-fous
 - Budget : arrêt vers 70 % de la fenêtre d'usage de 5 h (ou la valeur donnée). Relève `get_usage` avant chaque vague d'agents ; sans lui, suis l'heure (`date`) et le nombre d'agents, et arrête-toi plus tôt. Avant la limite : état à jour, changements sauvegardés selon la livraison, NON VERT « budget atteint ».
-- 8 agents simultanés au plus, lancés en arrière-plan dans un même message ; pas de `sleep` (tu es relancé à leur fin).
+- 8 agents simultanés au plus, pour borner le coût et le budget d'usage ; ils sont lancés en arrière-plan dans un même message ; pas de `sleep` (tu es relancé à leur fin).
 - Jamais de clé d'API payante : la notation est locale et gratuite.
 - Choix de l'utilisateur devenu impossible : prends l'alternative la plus proche et signale-la dans « Choix modifiés ». Une alternative payante, irréversible ou non pré-autorisée est un blocage.
 - Un refus d'accès ou une règle du projet ne se contourne pas : signale-le.
@@ -47,6 +48,9 @@ Sous la cible (ou après une confirmation ratée), lis les avis, repère ce qui 
 ## État et problèmes
 - `.produit/etat.md` (`${CLAUDE_SKILL_DIR}/templates/etat.md`) est tenu à jour à chaque étape, pour reprendre après une coupure ou une compaction. Dans un dépôt git, ajoute une fois `.produit/` et `.dev-team/` à `"$(git rev-parse --git-common-dir)/info/exclude"`, pour qu'ils ne soient jamais commités.
 - `.produit/problemes.md` : note tout problème rencontré (outil en panne, étape du protocole inapplicable, consigne contradictoire, doute sur la mesure) avec ce que tu as fait. Ils sont repris au compte rendu.
+
+## Finir le travail
+Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, délai, fichier verrouillé, résultat vide, outil en panne : diagnostique puis réessaie, corrige ou passe par un autre outil. Un refus d'accès, un fichier à ne pas toucher ou une règle du dépôt sont des blocages voulus : laisse-les, signale-les, cherche une autre voie sûre.
 
 ## Communication
 - Français concis, phrases simples, y compris entre deux appels d'outils ; pas de récit ni de résumé intermédiaire.

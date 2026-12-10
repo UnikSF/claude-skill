@@ -19,7 +19,7 @@ Le worktree part de la branche distante par défaut, pas de la branche de travai
 1. Toi : tout est commité, tu notes `git rev-parse HEAD` dans l'état et dans le brief.
 2. L'agent : `git checkout --detach <sha>`, vérifie que `git rev-parse HEAD` rend ce SHA (sinon il s'arrête), travaille, commite, puis `git branch -f dev-team/<partie> HEAD`. Il rend ses SHA, sa branche et le chemin du worktree.
 3. Gardes avant d'intégrer : `git merge-base --is-ancestor <sha> dev-team/<partie>`, plage non vide (`git rev-list --count <sha>..dev-team/<partie>`), auteurs tous `dev-team/…`.
-4. Intégration : `git cherry-pick <sha>..dev-team/<partie>` (l'auteur est conservé). Un conflit est confié à un agent, qui le résout et commite signé avec le trailer `Origine: <auteur> <sha>`.
+4. Intégration : `git cherry-pick <sha>..dev-team/<partie>` (l'auteur est conservé). Un conflit est confié à un agent, qui le résout, puis `git add -- <fichiers résolus>`, `git commit --author=…` sans chemins (git refuse les chemins pendant un cherry-pick) avec le trailer `Origine: <auteur> <sha>`, et `git cherry-pick --continue`.
 5. Nettoyage : seulement si `git -C <worktree> status --porcelain` est vide (sinon le travail non commité serait perdu) ; puis `git worktree remove --force <chemin>`, `git worktree prune`, et suppression des branches `dev-team/<partie>` et `worktree-agent-*` de cette partie.
 
 Dépendances dans un worktree (`node_modules`, `.venv`) : une installation hors ligne (`npm ci --prefer-offline`, `uv sync`) si elle marche ; sinon l'agent écrit ses tests sans les lancer et la preuve rouge/vert se fait dans l'arbre intégré.
