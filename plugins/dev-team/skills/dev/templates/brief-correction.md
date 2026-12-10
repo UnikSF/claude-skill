@@ -39,6 +39,13 @@ Tu es relancé seul, pour le périmètre : `<fichiers attribués à ce développ
 Une entrée par échec de ce développeur :
 - `<P1 tests | P2 lint/typage | P3 build | P4 revue technique | P5 recette PO | P6 vérification réelle>` — commande ou constat : `<commande exacte, ou élément de l'inventaire et écart observé>`
 
+## Bugs à transformer en test de non-régression
+Pour chaque échec ci-dessus qui est un **bug** (trouvé en revue, en recette, en vérification réelle, par un contre-exemple d'invariant, ou signalé par l'utilisateur) : `<bug : symptôme, reproduction, source>`.
+- Écris un test **dédié, nommé d'après le bug**, qui **échoue sans ta correction** : lance-le (rouge, sortie brute), corrige, relance (vert, sortie brute). Ces deux lancements s'ajoutent à ta vérification ciblée. Rouge impossible : explique-le et donne le contrôle le plus proche (test d'intégration, script reproductible). Framework de test : `<commande, ou « aucun : script de vérification reproductible »>`.
+- Échec dû à une régression déjà couverte par un test existant (rouge avant la correction) : ce test sert, cite-le.
+- Contre-exemple d'invariant : `<ID, énoncé, contre-exemple>` — corrige et teste, ou, si le comportement est voulu, reformule l'invariant et dis pourquoi.
+- Aucun bug dans cette correction : « aucun ».
+
 ## Sorties brutes
 ```
 <extrait de la sortie de chaque échec, assez long pour voir l'erreur et son contexte>
@@ -61,4 +68,5 @@ Une entrée par échec de ce développeur :
 1. Cause réelle identifiée.
 2. Fichiers modifiés (chemin + rôle) et SHA de tes commits.
 3. La vérification ciblée lancée, avec sa sortie brute (extrait) et son résultat réel.
-4. Tests instables ou échecs préexistants rencontrés ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.
+4. **Bugs → tests** : bug → test dédié (nom, fichier), sortie brute rouge sans la correction, sortie brute verte avec (ou pourquoi le rouge est impossible) ; invariants concernés : ID → statut.
+5. Tests instables ou échecs préexistants rencontrés ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.

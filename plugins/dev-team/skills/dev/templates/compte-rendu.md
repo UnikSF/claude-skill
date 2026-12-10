@@ -49,13 +49,36 @@ Couverture : `<x>`/`<n>` OK, `<y>`/`<n>` non vérifiables faute d'outil (accord 
 
 Un élément n'est jamais « Non vérifiable » quand un environnement exécutable existe : il est KO (seule exception : outil absent, signalé et accepté en phase 1, alors écrit « non vérifiable faute d'outil » avec sa raison, et compté dans le total n, sur la ligne y/n). Le statut VERT exige que tous les autres éléments soient OK (x + y = n).
 
+## Réduction du code
+Zone : `<fichiers touchés par la demande et dépendances directes>`. Objectif : −50 % de lignes de code de production existant de la zone, comportement strictement identique (prouvé par les tests et les invariants).
+
+| Fichier | Lignes avant | Lignes après | Écart (%) |
+|---|---|---|---|
+| `<fichier>` | `<n>` (`git show <sha>:<fichier> \| wc -l`) | `<n>` (`wc -l <fichier>`) | `<−x %>` |
+
+Total zone : `<avant → après, −x %>` ; `git diff --shortstat <base>..HEAD -- <zone>` : `<sortie>`. Code ajouté par la fonctionnalité et tests, comptés à part : `<lignes>`. Objectif −50 % : `<atteint | maximum sûr atteint, car … (par fichier)>`. Nombre de tests avant / après : `<n / n>` (jamais en baisse).
+
+## Bugs → tests
+| Bug | Trouvé par | Test dédié (nom, fichier) | Rouge sans correction | Vert avec |
+|---|---|---|---|---|
+| `<bug>` | `<revue / recette / P6 / contre-exemple d'invariant / utilisateur>` | `<test>` | `<sortie ou raison de l'impossibilité>` | `<oui>` |
+
+« Aucun bug corrigé » sinon. Dépôt sans framework : `<script de vérification reproductible, ou framework minimal pré-autorisé>`.
+
+## Invariants
+`<p>` prouvés · `<c>` contre-exemples (dont `<b>` corrigés avec test) · `<r>` reformulés · `<a>` à prouver (doit être 0).
+
+| ID | Énoncé | Statut | Preuve (test, raisonnement) ou contre-exemple / reformulation |
+|---|---|---|---|
+| `<INV-01>` | `<énoncé>` | `<prouvé / contre-exemple / reformulé>` | `<…>` |
+
 ## Tours de vérification
 `<n>`/5 tours de vérification, `<k>` lot(s). Escalade : `<oui (laquelle, pour quel développeur) | non>`. (Distincts des tours d'agent, `maxTurns`.)
 
-| Tour de vérification | Contenu (lot ou corrections) | Portes en échec | Parties / développeurs relancés |
-|---|---|---|---|
-| `<1>` | `<lot 1 : développeurs et parties>` | `<portes, ou aucune>` | `<qui a été relancé au tour suivant, ou aucun>` |
-| `<n>` | `<passe finale complète>` | `<portes, ou aucune>` | `<…>` |
+| Tour de vérification | Contenu (lot ou corrections) | Parties lancées en parallèle | Portes en échec | Parties / développeurs relancés |
+|---|---|---|---|---|
+| `<1>` | `<lot 1 : développeurs et parties>` | `<nombre de parties, ou de portes lancées ensemble>` | `<portes, ou aucune>` | `<qui a été relancé au tour suivant, ou aucun>` |
+| `<n>` | `<passe finale complète>` | `<…>` | `<portes, ou aucune>` | `<…>` |
 
 ## Signatures
 Tableau généré via `git log --name-only --format='%h %an' <base>..HEAD` (`<base>` vide : `git log --name-only --format='%h %an' HEAD`). La colonne « Commité par » vient du trailer `Commite-par`. Dans chaque commande, `<plage>` vaut `<base>..HEAD`, ou `HEAD` seul (sans plage) si `<base>` est vide.
@@ -76,7 +99,7 @@ Pour retrouver l'auteur d'un fichier : `git log --format='%h %an' -- <fichier>` 
 `<test, résultat des deux lancements, préexistant / sans lien avec le diff (signalé, ne bloque pas le VERT) ; « aucun » sinon>`. Une instabilité introduite par le diff est un KO et interdit le statut VERT.
 
 ## Tests et outillage de vérification modifiés (justifiés)
-`<test, config de test/lint/typage ou commande modifié ou supprimé, critère d'acceptation dont c'est l'objet, comparaison ancienne/nouvelle commande si possible ; « aucun » sinon>`. Toute entrée ici a été contrôlée en P4.
+`<test, config de test/lint/typage ou commande modifié ou supprimé (framework de test minimal ajouté avec l'accord de la phase 1 compris), critère d'acceptation dont c'est l'objet, comparaison ancienne/nouvelle commande si possible ; « aucun » sinon>`. Toute entrée ici a été contrôlée en P4.
 
 ## Verdict du PO critère par critère
 | Critère | Verdict | Justification |

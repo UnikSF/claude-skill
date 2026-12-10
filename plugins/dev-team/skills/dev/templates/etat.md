@@ -13,6 +13,10 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 - Markdown : Edit/Write seulement. Une commande git par appel. Aucun secret dans un dépôt.
 - Commande à lancer par l'utilisateur : sortie copiée dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, autres shells : `checklists/phase-0.md` § 8), jamais de secret ; sauf commande interactive.
 
+## Consignes permanentes (rappel, à relire après chaque compaction)
+- Parallélisme maximal, sans retirer de vérification : tout ce qui est indépendant part dans un même message, en arrière-plan ; ni `sleep` ni `Monitor` ; préparer le lot suivant pendant la vérification (`checklists/parallelisme.md`).
+- Chaque `/dev` : un lot de réduction (−50 % de lignes de la zone, comportement identique), un test de non-régression dédié par bug corrigé, les invariants implicites prouvés ou contredits (`checklists/qualite.md`).
+
 ## Demande
 `<demande de l'utilisateur, mot pour mot ; nouvelles demandes ajoutées avec leur date>`
 
@@ -32,8 +36,16 @@ Fichier de reprise de l'advisor, à la racine du dépôt (pas dans `.claude/` ni
 |---|---|---|---|
 | 1 | `<élément>` | `<à faire / OK / KO>` | `<à faire / OK / KO / N/A>` |
 
+## Invariants, réduction et bugs → tests
+- Inventaire des invariants : `.dev-team/invariants.md` (modèle `templates/invariants.md`, exclu comme ce fichier, jamais commité). Récapitulatif : `<p>` prouvés · `<c>` contre-exemples · `<r>` reformulés · `<a>` à prouver.
+- Zone (code touché et dépendances directes) : `<fichiers>` — framework de test : `<commande | aucun (proposition faite en phase 1, réponse : …)>` ; outil de test de propriété : `<outil | aucun>`.
+- Réduction : SHA avant le lot de réduction (littéral) `<sha>` ; lignes avant par fichier `<fichier : n>` ; état `<à faire / en cours / vérifiée>`.
+- Bugs corrigés → tests : `<bug → test (nom, fichier), rouge avant / vert après ; ajouté au fil des corrections>`.
+
 ## Plan, lots et tours de vérification
-- Lots : `<lot 1 : parties, fichiers ; lot 2 : …>` (3 au plus)
+- Lots : `<lot 1 : parties (petites, fichiers disjoints, lancées ensemble en parallèle) ; lot de réduction : zone, parties ; lot 2 : …>` (aucun plafond de lots ; condition : tours restants ≥ lots restants + 1)
+- Préparation du lot suivant pendant la vérification en cours : `<briefs prêts, exploration faite, aucun développeur lancé avant la vérification>`
+- Agents lancés en arrière-plan (aucun `sleep` ni `Monitor`) : voir « Agents en cours »
 - Arbre de décision retenu : `<cas 1 hooks | cas 2 worktree natif | cas 3 arbre courant>`
 - SHA de base du lot en cours (littéral) : `<sha>`
 - Tour de vérification : `<n>`/5 — dernière vérification : `<portes, résultat>`

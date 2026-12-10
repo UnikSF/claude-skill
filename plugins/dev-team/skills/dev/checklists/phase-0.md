@@ -9,6 +9,12 @@ Rien n'est écrit à l'utilisateur pendant cette phase. Les constats servent aux
 - [ ] Repère les **commandes de vérification** (tests, lint/typage, build) via `package.json`, `Makefile`, la CI, etc. **Lance-les avant toute modification** pour établir l'**état initial** ; note à part les échecs préexistants. Une commande qui exige réseau, secret ou service absent devient une demande d'accès en phase 1.
 - [ ] **Captures « avant »** : si le changement est visuel, prends-les maintenant, avant toute modification, dans l'environnement où l'utilisateur regardera (voir § 5). Si l'accès à cet environnement (jeton, NAS, URL de production) n'est obtenu qu'en phase 1, prends-les **juste après la phase 1, avant le premier lot**. Note leurs chemins dans le fichier d'état.
 - [ ] Lance le PO fonctionnel en mode **cadrage** avec la demande et le contexte : il rend aussi l'**inventaire exhaustif** des éléments couverts.
+- [ ] **Parallélisme** : exploration (un `Explore` par zone), état initial (un agent Tests `haiku` par commande, en arrière-plan), cadrage du PO, inventaire des invariants (§ 1 bis), tests d'accès (§ 4), captures « avant » et lectures de maquette ou de spec (§ 5) sont lancés **ensemble, dans un même message** (`checklists/parallelisme.md`). Pas de `sleep` ni de `Monitor` : tu es relancé à la fin de chaque agent.
+
+## 1 bis. Zone, framework de test et invariants (`checklists/qualite.md`)
+- [ ] **Zone** : le code touché par la demande et ses dépendances directes (appelés et appelants), d'après l'exploration. Elle sert à l'inventaire des invariants et au lot de réduction ; note-la dans le fichier d'état.
+- [ ] **Framework de test** : y en a-t-il un (commande de test, dossier de tests) ? Quel outil de test de propriété (Hypothesis, fast-check, proptest, QuickCheck, jqwik…) ? **Aucun framework** : prépare, pour la phase 1, la proposition d'en ajouter un minimal (pré-autorisation) ; sans accord, un script de vérification reproductible par bug.
+- [ ] **Inventaire des invariants implicites** : lance un sous-agent `Explore` (`opus`, `medium`, lecture seule) sur la zone (un par sous-zone si elle est vaste). Il rend la liste (énoncé, où, source) ; tu l'écris avec Write dans `.dev-team/invariants.md` (modèle `templates/invariants.md`), statut initial « à prouver ». Complète-le au plan technique si le plan touche une zone nouvelle.
 
 ## 2. Environnement à transmettre aux briefs
 - [ ] OS et shell (ex. Windows : Git Bash), interpréteurs (`py` ou `python`, `node` et sa version, `JAVA_HOME`…).
@@ -21,7 +27,7 @@ Rien n'est écrit à l'utilisateur pendant cette phase. Les constats servent aux
 - [ ] **Hooks de commit** : `git config core.hooksPath`, `"$(git rev-parse --git-path hooks)"` hors `*.sample`, `.husky/`, `.pre-commit-config.yaml`, `lint-staged` dans `package.json`. Leur présence décide du cas 1 de l'arbre de décision (`checklists/commits-et-isolation.md`).
 - [ ] **Signature GPG/SSH** : lis `git config commit.gpgsign` et `gpg.format` ; si la signature est active, teste-la sans toucher la branche : `git commit-tree -S 'HEAD^{tree}' -p HEAD -m test </dev/null >/dev/null`. Un échec devient une question en phase 1. Dépôt **sans aucun commit** : la base est vide (premier commit), les commandes à plage s'écrivent sans plage, et le test se fait sans `-p`, sur un arbre vide : `git commit-tree -S $(git mktree </dev/null) -m test </dev/null >/dev/null`.
 - [ ] Un **index non vide**, ou des fichiers prévus au plan déjà modifiés par l'utilisateur : question en phase 1.
-- [ ] **Fichier d'état** : `.dev-team/etat.md` à la racine du dépôt (pas dans `.claude/` ni `.git/`, dont les écritures demandent souvent une confirmation). Exclusion une seule fois : `mkdir -p "$(git rev-parse --git-common-dir)/info"`, puis ajoute à `info/exclude` (si elles n'y sont pas) les lignes `.dev-team/` et `.claude/worktrees/`. Il n'est jamais commité (les agents n'ajoutent que des chemins explicites).
+- [ ] **Fichier d'état** : `.dev-team/etat.md` à la racine du dépôt (pas dans `.claude/` ni `.git/`, dont les écritures demandent souvent une confirmation). Exclusion une seule fois : `mkdir -p "$(git rev-parse --git-common-dir)/info"`, puis ajoute à `info/exclude` (si elles n'y sont pas) les lignes `.dev-team/` et `.claude/worktrees/`. Il n'est jamais commité (les agents n'ajoutent que des chemins explicites). `.dev-team/invariants.md` est dans le même dossier : déjà exclu, jamais commité.
 
 ## 4. Jetons et accès
 - [ ] Accès en écriture et push au dépôt, branche de travail, dépendances installables, hôtes réseau, autres dépôts, services externes.
@@ -46,6 +52,7 @@ Le classifieur de permissions bloque sinon en cours de route. Dresse la liste de
 - publication (paquet, release, jeu, store) ;
 - droits d'assets (Roblox, etc.), élévation administrateur ;
 - écriture dans Notion, Drive, Gmail ;
+- ajout d'un framework de test minimal si le dépôt n'en a pas (liste les fichiers de configuration et la dépendance de développement qu'il ajoute) ;
 - tout autre geste sensible propre au projet.
 
 ## 7. Budget

@@ -9,7 +9,7 @@ Détail de l'étape « Implémentation » de `SKILL.md`. Les développeurs reço
 
 Le repli de tout cas où le worktree natif ne marche pas est le cas 1 ou 3 : arbre courant, fichiers disjoints. Il n'y a **pas** de worktree créé à la main : le harnais refuse d'écrire hors de l'arbre principal de la session, alors que le worktree natif de l'outil Agent est accepté.
 
-Un lot démarre **après** que le lot précédent et ses corrections ont été vérifiés : pas de chevauchement.
+Un lot démarre **après** que le lot précédent et ses corrections ont été vérifiés : pas de chevauchement des développeurs qui écrivent (les briefs du lot suivant se préparent pendant la vérification). Découpe fine : plus il y a de parties sur fichiers disjoints, plus le lot est rapide (`checklists/parallelisme.md`) ; tous les développeurs d'un lot sont lancés dans un seul message. Une partie de réduction suit les mêmes règles de signature et d'isolation (`dev-team/developpeur-L<lot>-<partie>`) ; une partie « socle de test » est commitée (et, au cas 2, intégrée) avant les parties qui s'en servent, dont le SHA de base est alors celui qui la contient.
 
 ## Signature par commits Git (rien dans le code source)
 - Chaque développeur, et tout sous-agent qui modifie du code (y compris celui qui résout un conflit d'intégration ou un échec non attribuable), **commite lui-même** avant de rendre la main (sauf cas 1, voir plus bas).

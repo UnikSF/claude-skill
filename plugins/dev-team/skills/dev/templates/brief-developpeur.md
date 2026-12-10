@@ -36,6 +36,12 @@ Liste exhaustive du PO (écrans, objets, fonctions, cas) : la recette et la vér
 1. `<élément>`
 2. …
 
+## Type de partie et objectifs de qualité
+- Type : `<fonctionnalité | réduction | correction | socle de test>`
+- **Invariants de ta zone** (copiés de `.dev-team/invariants.md`, qui n'existe pas dans ton worktree) : `<ID, énoncé, où, statut>`. Chaque invariant « à prouver » est **prouvé** par un test (test de propriété si le dépôt a l'outil `<outil>` ; sinon tests d'exemples couvrant les bords ; sinon assertion + raisonnement écrit) ou **contredit** par un contre-exemple concret (entrée → obtenu / attendu). Un contre-exemple est un bug : corrige-le avec son test de non-régression, ou, si le comportement est voulu, reformule l'invariant et dis pourquoi. Nom du test : `<…inv_<ID>…>`. Un invariant déjà « prouvé » n'est pas reprouvé.
+- **Un test par bug** : tout bug que tu corriges (y compris un contre-exemple d'invariant) a un test dédié, nommé d'après le bug, qui **échoue sans ta correction** : écris-le, lance-le (rouge, sortie brute), corrige, relance (vert, sortie brute). Rouge impossible : explique-le et donne le contrôle le plus proche (test d'intégration, script reproductible). Framework de test : `<commande de test ; ou « aucun : script de vérification reproductible » ; ou « tu es le socle de test : ajoute `<framework minimal>` »>`.
+- **Réduction** (type « réduction » seulement) : zone `<fichiers>`, lignes avant `<par fichier>`, objectif **−50 %** de lignes de code de production (code mort, doublons, abstractions inutiles, sur-ingénierie, configuration superflue), **comportement strictement identique**. Filet : tests existants verts et invariants de la zone prouvés **avant** de réduire (sinon écris-les d'abord et commite-les). Une suppression à la fois, tests ciblés après chacune ; jamais au prix de la lisibilité, de la sécurité ni des tests ; aucun test supprimé ; un export n'est supprimé qu'après `grep` de tous ses usages. Si −50 % est impossible sans risque : fais le maximum sûr et explique pourquoi, fichier par fichier. Rends les lignes avant/après par fichier (`wc -l`).
+
 ## Hors périmètre
 `<ce qui ne doit pas être fait>`
 
@@ -63,6 +69,7 @@ Arbre de décision de l'advisor : (a) le dépôt a des hooks de commit ou n'a au
 ## Vérification ciblée autorisée
 - Commande ciblée sur ta partie : `<ex. compilation des fichiers de ta partie, fichier de test précis ; « à toi de choisir une commande rapide et ciblée » si inconnue>`
 - Tu ne lances **pas** la suite de tests complète, le lint/typage global ni le build global : l'advisor les lance à la fin du lot, sur l'arbre intégré. Il n'y a pas de recette ni de revue de ta part.
+- Sont autorisés **en plus** : les lancements « rouge » puis « vert » de chaque test de non-régression que tu écris, et les tests d'invariants et de non-régression de ta partie (fichiers que tu as écrits).
 - Commandes globales du dépôt (pour information, lancées par l'advisor) : tests `<commande>` · lint / typage `<commande>` · build `<commande>`. Une commande absente du dépôt est « N/A », pas à inventer.
 
 ## État initial (avant toute modification)
@@ -71,7 +78,7 @@ Arbre de décision de l'advisor : (a) le dépôt a des hooks de commit ou n'a au
 - Compare ta vérification ciblée à cet état : un échec qui n'y figure pas est une régression de ta partie.
 
 ## Règles
-- Change le minimum nécessaire pour satisfaire les critères.
+- **Fonctionnalité ou correction** : change le minimum nécessaire pour satisfaire les critères. **Réduction** : le but est de supprimer (voir « Type de partie »), à comportement identique.
 - **Anti-triche** : pour obtenir le vert, ne supprime pas, n'ignore pas (`skip`, `only`, `xfail`…) et n'affaiblis pas un test ou une assertion ; ne désactive pas lint ni typage ; ne régénère pas de snapshots sans justification ; n'ajoute pas d'exclusion dans la config de test (`testPathIgnorePatterns`, `--passWithNoTests`…) ; ne baisse pas un seuil de couverture ; n'ajoute pas de `|| true` dans un script ou la CI ; ne modifie pas les commandes de vérification. Seule exception : une modification de test, de configuration de test/lint/typage ou de commande de vérification qui est l'objet même d'un critère d'acceptation (fonctionnalité supprimée, comportement volontairement changé, migration d'outil, activation de `strict`, lint ajouté en CI…), à signaler avec sa justification.
 - Une seule vérification ciblée, sans boucle : si elle échoue, corrige ce qui est évident, puis rends la main en signalant l'échec.
 - Critère ambigu ou irréalisable : signale-le, ne devine pas en silence.
@@ -81,4 +88,7 @@ Arbre de décision de l'advisor : (a) le dépôt a des hooks de commit ou n'a au
 2. Correspondance critère d'acceptation → comment il est satisfait.
 3. La vérification ciblée lancée, avec sa sortie brute (extrait pertinent) et son résultat réel.
 4. Tests instables ou échecs préexistants, mentionnés explicitement ; tests, configs ou commandes de vérification modifiés ou supprimés, avec le critère dont c'est l'objet.
-5. Points d'attention / dette éventuelle.
+5. **Invariants** de ta zone : ID → statut (prouvé / contre-exemple / reformulé), avec le test (nom, fichier), le raisonnement écrit ou le contre-exemple concret.
+6. **Bugs → tests** : bug → test dédié (nom, fichier), sortie brute rouge sans la correction, sortie brute verte avec (ou pourquoi le rouge est impossible).
+7. **Réduction** (si ta partie en est une) : lignes avant/après par fichier, objectif −50 % atteint ou maximum sûr et raison.
+8. Points d'attention / dette éventuelle.
