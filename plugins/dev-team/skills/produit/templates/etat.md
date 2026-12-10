@@ -1,6 +1,6 @@
 # Fichier d'état — `.produit/etat.md`
 
-Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si c'est un dépôt git : `mkdir -p "$(git rev-parse --git-common-dir)/info"`, puis la ligne `.produit/` ajoutée à `"$(git rev-parse --git-common-dir)/info/exclude"` (jamais commité). Créé en phase 0, **mis à jour à chaque étape** (fin de phase, lancement de vague, notes d'un tour, changements). Sur « /produit reprend » ou après une compaction, c'est la première chose à relire. Écris-le avec Edit/Write, en français, sans secret.
+Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si c'est un dépôt git : `mkdir -p "$(git rev-parse --git-common-dir)/info"`, puis les lignes `.produit/` **et** `.dev-team/` (rapports des sessions) ajoutées à `"$(git rev-parse --git-common-dir)/info/exclude"` (jamais commité). Créé en phase 0, **mis à jour à chaque étape** (fin de phase, lancement de vague, notes d'un tour, changements). Sur « /produit reprend » ou après une compaction, c'est la première chose à relire. Écris-le avec Edit/Write, en français, sans secret.
 
 ## Statut du travail
 `<en cours | terminé (marqué « terminé » avant le compte rendu, dernier appel d'outil ; reste « en cours » pour budget atteint ou blocage)>`
@@ -29,6 +29,7 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 ## Cible et protocole (figés)
 - Produit et où le voir : `<lien, dépôt, fichiers, captures ; dossier temporaire hors du projet, un par tour (voir § Tours)>`
 - Cible d'utilisateurs : `<description>` ; fichier de cible `.produit/cible.json` (description sans le produit ; poids éventuels de répartition)
+- **Modèle des enquêtés (figé)** : `<modèle et effort des sous-agents qui donnent les avis, défaut sonnet low>` (distinct du modèle d'embedding)
 - Note cible : `<N>/10` · Température T et modèle d'embedding : lus dans `scripts/calibration.json` (`<0.5>`, `<intfloat/multilingual-e5-large>`), jamais forcés · Ancres : `scripts/ancres.json`
 - Commande Python : `<py (Windows) | python | python3>`, dans cet ordre selon ce qui existe ; chemins entre guillemets
 - **Graine de session** : `<graine, tirée une fois en phase 1 puis figée>` ; graine du tour N = graine de session + N (aucun choix libre) ; graine des quotas = graine de session
@@ -51,10 +52,10 @@ Fichier de reprise de l'advisor, à la racine du projet, exclu une seule fois si
 - Au plus 6 tours d'enquête, tour de confirmation compris.
 
 ## Tours
-| Tour | Type | Graine (session + N) | Personas tirés (ids) | Repris / plafond | `moyenne_brute` | `moyenne_calibree` | `ecart_type_calibre` | `ic90_calibre` | Min–max | Changements faits ensuite |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | mesure | `<graine>` | `<P…>` | 0 / 0 | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<résumé, ou « aucun (confirmation) »>` |
-| `<k>` | `<mesure / confirmation>` | `<graine>` | `<P…>` | `<r> / <plafond>` | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<…>` |
+| Tour | Type | Graine (session + N) | Personas tirés (ids) | Repris / plafond | `moyenne_brute` | `moyenne_calibree` | `ecart_type_calibre` | `ic90_calibre` | Min–max | Changements faits ensuite | SHA intégré |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | mesure | `<graine>` | `<P…>` | 0 / 0 | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<résumé, ou « aucun (confirmation) »>` | `<sha, transmis dans le message du tour suivant>` |
+| `<k>` | `<mesure / confirmation>` | `<graine>` | `<P…>` | `<r> / <plafond>` | `<n>` | `<n>` | `<n>` | `<a–b>` | `<a–b>` | `<…>` | `<sha>` |
 
 Dossiers : `.produit/tour-N/avis-<id>.md`, `.produit/tour-N/tirage.json`, `.produit/tour-N/notes.json`, `.produit/synthese-N.md`. Matériel montré aux personas : dossier temporaire **hors du projet**, un par tour (chemin noté ici, supprimé après le tour) : `<chemin>`.
 
