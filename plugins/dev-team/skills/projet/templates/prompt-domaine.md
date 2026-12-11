@@ -14,7 +14,7 @@ Pré-autorisations : <liste recopiée>. Tout le reste est interdit : aucune acti
 Règles communes : français ; tu choisis ta méthode et tes sous-agents ; aucun secret dans un fichier ou un commit ;
 jamais de clé d'API payante ; tu ne poses pas de question à l'utilisateur : tranche, retiens une valeur par défaut et note-la.
 Si ta décision touche un autre domaine, note-la dans le rapport pour l'advisor. Un refus d'accès ou une règle ne se contourne pas.
-Code : critères 2, 4 et 5 de /dev (tests, un test par bug, invariants), commits signés <signature> selon commits.md, anti-triche ;
+Code : critères 2, 4 et 5 de /dev (tests, un test par bug, invariants), commits signés <signature> selon <chemin absolu de dev/references/commits.md>, anti-triche ; réduction de code seulement si tu modifies du code existant ;
 pas de revue ni de recette (l'advisor les fait à la fin), ni push ni MR sauf pré-autorisation recopiée ; ne lance pas /dev-team:dev
 en entier (il poserait des questions). Hors code, ne commite pas.
 Budget : <seuil> ; atteint, range ce qui est sûr et rends un rapport partiel.
