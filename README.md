@@ -52,7 +52,14 @@ Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navi
 - Limites : notes simulées, donc indicatives ; le sarcasme et un ton joyeux hors sujet gonflent la note ; un avis « 9 » vaut ~7,5 calibré.
 - Installation : `py -m pip install fastembed`.
 
-`/dev` et `/produit` peuvent travailler en sous-sessions quand c'est utile (voir `skills/dev/references/sous-sessions.md`).
+#### `/projet`
+
+`/projet <projet à mener>` mène un projet complet multi-domaines (code, contenus, marketing, juridique, gestion, organisation, design…), sans personas ni note. Une série de questions au départ, puis travail autonome.
+- Les critères de fin sont fixés avec l'utilisateur, par domaine et pour l'ensemble ; chaque domaine tourne en sous-session ou en sous-agent, dans ses seuls fichiers, et rend un rapport. L'advisor relaie les questions et les résultats et règle les conflits entre domaines. Le domaine code suit `/dev`.
+- Une seule vérification finale : revue Opus indépendante, recette du PO (couverture x/n) et contrôle réel (site, documents, cohérence entre livrables) ; 5 tours de correction au plus, sinon NON VERT.
+- Garde-fous : aucun envoi, publication, paiement ni création de compte sans accord ; aucun secret ; arrêt propre vers 70 % de la fenêtre de 5 h. Suivi dans `.projet/etat.md` et `.projet/problemes.md`.
+
+`/dev`, `/produit` et `/projet` peuvent travailler en sous-sessions quand c'est utile (voir `skills/dev/references/sous-sessions.md`).
 
 Le plugin fournit aussi le skill `plan-puis-critique` : pour une modification de code importante, cartographier le code, faire un plan puis le faire critiquer avant d'implémenter.
 
@@ -94,6 +101,8 @@ plugins/
     skills/produit/scripts/corpus-calibration/
     skills/produit/templates/      (persona-brief.md, persona-generateur.md, etat.md, compte-rendu.md, prompt-realisation.md)
     skills/produit/personas/exemple.json
+    skills/projet/SKILL.md
+    skills/projet/templates/       (etat.md, compte-rendu.md, prompt-domaine.md)
     skills/plan-puis-critique/SKILL.md
     agents/po-fonctionnel.md
     agents/developpeur.md

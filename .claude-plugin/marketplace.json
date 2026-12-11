@@ -10,8 +10,8 @@
     {
       "name": "dev-team",
       "source": "./plugins/dev-team",
-      "description": "Skills /dev et /produit : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR)",
-      "version": "2.0.0"
+      "description": "Skills /dev, /produit et /projet : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
+      "version": "2.1.0"
     },
     {
       "name": "pc-insomnia",
