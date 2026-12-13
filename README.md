@@ -44,7 +44,7 @@ Les modèles sont des repères : Claude délègue quand cela rapporte, découpe 
 
 Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navigateurs, CI, audits), `references/commits.md` (signatures, worktrees, intégration), `references/sous-sessions.md`, et les modèles `templates/etat.md` et `templates/compte-rendu.md`.
 
-- **Antigravity (`agy`)** : l'installation n'est pas fournie. « demande à Antigravity » (ou « ask Antigravity ») lance `agy -p` via `scripts/agy-tache.py` (vérifie le statut et les refus silencieux en mode non interactif) et Claude continue avec la réponse. Un second avis de sa propre initiative demande l'autorisation de la phase 1 (la tâche part chez Google). Voir `skills/dev/references/antigravity.md`.
+- **Antigravity (`agy`)** : l'installation n'est pas fournie. S'il est détecté, il est utilisé par défaut : les tâches que Claude confierait à des sous-agents (code, recherche, rédaction, générateurs) partent via `scripts/agy-tache.py` (statut et refus silencieux en mode non interactif vérifiés), en arrière-plan et en parallèle quand elles sont indépendantes, et il sert aussi de second avis d'une autre famille de modèles. Claude garde le pilotage, la revue Opus et la recette ; agy ne commite pas, Claude commite pour lui. Repli sur les agents Claude si agy est absent, échoue, expire ou renvoie le code 3. Les tâches partent chez Google : « sans Antigravity » le désactive. Voir `skills/dev/references/antigravity.md`.
 
 #### `/produit`
 

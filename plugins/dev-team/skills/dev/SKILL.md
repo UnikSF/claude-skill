@@ -45,7 +45,7 @@ Préparation, sans rien écrire à l'utilisateur. Le but est que la série de qu
 - Accès testés par un vrai appel (`gh api repos/{owner}/{repo} --jq .permissions` plutôt que `gh auth status`, qui donne de faux négatifs ; GitLab ; SSH en `BatchMode`).
 - Cadrage par le PO (`dev-team:po-fonctionnel`) : critères d'acceptation et inventaire. Liste des invariants de la zone.
 - Méthode de vérification réelle ; captures « avant » si le changement est visuel.
-- Outils présents (`ToolSearch`) : sous-sessions, `get_usage`, `Monitor`, navigateurs, revue (voir `references/outils.md`), `agy` (Antigravity, `references/antigravity.md` ; aussi quand l'utilisateur dit « demande à Antigravity »).
+- Outils présents (`ToolSearch`) : sous-sessions, `get_usage`, `Monitor`, navigateurs, revue (voir `references/outils.md`), `agy` (Antigravity, `references/antigravity.md` : délégation par défaut s'il est détecté, sauf « sans Antigravity »).
 - Audit des instructions : si la demande touche des instructions pour Claude (CLAUDE.md, `.claude/skills`, `.claude/agents`) ou du code qui appelle l'API Claude, lance l'audit du skill `claude-api` s'il est disponible : `Skill(skill="claude-api", args="prompt-audit")` pour les prompts, skills et outils, `args="harness-audit"` pour le code du harnais.
 - Crée `.dev-team/etat.md` (modèle `templates/etat.md`) avec l'heure de début.
 
@@ -53,18 +53,20 @@ Questions, en un seul message (AskUserQuestion en accepte 4 : au-delà, une list
 - les questions du PO qui changent vraiment le résultat, et les choix techniques qui reviennent à l'utilisateur ;
 - les accès et jetons manquants, par les outils prévus pour ça et jamais en clair ;
 - la livraison : par défaut « MR + vérification réelle », qui vaut accord pour le push et la MR ; sinon « jusqu'au déploiement » ou « push seulement » ;
-- les actions à pré-autoriser (fusion, déploiement, écriture en production ou dans un `.env`, réécriture d'historique, publication, écriture dans Notion/Drive/Gmail, ajout d'un framework de test, push de branches de sous-session en cloud, suppression des branches distantes de session, utiliser Antigravity (agy) pour un second avis, si `agy` est détecté) : le classifieur de permissions les bloque en cours de route si elles n'ont pas été accordées ;
+- les actions à pré-autoriser (fusion, déploiement, écriture en production ou dans un `.env`, réécriture d'historique, publication, écriture dans Notion/Drive/Gmail, ajout d'un framework de test, push de branches de sous-session en cloud, suppression des branches distantes de session) : le classifieur de permissions les bloque en cours de route si elles n'ont pas été accordées ;
 - les actions manuelles prévues (vérifiées faisables, étapes exactes) ; un outil manquant pour la vérification réelle ;
 - le budget (défaut : s'arrêter vers 70 % de la fenêtre d'usage de 5 h) ; pour un long travail, conseille `/insomnia <durée>` ;
 - les sous-sessions que tu comptes lancer, s'il y en a ;
 - les corrections de l'audit qui touchent la demande. Si le dépôt a des CLAUDE.md ou des skills, signale que `/doctor prompt-audit` (après `claude update`) les audite.
+
+Si `agy` est détecté et non désactivé, une ligne l'annonce (pas une question) : « Antigravity sera utilisé par défaut pour les tâches déléguées (elles partent chez Google) ; dis « sans Antigravity » pour le désactiver. »
 
 Termine par « As-tu d'autres consignes avant que je démarre ? » et attends. Sans aucune question ni sous-session prévue, rappelle les hypothèses en une ligne et démarre.
 
 ## Travail
 Tu choisis la méthode et l'ordre. Tiens `.dev-team/etat.md` à jour à chaque décision et à chaque lancement d'agent : après une compaction, c'est ta seule mémoire. La réduction vient après la fonctionnalité, pour que son filet décrive le comportement final.
 
-Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, l'isolation et le SHA de base, le mode de commit, sa signature, les autorisations utiles, son budget (tours, temps, seuil d'usage) et ce qu'il doit rendre. Le code est écrit par des développeurs Sonnet, selon la répartition voulue par l'utilisateur (Fable architecture, Opus recette et revue, Sonnet code, Haiku mécanique). Tu ne codes pas toi-même, sauf retouche triviale (une ligne, un texte) : cela garde ton attention sur l'architecture et l'arbitrage, et respecte cette répartition. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
+Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, l'isolation et le SHA de base, le mode de commit, sa signature, les autorisations utiles, son budget (tours, temps, seuil d'usage) et ce qu'il doit rendre. Le code est écrit par des développeurs Sonnet, selon la répartition voulue par l'utilisateur (Fable architecture, Opus recette et revue, Sonnet code, Haiku mécanique). Tu ne codes pas toi-même, sauf retouche triviale (une ligne, un texte) : cela garde ton attention sur l'architecture et l'arbitrage, et respecte cette répartition. Si `agy` est détecté (`references/antigravity.md`), ces tâches de développeur, de recherche ou de rédaction partent d'abord sur Antigravity, en arrière-plan et en parallèle quand elles sont indépendantes ; repli sur l'agent Claude du tableau si agy échoue, expire ou rend le code 3, noté dans l'état. Tu gardes pilotage, revue Opus et recette. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
 
 | Travail | Agent | Modèle | Effort indicatif |
 |---|---|---|---|

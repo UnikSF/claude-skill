@@ -1,6 +1,6 @@
 # Prompt d'un domaine (sous-session ou sous-agent)
 
-Champ `prompt` de `start_session` (desktop, lancé juste après les réponses de phase 1) ou brief d'un sous-agent. Le domaine ne voit pas la conversation : tout ce dont il a besoin est ici. Paramètres des sous-sessions : `${CLAUDE_SKILL_DIR}/../dev/references/sous-sessions.md`.
+Champ `prompt` de `start_session` (desktop, lancé juste après les réponses de phase 1) ou brief d'un sous-agent (par défaut une tâche agy, donc autonome : le modèle agy ne commite pas, l'advisor commite pour lui). Le domaine ne voit pas la conversation : tout ce dont il a besoin est ici. Paramètres des sous-sessions : `${CLAUDE_SKILL_DIR}/../dev/references/sous-sessions.md`.
 
 ````text
 Tu prends en charge le domaine <domaine> du projet <nom> (<dossier>).

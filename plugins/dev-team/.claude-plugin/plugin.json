@@ -1,6 +1,6 @@
 {
   "name": "dev-team",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Skills /dev, /produit et /projet : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
   "author": { "name": "UnikSF" },
   "repository": "https://github.com/UnikSF/claude-skill",

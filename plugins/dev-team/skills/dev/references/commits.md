@@ -4,6 +4,7 @@
 
 ## Signature
 - Auteur : `dev-team/<rôle>-<partie> <dev-team@noreply.invalid>` (ex. `dev-team/developpeur-api`, `dev-team/mecanique-revert`, `dev-team/advisor-integration`). Le committer reste la configuration Git de l'utilisateur.
+- Tâche confiée à Antigravity : auteur `dev-team/agy-<modèle>-<partie> <dev-team@noreply.invalid>`, trailers `Agent: agy-<modèle>-<partie>`, `Modele: <slug agy>` et `Commite-par: advisor`. agy ne commite pas : après `git status --porcelain` (rien hors de sa partie), l'advisor ou un agent `mecanique` commite à sa place, comme pour un dépôt à hooks.
 - Trailers dans un seul dernier paragraphe : `Agent: <rôle>-<partie>`, `Modele: <modèle>/<effort>`.
 - `git add -- <fichiers>` puis `git commit --author=… -m "<résumé>" -m "<trailers>" -- <fichiers>` : des fichiers, pas des dossiers ; ancien et nouveau chemin pour un renommage ou une suppression.
 - `index.lock` présent : réessayer après une courte attente, sans le supprimer (un autre agent est en train de commiter).
