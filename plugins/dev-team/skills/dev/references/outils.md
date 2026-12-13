@@ -9,6 +9,9 @@
 - Critique d'un plan, pour un changement important ou risqué : 2 ou 3 sous-agents `opus` sans contexte, lancés ensemble, reçoivent la tâche, le plan et les fichiers à lire, sous des angles distincts (cas limites, ce qui casse ailleurs, sécurité), et rendent des problèmes avec fichier et ligne. Un avis sans fichier cité s'écarte. Tu tries sans attendre l'utilisateur.
 - Outil `advisor`, s'il existe : à consulter pour une décision d'architecture.
 
+## Second avis
+- Antigravity (`agy -p`), autre famille de modèles : voir `antigravity.md` (sur demande de l'utilisateur, ou autorisé en phase 1).
+
 ## Audit des instructions pour Claude
 - Skill `claude-api` : `args="prompt-audit"` pour CLAUDE.md, skills, agents et descriptions d'outils ; `args="harness-audit"` pour du code qui appelle l'API Claude. À lancer en préparation si le dépôt en contient.
 - Commande `/doctor prompt-audit` de Claude Code (après `claude update`) : c'est l'utilisateur qui la lance, sur ses propres CLAUDE.md et skills.

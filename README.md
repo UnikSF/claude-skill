@@ -44,6 +44,8 @@ Les modèles sont des repères : Claude délègue quand cela rapporte, découpe 
 
 Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navigateurs, CI, audits), `references/commits.md` (signatures, worktrees, intégration), `references/sous-sessions.md`, et les modèles `templates/etat.md` et `templates/compte-rendu.md`.
 
+- **Antigravity (`agy`)** : l'installation n'est pas fournie. « demande à Antigravity » (ou « ask Antigravity ») lance `agy -p` via `scripts/agy-tache.py` (vérifie le statut et les refus silencieux en mode non interactif) et Claude continue avec la réponse. Un second avis de sa propre initiative demande l'autorisation de la phase 1 (la tâche part chez Google). Voir `skills/dev/references/antigravity.md`.
+
 #### `/produit`
 
 `/produit <produit> [cible N/10]` améliore un produit jusqu'à une note cible (défaut 9/10), mesurée par une enquête auprès d'utilisateurs simulés. Une série de questions au départ, puis travail autonome.
@@ -92,7 +94,8 @@ plugins/
   dev-team/
     .claude-plugin/plugin.json
     skills/dev/SKILL.md
-    skills/dev/references/      (outils.md, commits.md, sous-sessions.md)
+    scripts/                    (agy-tache.py, test_agy_tache.py)
+    skills/dev/references/      (outils.md, antigravity.md, commits.md, sous-sessions.md)
     skills/dev/templates/       (etat.md, compte-rendu.md)
     skills/produit/SKILL.md
     skills/produit/references/ssr.md

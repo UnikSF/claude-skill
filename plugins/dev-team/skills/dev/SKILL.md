@@ -45,7 +45,7 @@ Préparation, sans rien écrire à l'utilisateur. Le but est que la série de qu
 - Accès testés par un vrai appel (`gh api repos/{owner}/{repo} --jq .permissions` plutôt que `gh auth status`, qui donne de faux négatifs ; GitLab ; SSH en `BatchMode`).
 - Cadrage par le PO (`dev-team:po-fonctionnel`) : critères d'acceptation et inventaire. Liste des invariants de la zone.
 - Méthode de vérification réelle ; captures « avant » si le changement est visuel.
-- Outils présents (`ToolSearch`) : sous-sessions, `get_usage`, `Monitor`, navigateurs, revue (voir `references/outils.md`).
+- Outils présents (`ToolSearch`) : sous-sessions, `get_usage`, `Monitor`, navigateurs, revue (voir `references/outils.md`), `agy` (Antigravity, `references/antigravity.md` ; aussi quand l'utilisateur dit « demande à Antigravity »).
 - Audit des instructions : si la demande touche des instructions pour Claude (CLAUDE.md, `.claude/skills`, `.claude/agents`) ou du code qui appelle l'API Claude, lance l'audit du skill `claude-api` s'il est disponible : `Skill(skill="claude-api", args="prompt-audit")` pour les prompts, skills et outils, `args="harness-audit"` pour le code du harnais.
 - Crée `.dev-team/etat.md` (modèle `templates/etat.md`) avec l'heure de début.
 
@@ -53,7 +53,7 @@ Questions, en un seul message (AskUserQuestion en accepte 4 : au-delà, une list
 - les questions du PO qui changent vraiment le résultat, et les choix techniques qui reviennent à l'utilisateur ;
 - les accès et jetons manquants, par les outils prévus pour ça et jamais en clair ;
 - la livraison : par défaut « MR + vérification réelle », qui vaut accord pour le push et la MR ; sinon « jusqu'au déploiement » ou « push seulement » ;
-- les actions à pré-autoriser (fusion, déploiement, écriture en production ou dans un `.env`, réécriture d'historique, publication, écriture dans Notion/Drive/Gmail, ajout d'un framework de test, push de branches de sous-session en cloud, suppression des branches distantes de session) : le classifieur de permissions les bloque en cours de route si elles n'ont pas été accordées ;
+- les actions à pré-autoriser (fusion, déploiement, écriture en production ou dans un `.env`, réécriture d'historique, publication, écriture dans Notion/Drive/Gmail, ajout d'un framework de test, push de branches de sous-session en cloud, suppression des branches distantes de session, utiliser Antigravity (agy) pour un second avis, si `agy` est détecté) : le classifieur de permissions les bloque en cours de route si elles n'ont pas été accordées ;
 - les actions manuelles prévues (vérifiées faisables, étapes exactes) ; un outil manquant pour la vérification réelle ;
 - le budget (défaut : s'arrêter vers 70 % de la fenêtre d'usage de 5 h) ; pour un long travail, conseille `/insomnia <durée>` ;
 - les sous-sessions que tu comptes lancer, s'il y en a ;

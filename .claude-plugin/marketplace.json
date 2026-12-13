@@ -11,7 +11,7 @@
       "name": "dev-team",
       "source": "./plugins/dev-team",
       "description": "Skills /dev, /produit et /projet : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
-      "version": "2.1.0"
+      "version": "2.2.0"
     },
     {
       "name": "pc-insomnia",
