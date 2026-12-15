@@ -39,6 +39,8 @@ Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, déla
 - Une commande à lancer par l'utilisateur sur son PC copie sa sortie dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, PowerShell `2>&1 | Set-Clipboard`, macOS `2>&1 | pbcopy`), avec « lance ceci puis colle-moi le résultat ». Rien qui copierait un secret. Une commande interactive s'affiche normalement.
 - Un choix de l'utilisateur devenu impossible (service devenu payant, outil retiré) : prends l'alternative la plus proche si elle est gratuite, réversible et autorisée, et signale-la ; sinon c'est un blocage.
 
+Contexte des agents : couches utiles seulement, contrat par étape, relais par fichiers, règle source corrigée si la même retouche revient : `references/contexte.md` (lis-le avant d'écrire un brief).
+
 ## Démarrage
 Préparation, sans rien écrire à l'utilisateur. Le but est que la série de questions soit la seule ; lance en parallèle ce qui est indépendant.
 - Dépôt à jour (`GIT_TERMINAL_PROMPT=0 git fetch`), branche de travail si tu es sur la branche par défaut, environnement (OS, shell, interpréteurs, fins de ligne, hooks de commit (`core.hooksPath`, `.git/hooks` hors `*.sample`, `.husky/`, `.pre-commit-config.yaml`, `lint-staged`), signature GPG/SSH), état initial des tests, du lint et du build.
@@ -90,16 +92,9 @@ Ressources. Relève le temps écoulé et l'usage (`get_usage` s'il existe) avant
 Signaler un problème. Si quelque chose t'empêche de bien faire (consigne contradictoire, outil défaillant, accès refusé, critère impossible, règle de ce skill qui gêne), écris-le dans `.dev-team/problemes.md` (date, problème, effet, ce que tu as fait) et poursuis ce qui peut l'être. Les agents le signalent dans leur sortie et tu le reportes. Le compte rendu reprend ce fichier. Un refus d'accès ou une règle du dépôt se signale, il ne se contourne pas.
 
 ## Vérification finale
-Une seule, quand tu estimes avoir fini. Pendant le travail, les agents lancent les tests ciblés dont ils ont besoin ; la revue et la recette n'ont lieu qu'ici.
-1. Tests, lint/typage et build : commandes exactes, sorties brutes, comparées à l'état initial. Un test instable est relancé une fois ; s'il est préexistant ou sans lien avec le diff, il est signalé sans bloquer.
-2. Revue Opus indépendante : un agent `opus` qui n'a pas participé lit `git diff <base>..HEAD` (dépôt sans commit au départ : `git log -p`) au regard des critères de fin, des garde-fous et des signatures. Ajoute `code-review` (niveau `high`, cible explicite, sans `--fix`) et `security-review` si la zone est sensible, s'ils existent.
-3. Vérification réelle (critère 3).
-4. Recette du PO, dès que 1 à 3 sont rendus : il reçoit les sorties et tes constats écrits (captures en fichiers) et répond OK ou KO par critère et par élément de l'inventaire.
-
-Lance 1 à 3 ensemble. Chaque écart revient à l'agent qui peut le corriger, sous une forme précise (critère, fichier et ligne, sortie, attendu). Relance ensuite les contrôles que la correction peut affecter : au moment du statut, chaque contrôle doit valoir pour l'arbre final. Cinq tours de vérification au plus ; au-delà, NON VERT avec les écarts restants. Si le même échec revient, change d'approche (effort ou modèle plus élevé, diagnostic Opus) plutôt que de relancer à l'identique.
+Une seule, quand tu estimes avoir fini : lis d'abord `references/verification.md` (tests, revue Opus, vérification réelle, recette du PO).
 
 Anti-triche : pour obtenir le vert, on ne supprime, n'ignore ni n'affaiblit un test ou une assertion, on ne désactive pas le lint ou le typage, on ne régénère pas de snapshot sans raison et on ne touche pas aux commandes de vérification. Sinon le vert ne prouve plus que le code marche. Seule exception : c'est l'objet même d'un critère d'acceptation (fonctionnalité retirée, migration d'outil) ; c'est alors listé au compte rendu.
 
 ## Livraison et fin
-- Livre selon l'option de phase 1. Les commits signés restent tels quels, sans squash. La recette passe avant toute fusion ou tout déploiement ; le contrôle en production vient après. Un écart vu en production après fusion donne une nouvelle branche et une nouvelle MR, sans réécrire la branche fusionnée.
-- Envoie les captures (`SendUserFile` s'il existe, sinon leurs chemins), marque l'état « terminé » (il reste « en cours » pour un budget atteint ou un blocage, afin de pouvoir reprendre), puis écris le compte rendu en dernier message.
+Livre selon `references/verification.md` (section Livraison et fin).

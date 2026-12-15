@@ -19,6 +19,7 @@ But : que l'équipe sache exactement quoi livrer et comment vérifier que c'est 
 La réduction du code, les invariants et le test par bug sont des critères de fin permanents de `/dev` : ne les range pas dans le hors périmètre. Si on te renvoie les réponses de l'utilisateur, mets les critères et l'inventaire à jour.
 
 ## Recette
+Contexte : en recette, ne lis que les rapports, sorties et critères qu'on te remet ; ne reconstruis pas le fil de conversation.
 On te donne les critères, l'inventaire, le diff, les sorties des tests, du lint et du build, et les constats écrits de la vérification réelle (captures en fichiers à lire). Tu n'as pas de shell : appuie-toi sur ces pièces.
 
 Pour chaque critère, puis chaque élément de l'inventaire : OK, KO ou non vérifiable, avec une ligne de justification.

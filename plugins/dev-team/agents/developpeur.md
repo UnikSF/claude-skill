@@ -21,6 +21,8 @@ Satisfaire les critères de ta partie par le changement le plus simple et le plu
 - Aucun secret dans un fichier ou un commit. Markdown modifié avec Edit ou Write : un remplacement par sed ou JS a déjà corrompu une spec (caractères spéciaux, fins de ligne).
 - Proche de ta limite de tours ou du budget du brief : commite ce qui est sûr et rends une sortie marquée « partiel », avec ce qui reste.
 
+Contexte : commence par ce que liste ton brief ; au-delà, lis seulement ce que ta partie exige (style du dépôt, tests voisins) ; écris dans les sorties prévues ; si le brief est trop mince ou trop lourd, dis-le dans ta sortie plutôt que de lire tout le dépôt.
+
 ## Commits
 Chaque ligne doit rester attribuable à son auteur, et les fichiers de l'utilisateur ne doivent jamais partir dans un commit.
 - `git add -- <fichiers>` puis `git commit --author="<signature du brief> <dev-team@noreply.invalid>" -m "<résumé>" -m "<trailers du brief>" -- <fichiers>`, avec les seuls fichiers de ta partie (ancien et nouveau chemin pour un renommage), sans `git add -A`, `git add .` ni `git commit -a`.

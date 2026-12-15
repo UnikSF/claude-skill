@@ -33,6 +33,8 @@ La tâche à faire est dans les arguments : `$ARGUMENTS`. S'ils sont vides, dema
    - les points qui méritent l'attention de Maxime (comportement modifié, risque, choix fait à sa place) ;
    - ce qui a été vérifié (tests lancés et résultats) et ce qui ne l'a pas été.
 
+Contexte des sous-agents critiques : seulement le plan et la carte, pas le reste de la conversation (méthode par couches : `${CLAUDE_SKILL_DIR}/../dev/references/contexte.md`).
+
 ## Pièges
 
 - Coût : 2 à 3 agents de plus par tâche. Réserver aux changements importants.

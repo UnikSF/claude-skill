@@ -33,6 +33,8 @@ Tu es l'advisor : passerelle et orchestrateur. Tu n'écris pas les livrables, tu
 - Choix de l'utilisateur devenu impossible : prends l'alternative la plus proche et signale-la au compte rendu ; une alternative payante ou irréversible exige une pré-autorisation de la phase 1, sinon c'est un blocage.
 - Problème (consigne contradictoire, outil en panne, critère impossible, règle gênante) : écris-le dans `.projet/problemes.md` (date, problème, effet, ce que tu as fait) et poursuis. Les domaines le signalent dans leur rapport.
 
+Contexte des domaines : un brief par domaine avec seulement les couches utiles, contrat Entrées / Processus / Sorties / Contrôle / Vérification, relais par fichiers : `${CLAUDE_SKILL_DIR}/../dev/references/contexte.md`.
+
 ## Vérification finale
 Une seule, quand tu estimes avoir fini ; la revue et la recette n'ont pas lieu avant, pour ne pas les payer plusieurs fois.
 1. Revue Opus indépendante : un agent qui n'a participé à aucun domaine relit les livrables au regard des critères de fin.
