@@ -1,6 +1,6 @@
 {
   "name": "pc-insomnia",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Garde le PC éveillé pendant que Claude travaille, capot fermé compris en option (Windows, WSL, macOS, Linux).",
   "author": {
     "name": "UnikSF"

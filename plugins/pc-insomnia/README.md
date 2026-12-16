@@ -14,21 +14,20 @@ et, en option, **même capot fermé**. Inspiré de
 > ⚠ **Capot fermé = le PC continue de chauffer.** Posez-le sur une surface
 > dure et ventilée, jamais dans un sac fermé.
 
+## Avec Remote Control
+
+`/remote-control` (ou `/rc`) permet de suivre et de piloter la session locale depuis
+le téléphone ou claude.ai/code. D'après la documentation de Claude Code, la session
+se reconnecte toute seule quand le PC se rallume, mais elle ne répond pas pendant la
+veille : `/insomnia lid on` garde le PC éveillé capot fermé et la session joignable.
+
 ## Installation
 
-Dans Claude Code, une fois la branche fusionnée dans la branche par défaut :
+Le plugin est sur la branche `main` du dépôt. Dans Claude Code :
 
 ```
 /plugin marketplace add UnikSF/claude-skill
 /plugin install pc-insomnia@uniksf-skills
-```
-
-Avant la fusion, depuis la branche :
-
-```bash
-git clone --branch claude/insomnia-windows-compat-hlioha https://github.com/UnikSF/claude-skill.git
-claude plugin marketplace add ./claude-skill
-claude plugin install pc-insomnia@uniksf-skills
 ```
 
 Pour l'essayer sans l'installer : `claude --plugin-dir ./claude-skill/plugins/pc-insomnia`.

@@ -17,7 +17,7 @@
       "name": "pc-insomnia",
       "source": "./plugins/pc-insomnia",
       "description": "Garde le PC éveillé pendant que Claude travaille, capot fermé compris en option (Windows, WSL, macOS, Linux).",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "cuisine",
