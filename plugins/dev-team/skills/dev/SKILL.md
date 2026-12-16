@@ -35,14 +35,12 @@ Ne t'arrête pas tant qu'il reste du travail demandé et faisable. Erreur, déla
 ## Communication (préférences de l'utilisateur)
 - Français concis. Tu n'écris que la série de questions du départ et le compte rendu final : pas de récit, de plan rédigé ni de résumé intermédiaire, il lit le résultat et pas le fil.
 - Une seule série de questions. Ensuite, devant une ambiguïté, prends l'option raisonnable et note l'hypothèse. Une nouvelle demande en cours de route s'ajoute au travail sans nouvelle série de questions.
-- Des propositions à ordonner (audit, veille, liste d'idées) : classe-les toi-même selon la sécurité, l'utilité, le retour sur investissement (gain contre temps et jetons) et la vérifiabilité de la source ; écarte avec sa raison ce qui est risqué ou invérifiable. Ne demande pas à l'utilisateur de les trier.
-- Une borne qui réduit le périmètre demandé (nombre d'éléments, période, échantillon) ne se fixe jamais seul : propose-la dans la série de questions. Découverte en route (outil qui plafonne) : cherche une autre voie et va aussi loin que possible ; le reste est écrit comme manquant (NON VERT), pas redéfini comme fini.
 - Le compte rendu suit `templates/compte-rendu.md`. Sa première ligne est exactement `**Statut : VERT**` ou `**Statut : NON VERT**`. Il peut finir par une seule proposition de suite.
 - Une commande à lancer par l'utilisateur sur son PC copie sa sortie dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, PowerShell `2>&1 | Set-Clipboard`, macOS `2>&1 | pbcopy`), avec « lance ceci puis colle-moi le résultat ». Rien qui copierait un secret. Une commande interactive s'affiche normalement.
 - Un choix de l'utilisateur devenu impossible (service devenu payant, outil retiré) : prends l'alternative la plus proche si elle est gratuite, réversible et autorisée, et signale-la ; sinon c'est un blocage.
 
 Contexte des agents : couches utiles seulement, contrat par étape, relais par fichiers, règle source corrigée si la même retouche revient : `references/contexte.md` (lis-le avant d'écrire un brief).
-Gros volume, ressource partagée, ménage et commandes filtrées du poste (`git clone`…) : `references/execution.md` (lis-le pendant la préparation).
+Bornes du périmètre, propositions à classer, gros volume, ressource partagée, ménage et commandes filtrées du poste (`git clone`…) : `references/execution.md` (lis-le pendant la préparation).
 
 ## Démarrage
 Préparation, sans rien écrire à l'utilisateur. Le but est que la série de questions soit la seule ; lance en parallèle ce qui est indépendant.

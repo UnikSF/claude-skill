@@ -1,6 +1,10 @@
-# Exécution : gros volumes, ressources partagées, ménage, garde-fous
+# Exécution : périmètre, gros volumes, ressources partagées, ménage, garde-fous
 
 Pour `/dev`, `/projet` et `/produit`. Consignes de l'utilisateur et incidents de la veille de décembre 2026 (non mesurés). L'advisor recopie dans chaque brief ce qui concerne l'agent.
+
+## Périmètre et propositions
+- Une borne qui réduit le périmètre demandé (nombre d'éléments, période, échantillon) ne se fixe jamais seul : propose-la dans la série de questions. Découverte en route (outil qui plafonne) : cherche une autre voie et va aussi loin que possible ; le reste est écrit comme manquant (NON VERT), pas redéfini comme fini.
+- Des propositions à ordonner (audit, veille, liste d'idées) : classe-les toi-même selon la sécurité, l'utilité, le retour sur investissement (gain contre temps et jetons) et la vérifiabilité de la source ; écarte avec sa raison ce qui est risqué ou invérifiable. Ne demande pas à l'utilisateur de les trier.
 
 ## Gros volume : par étapes groupées
 Quand la même opération revient sur beaucoup d'éléments (pages, vidéos, fichiers, sources), ne confie pas à un agent tout le trajet élément par élément :
@@ -19,5 +23,5 @@ Après chaque vague et à la fin : supprime ce qui ne sert plus (temporaires, sc
 ## Garde-fous du poste
 Des règles de permission et le plugin `garde-fous` peuvent filtrer les commandes. Un refus ne se contourne pas (autre écriture, script) : signale-le.
 - Refusés : `git push --force`, `git reset --hard`, `sed -i` ou `perl -pi` sur un `.md`, suppression récursive trop large (dont un dossier directement sous `/tmp`).
-- Confirmation : `git clone`, `claude plugin install`, `claude plugin marketplace add`, suppression récursive d'une variable (`rm -rf $DIR`). Sans personne pour répondre (utilisateur absent, session non interactive, tâche planifiée), c'est un refus.
+- Confirmation : `git clone`, `claude plugin install`, `claude plugin marketplace add`, suppression récursive d'une variable (`rm -rf $DIR`). Sans personne pour répondre (utilisateur absent, session non interactive, tâche planifiée, agent ou workflow en arrière-plan), c'est un refus.
 - Prévoir : cloner pendant la préparation, tant que l'utilisateur est là, ou partir d'une copie déjà présente (dépôt tiers : sandbox WSL, pas le PC) ; annoncer les autres confirmations dans la série de questions ; créer les temporaires dans un sous-dossier et les supprimer par leur chemin écrit en toutes lettres.
