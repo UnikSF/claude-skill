@@ -29,7 +29,7 @@
       "name": "cesi",
       "source": "./plugins/cesi",
       "description": "Skills CESI : prosit (CER dans Notion) et relais-cesi (relais du générateur de questions).",
-      "version": "1.0.0"
+      "version": "1.0.1"
     },
     {
       "name": "session-grid",

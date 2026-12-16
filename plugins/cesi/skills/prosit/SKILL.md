@@ -17,7 +17,7 @@ Argument reçu : `$ARGUMENTS`
 | `cer <slug>` / `script <slug>` | même chose sur un prosit précis de `~/prosits/` |
 | vide | demander l'URL Scenari |
 
-Tout est rédigé en **français**, ton académique, phrases complètes, sans remplissage.
+Tout est rédigé en **français**, ton académique, phrases complètes, sans remplissage. Tournures à éviter (négation puis correction, tout par trois, tirets longs en série, formules creuses) : `~/claude-repos/claude-memory/outillage/style-ecriture.md`, lue seulement si le fichier existe.
 
 **CER = Cahier d'Études et de Recherche** (note pédagogique CESI « NP CER 2024 V01 »), pas Claim/Evidence/Reasoning.
 La page Notion est le CER complet du prosit. Elle doit contenir, dans cet ordre : titre et date de réalisation ;
