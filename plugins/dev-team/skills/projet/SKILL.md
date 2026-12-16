@@ -35,6 +35,7 @@ Tu es l'advisor : passerelle et orchestrateur. Tu n'écris pas les livrables, tu
 - Problème (consigne contradictoire, outil en panne, critère impossible, règle gênante) : écris-le dans `.projet/problemes.md` (date, problème, effet, ce que tu as fait) et poursuis. Les domaines le signalent dans leur rapport.
 
 Contexte des domaines : un brief par domaine avec seulement les couches utiles, contrat Entrées / Processus / Sorties / Contrôle / Vérification, relais par fichiers : `${CLAUDE_SKILL_DIR}/../dev/references/contexte.md`.
+Gros volume, ressource partagée, ménage et commandes filtrées du poste : `${CLAUDE_SKILL_DIR}/../dev/references/execution.md` (lis-le pendant la préparation). Propositions à classer et bornes du périmètre : « Communication » de `${CLAUDE_SKILL_DIR}/../dev/SKILL.md`.
 
 ## Vérification finale
 Une seule, quand tu estimes avoir fini ; la revue et la recette n'ont pas lieu avant, pour ne pas les payer plusieurs fois.

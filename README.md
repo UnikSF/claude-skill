@@ -42,7 +42,7 @@ Les modèles sont des repères : Claude délègue quand cela rapporte, découpe 
 - **Suivi** : `.dev-team/etat.md` pour reprendre après une compaction, `.dev-team/problemes.md` pour les problèmes que Claude signale (repris au compte rendu). Le compte rendu commence par `**Statut : VERT**` ou `**Statut : NON VERT**` et finit par au plus une proposition de suite.
 - Une commande que l'utilisateur doit lancer copie sa sortie dans le presse-papiers (Git Bash `> /dev/clipboard 2>&1`, PowerShell `2>&1 | Set-Clipboard`). Si le dépôt a des CLAUDE.md ou des skills, `/doctor prompt-audit` (après `claude update`) les audite.
 
-Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navigateurs, CI, audits), `references/commits.md` (signatures, worktrees, intégration), `references/sous-sessions.md`, `references/regles-ui.md` (règles d'interface, lu pour une tâche d'écran ou de site), et les modèles `templates/etat.md` et `templates/compte-rendu.md`.
+Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navigateurs, CI, audits), `references/commits.md` (signatures, worktrees, intégration), `references/sous-sessions.md`, `references/execution.md` (gros volumes, ressources partagées, ménage, commandes filtrées), `references/regles-ui.md` (règles d'interface, lu pour une tâche d'écran ou de site), et les modèles `templates/etat.md` et `templates/compte-rendu.md`.
 
 - **Antigravity (`agy`)** : l'installation n'est pas fournie. S'il est détecté, il est utilisé par défaut : les tâches que Claude confierait à des sous-agents (code, recherche, rédaction, générateurs) partent via `scripts/agy-tache.py` (statut et refus silencieux en mode non interactif vérifiés), en arrière-plan et en parallèle quand elles sont indépendantes, et il sert aussi de second avis d'une autre famille de modèles. Claude garde le pilotage, la revue Opus et la recette ; agy ne commite pas, Claude commite pour lui. Repli sur les agents Claude si agy est absent, échoue, expire ou renvoie le code 3. Les tâches partent chez Google : « sans Antigravity » le désactive. Voir `skills/dev/references/antigravity.md`.
 
@@ -95,7 +95,7 @@ plugins/
     .claude-plugin/plugin.json
     skills/dev/SKILL.md
     scripts/                    (agy-tache.py, test_agy_tache.py)
-    skills/dev/references/      (outils.md, antigravity.md, commits.md, sous-sessions.md, regles-ui.md)
+    skills/dev/references/      (outils.md, antigravity.md, commits.md, sous-sessions.md, regles-ui.md, execution.md)
     skills/dev/templates/       (etat.md, compte-rendu.md)
     skills/produit/SKILL.md
     skills/produit/references/ssr.md

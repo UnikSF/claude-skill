@@ -47,6 +47,7 @@ Contexte des agents (personas, réalisation) : couches utiles seulement, relais 
 - Jamais de clé d'API payante : la notation est locale et gratuite.
 - Choix de l'utilisateur devenu impossible : prends l'alternative la plus proche et signale-la dans « Choix modifiés ». Une alternative payante, irréversible ou non pré-autorisée est un blocage.
 - Un refus d'accès ou une règle du projet ne se contourne pas : signale-le.
+- Gros volume, ressource partagée, ménage et commandes filtrées du poste : `${CLAUDE_SKILL_DIR}/../dev/references/execution.md` (lis-le pendant la préparation).
 
 ## État et problèmes
 - `.produit/etat.md` (`${CLAUDE_SKILL_DIR}/templates/etat.md`) est tenu à jour à chaque étape, pour reprendre après une coupure ou une compaction. Dans un dépôt git, ajoute une fois `.produit/` et `.dev-team/` à `"$(git rev-parse --git-common-dir)/info/exclude"`, pour qu'ils ne soient jamais commités.

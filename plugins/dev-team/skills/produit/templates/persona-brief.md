@@ -7,7 +7,7 @@ Le prompt ne contient rien d'autre que la fiche et le matériel : ni l'auteur, n
 ## Matériel montré
 Le même pour tous les personas du tour, et hors du projet, pour que l'agent ne tombe pas sur `.produit/` (état, synthèses, avis, note visée) :
 - produit accessible : le lien ou la façon de l'ouvrir ;
-- fichiers ou captures : une copie de ces seuls fichiers dans un dossier temporaire neuf pour le tour (`mktemp -d`, `$env:TEMP`, `$TMPDIR`), supprimé après ;
+- fichiers ou captures : une copie de ces seuls fichiers dans un dossier temporaire neuf pour le tour, au nom neutre, créé dans un sous-dossier de `$env:TEMP` ou `$TMPDIR` (pas directement sous `/tmp`), puis supprimé après par son chemin écrit en toutes lettres (`${CLAUDE_SKILL_DIR}/../dev/references/execution.md`) ;
 - petit texte : directement dans le prompt ;
 - produit inaccessible : une description fidèle (faits seulement) rédigée par un agent neutre à qui tu ne donnes que les faits. Si tu l'écrivais toi-même, ton regard sur le produit passerait dans la mesure.
 

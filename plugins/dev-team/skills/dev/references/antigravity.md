@@ -9,7 +9,7 @@ Antigravity (Google) a un mode one-shot : `agy -p "<tâche>"` lance une tâche e
 L'utilisateur dit « sans Antigravity » (dans sa demande ou ses réponses de phase 1) : aucun usage d'agy, tout passe par des agents Claude. Le message de phase 1 indique en une ligne qu'Antigravity est utilisé par défaut (les tâches et les extraits envoyés partent chez Google) et comment le désactiver ; ce n'est pas une question. Pourquoi sans autorisation préalable : l'utilisateur a choisi ce défaut, et la ligne de phase 1 lui laisse le dernier mot.
 
 ## Quand
-- **Délégation** : chaque tâche qui irait à un sous-agent Claude part sur agy. Lance-les en arrière-plan, en parallèle quand elles sont indépendantes (fichiers disjoints) ; en séquence si elles partagent une ressource (fichier, port, base, build).
+- **Délégation** : chaque tâche qui irait à un sous-agent Claude part sur agy. Lance-les en arrière-plan, en parallèle quand elles sont indépendantes (fichiers disjoints) ; en séquence si elles partagent un fichier ou une ressource (`execution.md`).
 - **Second avis, d'office** : revue contradictoire par une autre famille de modèles, recherche, piste alternative quand le même échec revient. Pas d'autorisation à demander.
 - **Reste chez Claude** : arbitrage, revue Opus indépendante, recette du PO, sous-sessions (ce sont des sessions Claude Code), et toute tâche qui exige la conversation ou un secret.
 
