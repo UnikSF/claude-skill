@@ -105,7 +105,7 @@ plugins/
     skills/produit/templates/      (persona-brief.md, persona-generateur.md, etat.md, compte-rendu.md, prompt-realisation.md)
     skills/produit/personas/exemple.json
     skills/projet/SKILL.md
-    skills/projet/templates/       (etat.md, compte-rendu.md, prompt-domaine.md)
+    skills/projet/templates/       (etat.md, compte-rendu.md, prompt-domaine.md, tache-planifiee.md)
     skills/plan-puis-critique/SKILL.md
     agents/po-fonctionnel.md
     agents/developpeur.md
