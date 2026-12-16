@@ -1,6 +1,6 @@
 {
   "name": "garde-fous",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Garde-fous hors du prompt : un hook PreToolUse refuse les suppressions récursives trop larges, git reset --hard, git push --force et sed -i sur du Markdown, et demande confirmation avant git clone ou l'installation d'un plugin.",
   "author": {
     "name": "UnikSF"

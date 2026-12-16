@@ -2,7 +2,7 @@
 
 Garde-fous qui ne dépendent pas du prompt : un hook `PreToolUse` (outils Bash et PowerShell) lit chaque commande avant son exécution et la refuse ou demande confirmation. Utile aux agents autonomes (sous-agents, workflows, tâches planifiées), pour qui une consigne écrite ne suffit pas.
 
-Statut : **créé, pas activé**. Le plugin n'est volontairement pas dans `marketplace.json` : le hook de session (`hook-local.sh`) installe tout plugin listé. Lignes à ajouter et retour arrière : `activation-lot2.md` du projet veille-reels.
+Statut : **activé le 2026-12-16** à la demande de Maxime. Il est dans `marketplace.json`, donc installé sur chaque PC par le hook de session (`hook-local.sh`) et dans le cloud (`cloud-setup.sh`). Retour arrière : `activation-lot2.md` du projet veille-reels.
 
 ## Ce qu'il fait
 
@@ -35,7 +35,7 @@ Essai à la main : `echo '{"tool_name":"Bash","tool_input":{"command":"git push 
 
 Fichiers : `hooks/hook.mjs` (point d'entrée du hook, appelle toujours le programme), `hooks/garde-fous.mjs` (règles et programme, testables), `hooks/garde-fous.test.mjs`.
 
-## Installation (après décision de Maxime)
+## Installation à la main (autre poste)
 
 ```
 /plugin marketplace add UnikSF/claude-skill

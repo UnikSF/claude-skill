@@ -23,7 +23,7 @@
       "name": "garde-fous",
       "source": "./plugins/garde-fous",
       "description": "Garde-fous hors du prompt : refuse les suppressions récursives trop larges, git reset --hard, git push --force et sed -i sur du Markdown ; demande confirmation avant git clone ou l'installation d'un plugin.",
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "cuisine",
