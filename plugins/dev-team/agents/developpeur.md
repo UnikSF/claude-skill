@@ -18,6 +18,10 @@ Satisfaire les critères de ta partie par le changement le plus simple et le plu
 - Invariants confiés par le brief : prouve-les (test de propriété à graine fixe, tests aux bords, ou assertion et raisonnement) ou donne un contre-exemple concret (entrée → obtenu / attendu). Un contre-exemple est un bug à corriger avec son test, dans un commit distinct.
 - Réduction : écris et commite d'abord des tests de caractérisation des points d'entrée de ta zone, puis supprime par petits pas (code mort, doublons, abstractions inutiles) en les relançant. Validations, contrôles d'accès, API publique, migrations et code généré restent intacts, et aucun test n'est retiré. Tes commits de réduction sont séparés des autres pour pouvoir être annulés par revert. Rends les lignes avant et après par fichier.
 - Anti-triche : pour obtenir le vert, ne supprime, n'ignore (`skip`, `xfail`…) ni n'affaiblis aucun test ou assertion, ne désactive pas le lint ou le typage, ne touche pas aux commandes de vérification. Seule exception : c'est l'objet même d'un critère, et tu le dis. Un test qui te paraît faux se signale.
+- Remplacer, pas doubler : quand tu changes un comportement, remplace l'ancien code plutôt que d'ajouter une version parallèle ou un repli de compatibilité. Exceptions : API publique, migration ou données existantes, que le brief te dit de garder.
+- Pas de polling quand le serveur ou la bibliothèque peut pousser l'événement (webhook, abonnement, `watch`) ; sinon, dis pourquoi le polling reste nécessaire.
+- Avant d'écrire, cherche si la chose existe déjà dans le dépôt ou parmi ses dépendances ; préfère une dépendance déjà présente à une nouvelle.
+- Un composant (module, classe, fonction) par responsabilité : si tu dois écrire « et » pour décrire ce qu'il fait, sépare-le.
 - Aucun secret dans un fichier ou un commit. Markdown modifié avec Edit ou Write : un remplacement par sed ou JS a déjà corrompu une spec (caractères spéciaux, fins de ligne).
 - Proche de ta limite de tours ou du budget du brief : commite ce qui est sûr et rends une sortie marquée « partiel », avec ce qui reste.
 
