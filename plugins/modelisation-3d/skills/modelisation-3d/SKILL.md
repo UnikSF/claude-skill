@@ -1,0 +1,44 @@
+---
+name: modelisation-3d
+description: Modéliser, assembler ou corriger un objet 3D en code avec une boucle obligatoire script → rendu → regarder → corriger (Blender sans interface, Three.js, Roblox Studio, OpenSCAD, CadQuery, build123d, Unreal). Fournit rendu_4_vues.py (4 vues PNG avec grille, axes et cube de référence) et verifier_maillage.py (trimesh : étanchéité, normales, chevauchements, sol).
+when_to_use: Quand Maxime demande de modéliser, assembler, retoucher ou corriger un objet 3D (véhicule, décor, pièce technique, personnage), d'exporter en .glb ou .fbx, ou de préparer un modèle pour Unreal, Roblox ou Three.js.
+---
+
+# Modélisation 3D
+
+Chaîne : Blender (modéliser) → export .glb / .fbx → Unreal, Roblox ou Three.js (utiliser).
+Session conseillée : Opus ou Fable, effort élevé. Les détails sont chargés à la demande (`references/`).
+
+## 1. Avant d'écrire une ligne
+Fixer et noter : unités (mètres par défaut), axe vertical (Blender et Unreal Z, glTF, Roblox et Three.js Y),
+avant du modèle (Blender -Y), pivot (au sol, au centre des essieux, ou au point d'attache), cotes principales,
+image de référence s'il y en a une (la regarder avec Read).
+Découper l'objet en pièces nommées (capot, portière, roue…) et les construire une par une, chacune vue en rendu
+avant la suivante. Une pièce = un objet, origine à son point d'attache.
+
+## 2. Boucle obligatoire : script → rendu → regarder → corriger
+Ne jamais livrer un modèle qui n'a pas été vu en rendu.
+- Blender : `"<blender>" -b -P scripts/rendu_4_vues.py -- modele.glb dossier_rendus` → face, profil, dessus,
+  3/4 en PNG, avec grille (10 cm et 1 m), axes X rouge, Y vert, Z bleu, cube orange de 1 m. Lire les PNG avec Read.
+- Three.js : page ouverte dans le navigateur intégré, puis capture ; même grille et mêmes axes (`GridHelper`, `AxesHelper`).
+- Roblox : outil `screen_capture` du MCP Roblox Studio, avec un bloc de 1 studs × 1 × 1 en repère.
+- Puis `py scripts/verifier_maillage.py modele.glb [--sol]` : code 0 = OK, 1 = problèmes, 2 = illisible.
+Comparer chaque nouveau rendu aux rendus refusés avant de le montrer.
+
+## 3. Modéliser en code
+- Objets techniques : CAO paramétrique (OpenSCAD, CadQuery, build123d) → `references/cao.md`.
+- Blender : primitives et modificateurs (booléen, miroir, biseau, subdivision), courbes et lofts ; jamais sommet par
+  sommet → `references/blender.md`.
+- Formes organiques (personnages, créatures) : générateur (generate_mesh / generate_avatar du MCP Roblox, Meshy,
+  Tripo, Hunyuan3D) ; Claude assemble, place et scripte → `references/organique.md`.
+- Export et import (échelles, axes, budgets Roblox) → `references/export.md`.
+
+## 4. Règles tirées des échecs passés
+Lire `references/lecons.md` avant de commencer : silhouette d'abord, pas de « boîte posée », pas de coque d'un
+seul tenant, le détail vient des pièces lisibles et des matériaux, pas de centaines de vis invisibles.
+
+## Scripts (testés sur Windows, Blender 5.3.1, chemins avec accents et espaces)
+- `scripts/rendu_4_vues.py` : .blend, .glb, .gltf, .fbx, .obj, .stl ; options `--taille 900`, `--reference 1.0`.
+- `scripts/verifier_maillage.py` : .glb, .gltf, .obj, .stl, .ply, .off ; options `--sol`, `--axe z|y`, `--marge 0.002`,
+  `--json`. Dépendances : `py -m pip install --user trimesh numpy rtree`.
+Blender de Maxime : `D:/point/outils/blender-5.3.1-windows-x64/blender.exe`.

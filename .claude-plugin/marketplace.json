@@ -48,6 +48,12 @@
       "source": "./plugins/token-whip",
       "description": "Gag cosmétique : un gant fouette une mascotte pixel-art au-dessus du prompt pendant que Claude travaille (/whip).",
       "version": "0.1.0"
+    },
+    {
+      "name": "modelisation-3d",
+      "source": "./plugins/modelisation-3d",
+      "description": "Skill modelisation-3d : boucle script → rendu 4 vues → regarder → corriger, vérification trimesh, export Blender → .glb/.fbx → Unreal, Roblox, Three.js.",
+      "version": "1.0.0"
     }
   ]
 }
