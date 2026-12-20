@@ -19,6 +19,7 @@ Options (toutes facultatives) :
   --focale 85                en mm
   --cadrer "Tasse,Soucoupe*" cadre sur ces objets (motifs de noms) au lieu de tout le modèle : le héros remplit l'image
   --flou 1                   flou de profondeur (1 = réaliste, 0 = aucun)
+  --usure 0.5                 imperfections : rugosité tachée, micro-relief, rayures, crasse des creux, arêtes polies (0 = neuf, 1 = très usé)
   --arrondi 1                adoucit au rendu les arêtes trop vives (0 = aucun)
   --materiaux fichier.json   matières par motif de nom d'objet ou de matériau, par exemple :
         {"Carrosserie*": {"preset": "peinture", "couleur": [0.6, 0.02, 0.02]},
@@ -47,7 +48,7 @@ except Exception:
     pass
 
 DEFAUTS = {"qualite": "apercu", "fond": "gris", "couleur_fond": None, "hdri": None, "rotation_hdri": 0.0, "force_hdri": 0.25,
-           "lumieres": 1.0, "exposition": 0.0, "azimut": 35.0, "hauteur": 18.0, "focale": 85.0, "flou": 1.0, "arrondi": 1.0,
+           "lumieres": 1.0, "exposition": 0.0, "azimut": 35.0, "hauteur": 18.0, "focale": 85.0, "flou": 1.0, "arrondi": 1.0, "usure": 0.5,
            "materiaux": None, "recette": 1, "cadrer": None, "studio": "produit"}
 REPRIS = ("studio", "fond", "couleur_fond", "hdri", "rotation_hdri", "force_hdri", "lumieres", "exposition", "azimut", "hauteur", "focale", "flou")
 
@@ -96,7 +97,7 @@ def reglages(opt):
             r.update({k: v for k, v in rec[0]["reglages"].items() if k in REPRIS})
             source = f"recette {rec[0]['note']:.0f}/10 du {rec[0]['date']} ({rec[0]['objet']})"
     r.update(opt)                                    # ce qui est donné en ligne de commande gagne toujours
-    for k in ("rotation_hdri", "force_hdri", "lumieres", "exposition", "azimut", "hauteur", "focale", "flou", "arrondi"):
+    for k in ("rotation_hdri", "force_hdri", "lumieres", "exposition", "azimut", "hauteur", "focale", "flou", "arrondi", "usure"):
         r[k] = float(r[k])
     if isinstance(r["couleur_fond"], str):
         r["couleur_fond"] = [float(x) for x in r["couleur_fond"].split(",")]
@@ -178,7 +179,70 @@ def regle_pour(regles, obj, mat):
     return None, None
 
 
-def matieres(objets, regles, arrondi_m, elements):
+def usure(mat, p, f, preset):
+    """Imperfections réelles, à l'échelle du mètre (position monde) : rugosité tachée, micro-relief et rayures,
+    crasse dans les creux (AO), arêtes polies. f = 0 (neuf, lisse) à 1 (très usé)."""
+    if f <= 0 or preset in ("lumineux", "verre"): return
+    nt = mat.node_tree; N = nt.nodes.new; L = nt.links.new
+    geo = N("ShaderNodeNewGeometry")
+
+    def bruit(echelle, detail=8, etire=None):
+        n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = echelle; n.inputs["Detail"].default_value = detail
+        src = geo.outputs["Position"]
+        if etire:
+            m = N("ShaderNodeMapping"); m.inputs["Scale"].default_value = etire; L(src, m.inputs["Vector"]); src = m.outputs["Vector"]
+        L(src, n.inputs["Vector"]); return n.outputs["Fac"]
+
+    def plage(sortie, a, b, c, d):
+        m = N("ShaderNodeMapRange"); m.clamp = True; L(sortie, m.inputs["Value"])
+        for i, v in zip(("From Min", "From Max", "To Min", "To Max"), (a, b, c, d)): m.inputs[i].default_value = v
+        return m.outputs["Result"]
+
+    def melange(mode, fac, a, b):                    # a, b : socket ou couleur
+        m = N("ShaderNodeMix"); m.data_type = "RGBA"; m.blend_type = mode; L(fac, m.inputs[0])
+        for s, v in ((m.inputs[6], a), (m.inputs[7], b)):
+            if isinstance(v, bpy.types.NodeSocket): L(v, s)
+            else: s.default_value = (*v, 1.0)
+        return m.outputs[2]
+
+    # arêtes : écart entre la normale arrondie et la vraie normale
+    bv = N("ShaderNodeBevel"); bv.samples = 6; bv.inputs["Radius"].default_value = 0.004
+    dot = N("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+    L(bv.outputs["Normal"], dot.inputs[0]); L(geo.outputs["Normal"], dot.inputs[1])
+    arete = plage(dot.outputs["Value"], 0.995, 0.93, 0.0, 1.0)
+    # creux : occlusion locale, tachée pour ne pas faire un dégradé propre
+    ao = N("ShaderNodeAmbientOcclusion"); ao.samples = 8; ao.inputs["Distance"].default_value = 0.04
+    creux = N("ShaderNodeMath"); creux.operation = "MULTIPLY"
+    L(plage(ao.outputs["AO"], 0.97, 0.45, 0.0, 1.0), creux.inputs[0]); L(plage(bruit(9, 4), 0.3, 0.7, 0.6, 1.0), creux.inputs[1])
+    crasse = N("ShaderNodeMath"); crasse.operation = "MULTIPLY"; L(creux.outputs[0], crasse.inputs[0]); crasse.inputs[1].default_value = min(1.0, 1.3 * f)
+
+    bc = p.inputs["Base Color"]
+    base = bc.links[0].from_socket if bc.is_linked else tuple(bc.default_value)[:3]
+    taches = plage(bruit(2.5, 6), 0.3, 0.7, 0.0, 0.5 * f)        # teinte irrégulière à grande échelle (oxydation, poussière)
+    col = melange("MULTIPLY", taches, base, (0.62, 0.58, 0.52))
+    col = melange("MULTIPLY", crasse.outputs[0], col, (0.07, 0.055, 0.04))
+    poli = N("ShaderNodeMath"); poli.operation = "MULTIPLY"; L(arete, poli.inputs[0]); poli.inputs[1].default_value = 0.35 * f
+    col = melange("SCREEN", poli.outputs[0], col, (0.55, 0.55, 0.55))
+    L(col, bc)
+
+    if not p.inputs["Roughness"].is_linked:      # rugosité : taches, rayures plus rugueuses, arêtes polies, creux mats
+        r0 = p.inputs["Roughness"].default_value
+        t = plage(bruit(5, 10), 0.3, 0.7, max(0.02, r0 * (1 - 0.45 * f)), min(1.0, r0 * (1 + 0.8 * f) + 0.06 * f))
+        ray = plage(bruit(60, 2, (1.0, 1.0, 25.0)), 0.62, 0.7, 0.0, 0.25 * f)
+        s = N("ShaderNodeMath"); s.operation = "ADD"; L(t, s.inputs[0]); L(ray, s.inputs[1])
+        s2 = N("ShaderNodeMath"); s2.operation = "ADD"; s2.use_clamp = True; L(s.outputs[0], s2.inputs[0]); L(creux.outputs[0], s2.inputs[1])
+        L(s2.outputs[0], p.inputs["Roughness"])
+
+    # micro-relief : grain de fonderie / peau de plastique + rayures fines
+    h = N("ShaderNodeMath"); h.operation = "ADD"
+    L(bruit(350, 12), h.inputs[0]); L(plage(bruit(80, 2, (1.0, 1.0, 30.0)), 0.64, 0.7, 0.0, 0.6), h.inputs[1])
+    bp = N("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.3 * f; bp.inputs["Distance"].default_value = 0.0004
+    L(h.outputs[0], bp.inputs["Height"])
+    if p.inputs["Normal"].is_linked: L(p.inputs["Normal"].links[0].from_socket, bp.inputs["Normal"])
+    L(bp.outputs["Normal"], p.inputs["Normal"])
+
+
+def matieres(objets, regles, arrondi_m, elements, force_usure=0.0):
     faits = set()
     for o in objets:
         if not o.data.materials:
@@ -209,6 +273,7 @@ def matieres(objets, regles, arrondi_m, elements):
                     if not e: erreur(f"aucune texture pour « {r.get('chercher')} »")
                     appliquer_texture(mat, p, e, r.get("echelle"), r.get("couleur") if "preset" not in r else None)
                     elements.add(id_); r["_id"] = id_
+            usure(mat, p, force_usure, (r or {}).get("preset"))
             if arrondi_m > 0:
                 nt = mat.node_tree; bv = nt.nodes.new("ShaderNodeBevel"); bv.samples = 8
                 bv.inputs["Radius"].default_value = arrondi_m
@@ -338,7 +403,7 @@ def main():
     centre = (lo + hi) / 2; rayon = max((hi - lo).length / 2, 1e-3)
     sol = Vector((centre.x, centre.y, lo.z))
     elements = set()
-    matieres(objets, regles, rayon * 0.006 * r["arrondi"], elements)
+    matieres(objets, regles, rayon * 0.006 * r["arrondi"], elements, r["usure"])
 
     voiture = r["studio"] == "voiture"
     if voiture and "fond" not in opt: r["fond"] = "sombre"
