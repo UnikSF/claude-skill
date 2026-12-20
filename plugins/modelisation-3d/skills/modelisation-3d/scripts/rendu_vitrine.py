@@ -121,6 +121,17 @@ def charger(chemin):
     imp[ext](filepath=chemin)
 
 
+def unite_metre(objets):
+    """Applique l'échelle (FBX en cm : 0,01) pour que relief, creux et textures procédurales soient en mètres."""
+    a_faire = [o for o in objets if any(abs(x - 1) > 1e-6 for x in o.scale)]
+    if not a_faire: return
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in a_faire: o.select_set(True)
+    bpy.context.view_layer.objects.active = a_faire[0]
+    bpy.ops.object.make_single_user(object=True, obdata=True)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+
+
 def boite(objets):
     pts = [o.matrix_world @ Vector(c) for o in objets for c in o.bound_box]
     return (Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))),
@@ -205,6 +216,21 @@ def usure(mat, p, f, preset):
             else: s.default_value = (*v, 1.0)
         return m.outputs[2]
 
+    # crasse photographiée (Poly Haven, CC0) si présente localement : motifs vrais plutôt que bruit
+    grunge = None; carte_n = None
+    e = bib.charger()["elements"].get("rusty_metal_02")
+    if e and os.path.exists(e["fichiers"].get("rugosite", "")):
+        mp = N("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (0.8, 0.8, 0.8); L(geo.outputs["Position"], mp.inputs["Vector"])
+        def photo(chemin, couleur=False):
+            n = N("ShaderNodeTexImage"); n.image = bpy.data.images.load(chemin, check_existing=True)
+            n.projection = "BOX"; n.projection_blend = 0.3
+            if not couleur: n.image.colorspace_settings.name = "Non-Color"
+            L(mp.outputs["Vector"], n.inputs["Vector"]); return n
+        grunge = photo(e["fichiers"]["rugosite"]).outputs["Color"]
+        if "normale" in e["fichiers"]:
+            nm = N("ShaderNodeNormalMap"); nm.inputs["Strength"].default_value = 0.6 * f
+            L(photo(e["fichiers"]["normale"]).outputs["Color"], nm.inputs["Color"]); carte_n = nm.outputs["Normal"]
+
     # arêtes : écart entre la normale arrondie et la vraie normale
     bv = N("ShaderNodeBevel"); bv.samples = 6; bv.inputs["Radius"].default_value = 0.004
     dot = N("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
@@ -223,6 +249,8 @@ def usure(mat, p, f, preset):
     col = melange("MULTIPLY", crasse.outputs[0], col, (0.07, 0.055, 0.04))
     poli = N("ShaderNodeMath"); poli.operation = "MULTIPLY"; L(arete, poli.inputs[0]); poli.inputs[1].default_value = 0.35 * f
     col = melange("SCREEN", poli.outputs[0], col, (0.55, 0.55, 0.55))
+    if grunge:
+        col = melange("MULTIPLY", plage(grunge, 0.45, 0.85, 0.0, 0.7 * f), col, (0.25, 0.2, 0.15))
     L(col, bc)
 
     if not p.inputs["Roughness"].is_linked:      # rugosité : taches, rayures plus rugueuses, arêtes polies, creux mats
@@ -231,7 +259,11 @@ def usure(mat, p, f, preset):
         ray = plage(bruit(60, 2, (1.0, 1.0, 25.0)), 0.62, 0.7, 0.0, 0.25 * f)
         s = N("ShaderNodeMath"); s.operation = "ADD"; L(t, s.inputs[0]); L(ray, s.inputs[1])
         s2 = N("ShaderNodeMath"); s2.operation = "ADD"; s2.use_clamp = True; L(s.outputs[0], s2.inputs[0]); L(creux.outputs[0], s2.inputs[1])
-        L(s2.outputs[0], p.inputs["Roughness"])
+        rug = s2.outputs[0]
+        if grunge:
+            g = N("ShaderNodeMath"); g.operation = "ADD"; g.use_clamp = True; L(rug, g.inputs[0])
+            L(plage(grunge, 0.0, 1.0, -0.25 * f, 0.35 * f), g.inputs[1]); rug = g.outputs[0]
+        L(rug, p.inputs["Roughness"])
 
     # micro-relief : grain de fonderie / peau de plastique + rayures fines
     h = N("ShaderNodeMath"); h.operation = "ADD"
@@ -239,6 +271,7 @@ def usure(mat, p, f, preset):
     bp = N("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.3 * f; bp.inputs["Distance"].default_value = 0.0004
     L(h.outputs[0], bp.inputs["Height"])
     if p.inputs["Normal"].is_linked: L(p.inputs["Normal"].links[0].from_socket, bp.inputs["Normal"])
+    elif carte_n: L(carte_n, bp.inputs["Normal"])
     L(bp.outputs["Normal"], p.inputs["Normal"])
 
 
@@ -398,6 +431,7 @@ def main():
         except (OSError, ValueError) as ex: erreur(f"fichier de matières illisible : {ex}")
     charger(modele)
     objets = [o for o in bpy.context.scene.objects if o.type == "MESH"]
+    unite_metre(objets)
     if not objets: erreur("aucun maillage dans le fichier")
     lo, hi = boite(objets)
     centre = (lo + hi) / 2; rayon = max((hi - lo).length / 2, 1e-3)
