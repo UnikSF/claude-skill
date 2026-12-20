@@ -140,6 +140,7 @@ def principled(mat):
 
 def poser(p, nom, val):
     if nom in p.inputs:
+        for l in list(p.inputs[nom].links): p.id_data.links.remove(l)   # une valeur imposée remplace la texture importée (FBX)
         p.inputs[nom].default_value = (*val, 1.0) if isinstance(val, (tuple, list)) and len(val) == 3 else val
 
 
