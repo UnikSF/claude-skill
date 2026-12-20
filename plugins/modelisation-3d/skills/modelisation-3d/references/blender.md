@@ -12,5 +12,7 @@
 - Matériaux : un matériau par famille (peinture, carbone, verre, caoutchouc, métal, néon) ; couleurs de viewport
   (`diffuse_color`) pour le rendu Workbench de contrôle.
 - Appliquer les modificateurs avant export si la cible ne les connaît pas (`bpy.ops.object.modifier_apply`).
-- Rendu de contrôle : `scripts/rendu_4_vues.py` (Workbench, rapide). Rendu de présentation : Cycles ou EEVEE,
-  HDRI, à part.
+- Rendu de contrôle : `scripts/rendu_4_vues.py` (Workbench, rapide). Rendu de présentation : `scripts/rendu_vitrine.py`
+  (Cycles), voir SKILL.md section 4.
+- Formes rondes (tasse, vase, bouteille, roue) : profil (r, z) tourné par le modificateur `SCREW`, épaisseur comprise
+  dans le profil, puis `SUBSURF` ; anses et tubes : courbe de Bézier avec `bevel_depth` et rayon variable par point.

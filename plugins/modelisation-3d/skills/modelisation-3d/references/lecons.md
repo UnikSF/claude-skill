@@ -21,3 +21,10 @@ Trois designers ont été renvoyés pour ces erreurs. Chacune est devenue une r�
    Règle : noms uniques vérifiés par le test, erreur claire sinon.
 9. **Test qui ne prouve rien.** Un test qui compare une donnée à sa propre copie reste vert sur un modèle faux. Règle :
    chaque contrôle mesure le maillage produit ; essayer de le faire échouer avec un défaut volontaire.
+10. **Rendu de présentation jugé par son auteur** (essai de la tasse, 2026-12-20). Le Claude qui modélise trouvait
+    ses rendus « propres » ; un DA neuf a mis 4/10 (mug générique, soucoupe en palet, cuillère en barre), puis 5/10.
+    Règle : le jugement vient toujours d'un sous-agent neuf avec la grille de `directeur-artistique.md`.
+11. **Héros trop petit** : deux verdicts de suite ont reproché un produit petit, collé en haut, noyé dans le décor.
+    Règle : `rendu_vitrine.py --cadrer "<objets héros>"` dès qu'il y a un support ou un décor.
+12. **Pièce fine cachée** : la cuillère de la tasse passait sous la soucoupe, seul le cuilleron se voyait. Règle :
+    vérifier dans le rendu de présentation que chaque pièce nommée est lisible, pas seulement dans les 4 vues.

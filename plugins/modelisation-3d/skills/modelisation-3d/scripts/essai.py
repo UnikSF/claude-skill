@@ -10,6 +10,7 @@ import numpy as np
 import trimesh
 
 ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, ICI)
 BLENDER = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("BLENDER", "D:/point/outils/blender-5.3.1-windows-x64/blender.exe")
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -44,6 +45,31 @@ def main():
             code, out = lancer([BLENDER, "-b", "-P", os.path.join(ICI, "rendu_4_vues.py"), "--", os.path.join(d, "cube.glb"), sortie])
             faites = [n for n in ("face", "profil", "dessus", "trois_quarts") if os.path.isfile(os.path.join(sortie, n + ".png"))]
             if code != 0 or len(faites) != 4: err.append("rendu : code %d, %d vue(s)\n%s" % (code, len(faites), out[-800:]))
+            # rendu vitrine : bibliothèque d'essai (hors ligne), HDRI copié depuis la vraie bibliothèque s'il y en a un
+            import bibliotheque as bib
+            vraie = bib.charger()
+            hdr = next((e["fichiers"]["hdri"] for e in vraie["elements"].values() if e["type"] == "hdri"), None)
+            if hdr:
+                os.environ["BIBLIO_3D"] = os.path.join(d, "biblio éà")
+                bib.sauver({"elements": {"h": {"type": "hdri", "nom": "studio test", "tags": ["studio"], "categories": [],
+                                               "fichiers": {"hdri": hdr}, "notes": []}}, "recettes": []})
+                img = os.path.join(d, "vitrine", "cube.png")
+                code, out = lancer([BLENDER, "-b", "-P", os.path.join(ICI, "rendu_vitrine.py"), "--", os.path.join(d, "cube.glb"), img,
+                                    "--hauteur", "30", "--fond", "transparent"])
+                if code != 0 or not os.path.isfile(img): err.append("vitrine : code %d\n%s" % (code, out[-800:]))
+                else:
+                    bib.retenir(os.path.splitext(img)[0] + ".json", 8.5, "essai")
+                    c = bib.charger()
+                    if c["elements"]["h"]["notes"] != [8.5] or c["recettes"][0]["reglages"]["hauteur"] != 30:
+                        err.append("retenir : note ou recette non enregistrée")
+                    img2 = os.path.join(d, "vitrine", "cube2.png")
+                    code, out = lancer([BLENDER, "-b", "-P", os.path.join(ICI, "rendu_vitrine.py"), "--", os.path.join(d, "cube.glb"), img2])
+                    if "recette 8/10" not in out: err.append("vitrine : la recette n'a pas été reprise\n" + out[-400:])
+                    code, out = lancer([sys.executable, os.path.join(ICI, "planche.py"), os.path.join(d, "planche.png"), img2, "--avant", img])
+                    if code != 0 or not os.path.isfile(os.path.join(d, "planche.png")): err.append("planche : code %d\n%s" % (code, out))
+                del os.environ["BIBLIO_3D"]
+            else:
+                print("Aucun HDRI dans la bibliothèque (py bibliotheque.py amorcer) : rendu_vitrine.py non testé")
         else:
             print("Blender introuvable (%s) : rendu_4_vues.py non testé" % BLENDER)
     finally:
