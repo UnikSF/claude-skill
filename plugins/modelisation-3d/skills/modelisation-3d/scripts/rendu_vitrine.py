@@ -4,6 +4,8 @@
   blender -b -P rendu_vitrine.py -- <modele.blend|.glb|.gltf|.fbx|.obj|.stl> <sortie.png> [options]
 
 Options (toutes facultatives) :
+  --studio produit|voiture   produit (défaut) ; voiture : studio noir à sol brillant, grande boîte à lumière au-dessus,
+                             bandes latérales qui dessinent la carrosserie, caméra basse
   --qualite apercu|final     apercu : 1200 px, 64 passes (quelques secondes) ; final : 2000 px, 512 passes
   --fond gris|clair|sombre|transparent   fond studio courbe gris moyen (défaut), blanc, noir, ou PNG transparent avec ombres
   --couleur_fond r,g,b       couleur du fond telle qu'on la voit sur l'image (0 à 1, ex. 0.92,0.89,0.84 crème chaud),
@@ -22,7 +24,7 @@ Options (toutes facultatives) :
         {"Carrosserie*": {"preset": "peinture", "couleur": [0.6, 0.02, 0.02]},
          "Sol*": {"texture": "concrete_floor_02"}, "Poignee": {"chercher": "brushed metal"}, "Pneu*": {"preset": "caoutchouc"}}
         presets : peinture, chrome, metal_brosse, metal, verre, plastique, plastique_brillant, caoutchouc, ceramique,
-        tissu, bois_verni ; "texture" = id de la bibliothèque, "chercher" = mots-clés (meilleur élément, téléchargé s'il
+        tissu, bois_verni, lumineux (feux, néons : prend la couleur) ; "texture" = id de la bibliothèque, "chercher" = mots-clés (meilleur élément, téléchargé s'il
         manque) ; option "echelle" (taille d'une tuile en mètres) et "couleur" (teinte) partout.
   --recette 1                sans --hdri ni réglages donnés, reprend la recette la mieux notée (0 = non)
 
@@ -46,8 +48,8 @@ except Exception:
 
 DEFAUTS = {"qualite": "apercu", "fond": "gris", "couleur_fond": None, "hdri": None, "rotation_hdri": 0.0, "force_hdri": 0.25,
            "lumieres": 1.0, "exposition": 0.0, "azimut": 35.0, "hauteur": 18.0, "focale": 85.0, "flou": 1.0, "arrondi": 1.0,
-           "materiaux": None, "recette": 1, "cadrer": None}
-REPRIS = ("fond", "couleur_fond", "hdri", "rotation_hdri", "force_hdri", "lumieres", "exposition", "azimut", "hauteur", "focale", "flou")
+           "materiaux": None, "recette": 1, "cadrer": None, "studio": "produit"}
+REPRIS = ("studio", "fond", "couleur_fond", "hdri", "rotation_hdri", "force_hdri", "lumieres", "exposition", "azimut", "hauteur", "focale", "flou")
 
 PRESETS = {  # valeurs du Principled BSDF
     "peinture": {"Metallic": 0.35, "Roughness": 0.32, "Coat Weight": 1.0, "Coat Roughness": 0.03},
@@ -60,6 +62,7 @@ PRESETS = {  # valeurs du Principled BSDF
     "caoutchouc": {"Metallic": 0.0, "Roughness": 0.88, "Base Color": (0.03, 0.03, 0.03)},
     "ceramique": {"Metallic": 0.0, "Roughness": 0.12, "Coat Weight": 0.6, "Coat Roughness": 0.02},
     "tissu": {"Metallic": 0.0, "Roughness": 1.0, "Sheen Weight": 0.8},
+    "lumineux": {"Emission Strength": 12.0, "Roughness": 0.3},
     "bois_verni": {"Metallic": 0.0, "Roughness": 0.5, "Coat Weight": 0.8, "Coat Roughness": 0.08},
 }
 
@@ -98,6 +101,7 @@ def reglages(opt):
     if isinstance(r["couleur_fond"], str):
         r["couleur_fond"] = [float(x) for x in r["couleur_fond"].split(",")]
     if r["qualite"] not in ("apercu", "final"): erreur("--qualite : apercu ou final")
+    if r["studio"] not in ("produit", "voiture"): erreur("--studio : produit ou voiture")
     if r["fond"] not in ("clair", "gris", "sombre", "transparent"): erreur("--fond : clair, gris, sombre ou transparent")
     return r, source
 
@@ -191,7 +195,13 @@ def matieres(objets, regles, arrondi_m, elements):
                 if "preset" in r:
                     if r["preset"] not in PRESETS: erreur(f"preset inconnu : {r['preset']} ({', '.join(PRESETS)})")
                     for k, v in PRESETS[r["preset"]].items(): poser(p, k, v)
-                if "couleur" in r: poser(p, "Base Color", r["couleur"])
+                    if r["preset"] == "peinture":          # paillettes métallisées sous le vernis
+                        nt = mat.node_tree; vo = nt.nodes.new("ShaderNodeTexVoronoi"); vo.inputs["Scale"].default_value = 4000
+                        bp = nt.nodes.new("ShaderNodeBump"); bp.inputs["Strength"].default_value = 0.06
+                        nt.links.new(vo.outputs["Distance"], bp.inputs["Height"]); nt.links.new(bp.outputs["Normal"], p.inputs["Normal"])
+                if "couleur" in r:
+                    poser(p, "Base Color", r["couleur"])
+                    if r.get("preset") == "lumineux": poser(p, "Emission Color", r["couleur"])
                 if "texture" in r or "chercher" in r:
                     if "texture" in r: id_, e = r["texture"], bib.obtenir(r["texture"])
                     else: id_, e = bib.meilleur("texture", r["chercher"].split())
@@ -208,7 +218,7 @@ def matieres(objets, regles, arrondi_m, elements):
 
 # ---------- scène ----------
 
-def fond_studio(centre_sol, rayon, azimut, couleur):
+def fond_studio(centre_sol, rayon, azimut, couleur, rugosite=0.55):
     """Fond courbe (cyclo) : sol + courbe + mur, face à la caméra."""
     L, H, R = rayon * 12, rayon * 7, rayon * 2.5
     prof = [(-L, 0.0)] + [(rayon * 3 + R * math.sin(t * math.pi / 2), R - R * math.cos(t * math.pi / 2)) for t in [i / 12 for i in range(13)]]
@@ -222,7 +232,7 @@ def fond_studio(centre_sol, rayon, azimut, couleur):
     o = bpy.data.objects.new("Fond_studio", me); bpy.context.scene.collection.objects.link(o)
     o.location = centre_sol; o.rotation_euler = (0, 0, math.radians(azimut))
     m = bpy.data.materials.new("Fond_studio"); p = principled(m)
-    poser(p, "Base Color", couleur); poser(p, "Roughness", 0.55); me.materials.append(m)
+    poser(p, "Base Color", couleur); poser(p, "Roughness", rugosite); me.materials.append(m)
     return o
 
 
@@ -259,7 +269,7 @@ def monde(r, couleur_camera):
     return id_
 
 
-def lampe(nom, centre, rayon, azimut, hauteur, distance, taille, puissance, couleur=(1, 1, 1), bande=False):
+def lampe(nom, centre, rayon, azimut, hauteur, distance, taille, puissance, couleur=(1, 1, 1), bande=False, ouverture=180):
     d = Vector((math.sin(math.radians(azimut)) * math.cos(math.radians(hauteur)),
                 -math.cos(math.radians(azimut)) * math.cos(math.radians(hauteur)), math.sin(math.radians(hauteur))))
     l = bpy.data.lights.new(nom, "AREA"); l.size = taille; l.energy = puissance; l.color = couleur
@@ -268,6 +278,8 @@ def lampe(nom, centre, rayon, azimut, hauteur, distance, taille, puissance, coul
     else:
         l.shape = "DISK"
     o = bpy.data.objects.new(nom, l); bpy.context.scene.collection.objects.link(o)
+    l.spread = math.radians(ouverture)         # < 180° : lumière dirigée, qui n'éclaire pas le fond
+    o.visible_camera = False                     # la lampe éclaire et se reflète, mais n'apparaît pas en tache à l'image
     o.location = centre + d * distance; o.rotation_euler = (-d).to_track_quat("-Z", "Y").to_euler()
     return o
 
@@ -327,17 +339,28 @@ def main():
     elements = set()
     matieres(objets, regles, rayon * 0.006 * r["arrondi"], elements)
 
+    voiture = r["studio"] == "voiture"
+    if voiture and "fond" not in opt: r["fond"] = "sombre"
+    if voiture and "force_hdri" not in opt: r["force_hdri"] = 0.04
+    if voiture and "hauteur" not in opt: r["hauteur"] = 8.0
     transparent = r["fond"] == "transparent"
     couleur = [c * 0.22 for c in r["couleur_fond"]] if r["couleur_fond"] else {"clair": (0.2, 0.2, 0.205), "gris": (0.025, 0.026, 0.03), "sombre": (0.003, 0.003, 0.004),
                                      "transparent": (0, 0, 0)}[r["fond"]]
     if transparent: sol_ombres(sol, rayon)
-    else: fond_studio(sol, rayon, r["azimut"], couleur)
+    else: fond_studio(sol, rayon, r["azimut"], couleur, 0.18 if voiture else 0.55)
     id_hdri = monde(r, None if transparent else [c * 0.9 for c in couleur])
     if id_hdri: elements.add(id_hdri)
 
     # lampes : principale (avant gauche, haute), d'appoint (avant droite, basse, faible), de contour (arrière)
     dist = rayon * 5; p = r["lumieres"] * 40 * dist ** 2
-    if p > 0:
+    if voiture: p *= 0.15                        # lumières dirigées : la même puissance éclaire bien plus fort
+    if p > 0 and voiture:
+        # grande boîte à lumière au-dessus (reflet long sur capot et toit), bandes hautes de chaque côté, contre-jour
+        lampe("Boite_dessus", centre, rayon, r["azimut"], 88, rayon * 2.2, rayon * 1.4, p * 1.2, bande=True, ouverture=70)
+        lampe("Bande_gauche", centre, rayon, r["azimut"] - 80, 15, dist * 0.8, rayon * 1.6, p * 0.9, bande=True, ouverture=50)
+        lampe("Bande_droite", centre, rayon, r["azimut"] + 80, 15, dist * 0.8, rayon * 1.6, p * 0.6, bande=True, ouverture=50)
+        lampe("Contre_jour", centre, rayon, r["azimut"] + 180, 55, dist, rayon * 2.5, p * 0.8, bande=True, ouverture=35)
+    elif p > 0:
         lampe("Lampe_principale", centre, rayon, r["azimut"] - 55, 40, dist, rayon * 1.6, p * 1.8, (1.0, 0.97, 0.93), bande=True)
         lampe("Lampe_appoint", centre, rayon, r["azimut"] + 60, 12, dist, rayon * 4, p * 0.2, (0.93, 0.96, 1.0))
         lampe("Lampe_contour", centre, rayon, r["azimut"] + 165, 35, dist, rayon * 1.5, p * 0.9, bande=True)
