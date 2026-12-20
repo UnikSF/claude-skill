@@ -19,6 +19,7 @@ Options (toutes facultatives) :
   --focale 85                en mm
   --cadrer "Tasse,Soucoupe*" cadre sur ces objets (motifs de noms) au lieu de tout le modèle : le héros remplit l'image
   --flou 1                   flou de profondeur (1 = réaliste, 0 = aucun)
+  --studio technique          pièce mécanique : fond noir, boîte à lumière, contre-jours orange et cyan
   --usure 0.5                 imperfections : rugosité tachée, micro-relief, rayures, crasse des creux, arêtes polies (0 = neuf, 1 = très usé)
   --arrondi 1                adoucit au rendu les arêtes trop vives (0 = aucun)
   --materiaux fichier.json   matières par motif de nom d'objet ou de matériau, par exemple :
@@ -102,7 +103,7 @@ def reglages(opt):
     if isinstance(r["couleur_fond"], str):
         r["couleur_fond"] = [float(x) for x in r["couleur_fond"].split(",")]
     if r["qualite"] not in ("apercu", "final"): erreur("--qualite : apercu ou final")
-    if r["studio"] not in ("produit", "voiture"): erreur("--studio : produit ou voiture")
+    if r["studio"] not in ("produit", "voiture", "technique"): erreur("--studio : produit, voiture ou technique")
     if r["fond"] not in ("clair", "gris", "sombre", "transparent"): erreur("--fond : clair, gris, sombre ou transparent")
     return r, source
 
@@ -440,6 +441,9 @@ def main():
     matieres(objets, regles, rayon * 0.006 * r["arrondi"], elements, r["usure"])
 
     voiture = r["studio"] == "voiture"
+    technique = r["studio"] == "technique"           # pièce mécanique : fond noir, contre-jours colorés, reflets nets
+    if technique and "fond" not in opt: r["fond"] = "sombre"
+    if technique and "force_hdri" not in opt: r["force_hdri"] = 0.03
     if voiture and "fond" not in opt: r["fond"] = "sombre"
     if voiture and "force_hdri" not in opt: r["force_hdri"] = 0.04
     if voiture and "hauteur" not in opt: r["hauteur"] = 8.0
@@ -447,7 +451,7 @@ def main():
     couleur = [c * 0.22 for c in r["couleur_fond"]] if r["couleur_fond"] else {"clair": (0.2, 0.2, 0.205), "gris": (0.025, 0.026, 0.03), "sombre": (0.003, 0.003, 0.004),
                                      "transparent": (0, 0, 0)}[r["fond"]]
     if transparent: sol_ombres(sol, rayon)
-    else: fond_studio(sol, rayon, r["azimut"], couleur, 0.18 if voiture else 0.55)
+    else: fond_studio(sol, rayon, r["azimut"], couleur, 0.18 if voiture else 0.3 if technique else 0.55)
     id_hdri = monde(r, None if transparent else [c * 0.9 for c in couleur])
     if id_hdri: elements.add(id_hdri)
 
@@ -460,6 +464,13 @@ def main():
         lampe("Bande_gauche", centre, rayon, r["azimut"] - 80, 15, dist * 0.8, rayon * 1.6, p * 0.9, bande=True, ouverture=50)
         lampe("Bande_droite", centre, rayon, r["azimut"] + 80, 15, dist * 0.8, rayon * 1.6, p * 0.6, bande=True, ouverture=50)
         lampe("Contre_jour", centre, rayon, r["azimut"] + 180, 55, dist, rayon * 2.5, p * 0.8, bande=True, ouverture=35)
+    elif p > 0 and technique:
+        p *= 0.06                                    # lumières dirigées et proches : bien plus fortes à puissance égale
+        lampe("Boite_dessus", centre, rayon, r["azimut"] - 20, 70, dist * 0.7, rayon * 1.8, p * 1.4, (1.0, 0.97, 0.92), ouverture=60)
+        lampe("Bande_cle", centre, rayon, r["azimut"] - 70, 25, dist * 0.8, rayon * 1.4, p * 0.9, (1.0, 0.95, 0.9), bande=True, ouverture=40)
+        lampe("Contre_orange", centre, rayon, r["azimut"] + 140, 20, dist * 0.8, rayon * 1.6, p * 1.6, (1.0, 0.45, 0.12), bande=True, ouverture=35)
+        lampe("Contre_cyan", centre, rayon, r["azimut"] - 150, 48, dist * 0.8, rayon * 1.6, p * 1.4, (0.25, 0.7, 1.0), bande=True, ouverture=35)
+        lampe("Appoint_bas", centre, rayon, r["azimut"] + 40, 5, dist, rayon * 3, p * 0.08, (0.9, 0.95, 1.0), ouverture=90)
     elif p > 0:
         lampe("Lampe_principale", centre, rayon, r["azimut"] - 55, 40, dist, rayon * 1.6, p * 1.8, (1.0, 0.97, 0.93), bande=True)
         lampe("Lampe_appoint", centre, rayon, r["azimut"] + 60, 12, dist, rayon * 4, p * 0.2, (0.93, 0.96, 1.0))
@@ -501,12 +512,16 @@ def main():
     bpy.ops.render.render(write_still=True)
     if not os.path.isfile(sortie): erreur(f"image non écrite : {sortie}")
 
+    ecran = {}                                            # position à l'image de chaque objet (légendes ajoutées ensuite)
+    for o in objets:
+        lo_o, hi_o = boite([o]); v = world_to_camera_view(sc, co, (lo_o + hi_o) / 2)
+        ecran[o.name] = [round(v.x, 4), round(1 - v.y, 4)]
     reg = {k: r[k] for k in REPRIS}
     reg["materiaux"] = {m: {k: v for k, v in x.items() if not k.startswith("_")} | ({"texture": x["_id"]} if "_id" in x else {})
                         for m, x in regles.items()}
     with open(os.path.splitext(sortie)[0] + ".json", "w", encoding="utf-8") as f:
         json.dump({"objet": os.path.basename(modele), "image": sortie, "elements": sorted(elements), "reglages": reg,
-                   "qualite": r["qualite"], "source_reglages": source}, f, ensure_ascii=False, indent=1)
+                   "qualite": r["qualite"], "source_reglages": source, "ecran": ecran}, f, ensure_ascii=False, indent=1)
     dims = hi - lo
     print(f"OK : {sortie} ({r['qualite']}, {appareil}, {time.time() - debut:.0f} s) ; réglages : {source} ; HDRI {r['hdri']} ; "
           f"modèle {dims.x:.2f} x {dims.y:.2f} x {dims.z:.2f} m")

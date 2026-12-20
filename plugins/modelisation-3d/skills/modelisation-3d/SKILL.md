@@ -59,6 +59,8 @@ seul tenant, le détail vient des pièces lisibles et des matériaux, pas de cen
 - `scripts/verifier_maillage.py` : .glb, .gltf, .obj, .stl, .ply, .off ; options `--sol`, `--axe z|y`, `--marge 0.002`,
   `--json`. Dépendances : `py -m pip install --user trimesh numpy rtree`.
 - `scripts/rendu_vitrine.py`, `scripts/bibliotheque.py`, `scripts/planche.py` (Pillow) : options en tête de chaque script.
+- Pièce mécanique ou éclaté : `--studio technique --usure 1` (fond noir, contre-jours orange et cyan, pièce usée),
+  puis `scripts/legendes.py rendu.png legendes.json sortie.png --titre "…"` (légendes techniques posées d'après rendu.json).
 - `py scripts/essai.py` : auto-test de tous les scripts.
 - Petit objet (moins de 30 cm) : `rendu_4_vues.py --reference 0.1`, sinon le cube de 1 m écrase l'image.
 Blender de Maxime : `D:/point/outils/blender-5.3.1-windows-x64/blender.exe`.
