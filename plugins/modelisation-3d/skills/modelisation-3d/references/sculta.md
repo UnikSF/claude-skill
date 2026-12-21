@@ -2,7 +2,9 @@
 
 Sculta (https://github.com/wrong-nebula/sculta, GPL-3.0) : moteur 3D en Rust, sans interface ni carte graphique.
 Un script en langage `Sculta-Pipe` → solides étanches vérifiés → .glb, .step, .stl, .obj, .3mf, PNG 4 vues, plan SVG.
-Testé ici : version 0.4.7 par npm, Windows, Node 24, dossier avec accents et espaces.
+Testé ici : version 0.4.7 par npm, Windows, Node 24, dossier avec accents et espaces ; aussi sur les véhicules
+de jeu-roblox-2, copie de travail du 2026-12-21 (moto de 222 pièces, araignée de 81, monoroue de 67 : strict OK,
+moins de 0,1 s chacun d'après la sortie `OK [… ms]` de Sculta).
 
 ## Quand le prendre (premier choix) et quand prendre Blender
 
@@ -68,7 +70,12 @@ corriger le script, relancer. Code de sortie : 0 = bon ; 1 = erreur de script ; 
   avant de livrer, passer le .glb dans `rendu_4_vues.py` pour juger l'échelle (testé : le .glb Sculta s'ouvre dans
   Blender avec Z vertical et les bonnes cotes).
 - `--strict --critique` remplace `verifier_maillage.py` pendant les itérations (étanchéité, contacts). Contrôle
-  final sur le fichier livré : `py scripts/verifier_maillage.py m.glb --sol --axe y` (un .glb a Y vertical).
+  final sur le fichier livré : `py scripts/verifier_maillage.py m.glb --sol --axe y` (un .glb a Y vertical),
+  plus `--roblox` pour Roblox (20 000 triangles au plus par pièce, testé).
+- Chevauchements voulus (pièces visuelles emboîtées puis soudées dans Roblox) : `--critique` et le vérificateur
+  les listent tous ; vérifier la liste, puis accepter ceux qui sont voulus.
+- Roblox : écrire le modèle avec 1 unité = 1 stud (le .glb garde l'unité) ; l'import réel dans Studio envoie
+  les maillages sur le compte Roblox, donc seulement avec l'accord de Maxime.
 
 ## Serveur MCP (facultatif, non installé)
 Utile pour de longues séances : l'état reste en mémoire entre deux appels (`eval`, `inspect`, `tx` pour annuler,
@@ -77,4 +84,6 @@ Utile pour de longues séances : l'état reste en mémoire entre deux appels (`e
 claude mcp add sculta --scope project -- cmd /c npx -y -p sculta-3d sculta-mcp
 ```
 (`cmd /c` est nécessaire sous Windows pour lancer `npx` depuis un serveur MCP.)
-Testé : le serveur répond et expose bien ses 4 outils ; non testé dans une vraie session Claude Code.
+Testé par le protocole (via `cmd /c npx`) : `eval` puis `export` avec `scene: true` écrivent le .glb et le PNG,
+et `export` renvoie aussi l'image dans sa réponse (l'agent la voit sans Read). Les chemins relatifs partent du
+dossier où le serveur a été lancé : donner des chemins absolus. Non testé dans une vraie session Claude Code.

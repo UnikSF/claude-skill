@@ -10,8 +10,8 @@
     {
       "name": "dev-team",
       "source": "./plugins/dev-team",
-      "description": "Skills /dev, /produit et /projet : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
-      "version": "2.7.0"
+      "description": "Skills /dev, /produit et /projet : équipe Opus/Sonnet/Haiku légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
+      "version": "2.8.0"
     },
     {
       "name": "pc-insomnia",
@@ -53,7 +53,7 @@
       "name": "modelisation-3d",
       "source": "./plugins/modelisation-3d",
       "description": "Skill modelisation-3d : Sculta (objets en dur) et Blender, boucle script → rendu 4 vues → regarder → corriger, vérification trimesh, rendu vitrine Cycles, bibliothèque HDRI/PBR auto-alimentée, directeur artistique, export Blender → .glb/.fbx → Unreal, Roblox, Three.js.",
-      "version": "1.2.0"
+      "version": "1.3.0"
     }
   ]
 }

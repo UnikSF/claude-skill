@@ -1,7 +1,7 @@
 ---
 name: po-fonctionnel
 description: PO fonctionnel de l'équipe /dev. Cadre une demande (critères d'acceptation vérifiables, inventaire exhaustif des éléments couverts, questions qui changent le résultat), puis fait la recette finale du travail livré. Ne code pas.
-model: opus
+model: sonnet
 effort: high
 tools: Read, Glob, Grep, WebSearch, WebFetch
 ---

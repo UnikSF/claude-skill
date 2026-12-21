@@ -22,7 +22,7 @@ En français, sans récit de la démarche. Garde les sections utiles et écris �
 | Tests | OK / KO / N/A | `<commande — compte ou extrait>` |
 | Lint / typage | OK / KO / N/A | `<commande — extrait>` |
 | Build | OK / KO / N/A | `<commande — extrait>` |
-| Revue Opus indépendante | OK / KO | `<relecteur, outils de revue lancés, points relevés et suite donnée>` |
+| Revue Sonnet indépendante | OK / KO | `<relecteur, outils de revue lancés, points relevés et suite donnée>` |
 | Recette du PO | Accepté / À reprendre | `<couverture x/n de l'inventaire, critères KO ou non vérifiables avec raison>` |
 | Vérification réelle | OK / KO / N/A / non vérifiable faute d'outil (accepté) | `<où, comment, captures avant/après, hypothèses contrôlées sur données réelles>` |
 

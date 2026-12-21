@@ -7,7 +7,7 @@ when_to_use: Quand Maxime demande de modéliser, assembler, retoucher ou corrige
 # Modélisation 3D
 
 Chaîne : Sculta (objets en dur) ou Blender (le reste) → export .glb / .fbx → Unreal, Roblox ou Three.js (utiliser).
-Session conseillée : Opus ou Fable, effort élevé. Les détails sont chargés à la demande (`references/`).
+Session conseillée : Sonnet ou Opus, effort élevé. Les détails sont chargés à la demande (`references/`).
 
 ## 1. Avant d'écrire une ligne
 Fixer et noter : unités (mètres par défaut), axe vertical (Blender et Unreal Z, glTF, Roblox et Three.js Y),
@@ -20,7 +20,8 @@ avant la suivante. Une pièce = un objet, origine à son point d'attache.
 Ne jamais livrer un modèle qui n'a pas été vu en rendu.
 - Sculta : `npx -y sculta-3d eval --strict --critique --scene --out m.glb --render m.png m.sculta` → chaque pièce
   `WT=ok NM=0`, aucune ligne `lint`, puis lire m.png avec Read. Pendant les itérations, ce PNG et ces contrôles
-  suffisent ; avant de livrer, passer le .glb dans `rendu_4_vues.py` (échelle) et `verifier_maillage.py --axe y`.
+  suffisent ; avant de livrer, passer le .glb dans `rendu_4_vues.py` (échelle) et `verifier_maillage.py --axe y`
+  (`--roblox` en plus pour Roblox).
 - Blender : `"<blender>" -b -P scripts/rendu_4_vues.py -- modele.glb dossier_rendus` → face, profil, dessus,
   3/4 en PNG, avec grille (10 cm et 1 m), axes X rouge, Y vert, Z bleu, cube orange de 1 m. Lire les PNG avec Read.
 - Three.js : page ouverte dans le navigateur intégré, puis capture ; même grille et mêmes axes (`GridHelper`, `AxesHelper`).
@@ -53,7 +54,7 @@ Quand Maxime veut une belle image (et pas seulement un modèle juste), après la
    ~10 s, `--qualite final` ~1 min sur la RTX 4060). Studio courbe, HDRI, lampes en bande, AgX, 85 mm, recadrage
    et flou automatiques ; sans réglage donné, reprend la recette la mieux notée.
 4. **Directeur artistique** : planche (`py scripts/planche.py planche.png sortie.png --ref photo.jpg --avant
-   precedent.png`), puis un sous-agent Opus neuf qui juge avec le prompt de `references/directeur-artistique.md`.
+   precedent.png`), puis un sous-agent Sonnet neuf qui juge avec le prompt de `references/directeur-artistique.md`.
    Appliquer ses corrections, refaire, rappeler un DA neuf. Arrêt à 8/10, 4 tours, ou 2 tours sans gain.
 5. **Mémoire** : `py scripts/bibliotheque.py retenir sortie.json <note> "<résumé>"` après chaque verdict ; à 8/10 ou
    plus, les réglages deviennent une recette réutilisée par défaut.
@@ -65,7 +66,8 @@ seul tenant, le détail vient des pièces lisibles et des matériaux, pas de cen
 
 ## Scripts (testés sur Windows, Blender 5.3.1, chemins avec accents et espaces)
 - `scripts/rendu_4_vues.py` : .blend, .glb, .gltf, .fbx, .obj, .stl ; options `--taille 900`, `--reference 1.0`.
-- `scripts/verifier_maillage.py` : .glb, .gltf, .obj, .stl, .ply, .off (`--axe y` pour un .glb) ; options `--sol`, `--axe z|y`, `--marge 0.002`,
+- `scripts/verifier_maillage.py` : .glb, .gltf, .obj, .stl, .ply, .off (`--axe y` pour un .glb) ; options `--sol`, `--axe x|y|z`,
+  `--roblox` (20 000 triangles au plus par pièce), `--marge 0.002`,
   `--json`. Dépendances : `py -m pip install --user trimesh numpy rtree`.
 - `scripts/rendu_vitrine.py`, `scripts/bibliotheque.py`, `scripts/planche.py` (Pillow) : options en tête de chaque script.
 - Pièce mécanique ou éclaté : `--studio technique --usure 1` (fond noir, contre-jours orange et cyan, pièce usée),

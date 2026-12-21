@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Vérifie un maillage 3D avec trimesh et renvoie un code d'erreur s'il y a un problème.
 
-  py verifier_maillage.py modele.glb [--sol] [--marge 0.002] [--json]
+  py verifier_maillage.py modele.glb [--sol] [--axe y] [--roblox] [--marge 0.002] [--json]
 
 Formats : .glb .gltf .obj .stl .ply .off (pas .fbx : exporter en .glb d'abord).
 Contrôles, par pièce (objet nommé) puis pour l'ensemble :
@@ -11,6 +11,7 @@ Contrôles, par pièce (objet nommé) puis pour l'ensemble :
   - faces dégénérées (aire nulle) ;
   - pièces qui se chevauchent : sommets d'une pièce plus profonds que `--marge` dans une autre pièce étanche ;
   - `--sol` : rien sous z = 0 (axe vertical Z) ou y = 0 avec `--axe y`.
+  - `--roblox` : au plus 20 000 triangles par pièce (limite d'une MeshPart).
 Codes de sortie : 0 = aucun problème, 1 = problèmes trouvés, 2 = fichier illisible ou dépendance absente.
 Dépendances : `py -m pip install --user trimesh numpy rtree`.
 """
@@ -47,7 +48,10 @@ def pieces(chemin):
     return out
 
 
-def verifier(chemin, marge=0.002, sol=False, axe="z"):
+LIMITE_ROBLOX = 20000  # triangles par MeshPart
+
+
+def verifier(chemin, marge=0.002, sol=False, axe="z", roblox=False):
     pb, infos = [], []
     P = pieces(chemin)
     if not P:
@@ -56,7 +60,10 @@ def verifier(chemin, marge=0.002, sol=False, axe="z"):
     lo, hi = tout.bounds
     infos.append(f"{len(P)} pièce(s), {len(tout.faces)} triangles ; boîte {np.round(lo, 4).tolist()} -> {np.round(hi, 4).tolist()}"
                  f" ; dimensions {np.round(hi - lo, 4).tolist()}")
+    infos.append("pièce la plus lourde : %s (%d triangles)" % max(((n, len(m.faces)) for n, m in P.items()), key=lambda t: t[1]))
     for nom, m in P.items():
+        if roblox and len(m.faces) > LIMITE_ROBLOX:
+            pb.append(f"{nom} : {len(m.faces)} triangles, plus que la limite Roblox de {LIMITE_ROBLOX} par MeshPart")
         if not m.is_watertight:
             pb.append(f"{nom} : maillage non étanche (trous ou arêtes ouvertes)")
         if not m.is_winding_consistent:
@@ -99,12 +106,13 @@ def main():
     ap.add_argument("--marge", type=float, default=0.002, help="profondeur tolérée entre pièces, en unités du fichier")
     ap.add_argument("--sol", action="store_true", help="refuse ce qui passe sous le sol")
     ap.add_argument("--axe", choices="xyz", default="z", help="axe vertical pour --sol (défaut z)")
+    ap.add_argument("--roblox", action="store_true", help="refuse une pièce de plus de 20 000 triangles (limite d'une MeshPart Roblox)")
     ap.add_argument("--json", action="store_true", help="sortie JSON")
     a = ap.parse_args()
     if not os.path.isfile(a.fichier):
         print(f"ERREUR : fichier introuvable : {a.fichier}"); sys.exit(2)
     try:
-        pb, infos = verifier(a.fichier, a.marge, a.sol, a.axe)
+        pb, infos = verifier(a.fichier, a.marge, a.sol, a.axe, a.roblox)
     except Exception as e:
         print(f"ERREUR : lecture impossible ({type(e).__name__} : {e})"); sys.exit(2)
     if a.json:

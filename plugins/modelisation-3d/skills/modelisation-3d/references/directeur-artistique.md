@@ -9,7 +9,7 @@
 6. **Aucune mémoire** : les mêmes erreurs reviennent d'un objet à l'autre.
 
 ## Règles qui corrigent ça
-- **Un sous-agent neuf** (outil Agent, `model: "opus"`) : il reçoit seulement la planche, le brief et la liste des
+- **Un sous-agent neuf** (outil Agent, `model: "sonnet"`) : il reçoit seulement la planche, le brief et la liste des
   réglages possibles ; jamais l'historique ni les efforts faits. Un nouveau DA à chaque tour.
 - **Toujours une planche** (`scripts/planche.py`) : photos réelles, rendu précédent, rendu actuel, zooms x2.
   Référence : photo donnée par Maxime, sinon trouvée sur le web (accord de Maxime avant de télécharger). Sans

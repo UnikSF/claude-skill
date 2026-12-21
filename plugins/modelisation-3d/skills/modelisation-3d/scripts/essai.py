@@ -38,6 +38,12 @@ def main():
         if code != 1: err.append("défauts : code %d au lieu de 1" % code)
         for mot in ("non étanche", "normales inversées", "se chevauchent"):
             if mot not in out: err.append("défauts : « %s » non détecté" % mot)
+        lourd = os.path.join(d, "lourd.glb")
+        trimesh.Scene({"sphere": trimesh.creation.icosphere(subdivisions=6)}).export(lourd)  # 81 920 triangles
+        code, out = lancer([sys.executable, v, lourd, "--roblox"])
+        if code != 1 or "limite Roblox" not in out: err.append("--roblox : pièce trop lourde non détectée (code %d)" % code)
+        code, out = lancer([sys.executable, v, lourd])
+        if code != 0: err.append("sans --roblox : code %d au lieu de 0\n%s" % (code, out))
         code, _ = lancer([sys.executable, v, os.path.join(d, "absent.glb")])
         if code != 2: err.append("fichier absent : code %d au lieu de 2" % code)
         if os.path.isfile(BLENDER):

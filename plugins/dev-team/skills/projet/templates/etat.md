@@ -30,7 +30,7 @@ Français concis ; une seule série de questions ; pas de récit ; compte rendu 
 `<70 % de la fenêtre de 5 h, ou valeur donnée>` · relevés : `<valeur, heure>`
 
 ## Vérification finale
-Tour `<n/5>` : revue Opus `<…>` · recette du PO `<x/n>` · vérification réelle `<…>` · écarts renvoyés `<…>`
+Tour `<n/5>` : revue Sonnet `<…>` · recette du PO `<x/n>` · vérification réelle `<…>` · écarts renvoyés `<…>`
 
 ## Actions manuelles demandées
 - `<action, état>`
