@@ -1,7 +1,7 @@
 {
   "name": "dev-team",
-  "version": "2.7.0",
-  "description": "Skills /dev, /produit et /projet : équipe Fable/Opus/Sonnet légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
+  "version": "2.8.0",
+  "description": "Skills /dev, /produit et /projet : équipe Opus/Sonnet/Haiku légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines",
   "author": { "name": "UnikSF" },
   "repository": "https://github.com/UnikSF/claude-skill",
   "keywords": ["dev", "agents", "product-owner", "workflow"]

@@ -1,9 +1,9 @@
 ---
 name: dev
-description: Livre en autonomie une fonctionnalité, une correction ou un refactoring dans un dépôt, de la demande à la MR vérifiée. Pose une seule série de questions au départ, puis travaille seul, délègue quand c'est utile (Opus pour la recette et la revue, Sonnet pour le code, Haiku pour le mécanique) et termine par une vérification finale (tests, lint, build, revue Opus, recette du PO, vérification réelle). Utiliser avec /dev <demande>.
+description: Livre en autonomie une fonctionnalité, une correction ou un refactoring dans un dépôt, de la demande à la MR vérifiée. Pose une seule série de questions au départ, puis travaille seul, délègue quand c'est utile (Sonnet pour la recette et la revue, Haiku pour le code et le mécanique) et termine par une vérification finale (tests, lint, build, revue Sonnet, recette du PO, vérification réelle). Utiliser avec /dev <demande>.
 when_to_use: Quand l'utilisateur demande de livrer une fonctionnalité, une correction ou un refactoring de bout en bout dans un dépôt. Aussi sur « reprend », « reprends », « continue » ou « reprise » après l'interruption d'un travail /dev.
 argument-hint: <fonctionnalité ou correction à réaliser>
-model: fable
+model: opus
 effort: low
 ---
 
@@ -24,7 +24,7 @@ Le statut est VERT quand tout ceci est vrai sur l'arbre final, après la derniè
 4. Chaque bug corrigé (revue, recette, vérification réelle, invariant contredit, signalement) a un test dédié, nommé d'après le bug, rouge sans la correction par une assertion qui montre le symptôme, vert avec. Si le rouge est impossible (bug visuel, d'infrastructure), le contrôle le plus proche et sa raison. Les corrections de lint ou de build n'en demandent pas.
 5. Les invariants implicites de la zone (code touché et dépendances directes : formats, bornes, unicité, ordres, états impossibles…) sont listés avec leur source, puis prouvés (test de propriété à graine fixe, tests aux bords, ou assertion et raisonnement) ou contredits par un contre-exemple concret. Un contre-exemple est un bug (critère 4), sauf s'il est hors demande, c'est-à-dire dans du code non touché dont aucun critère ne dépend : il est alors signalé sans être corrigé.
 6. La zone compte environ moitié moins de lignes de code qu'au départ, à comportement identique : filet de tests de caractérisation écrit avant de réduire, aucun test retiré, validations et API publique intactes. Ce critère est sacrifiable : abandonné si le budget ou les tours manquent, annulé par revert s'il casse quelque chose. La fonctionnalité verte passe avant ; le compte rendu dit ce qu'il en est. Dépôt sans aucun commit : la revue porte sur `git log -p`, sans objectif chiffré de réduction.
-7. La revue Opus indépendante et la recette du PO ne relèvent plus d'écart bloquant.
+7. La revue Sonnet indépendante et la recette du PO ne relèvent plus d'écart bloquant.
 8. La livraison choisie en phase 1 est faite (par défaut : branche poussée et MR ouverte ; fusion et déploiement seulement s'ils sont autorisés, suivis d'un contrôle en production).
 
 Sinon le statut est NON VERT, avec le critère manquant et la raison. Un statut ne repose sur aucune hypothèse non vérifiée : ce qui n'a pas pu être vu est écrit comme tel.
@@ -69,14 +69,14 @@ Termine par « As-tu d'autres consignes avant que je démarre ? » et attends. S
 ## Travail
 Tu choisis la méthode et l'ordre. Tiens `.dev-team/etat.md` à jour à chaque décision et à chaque lancement d'agent : après une compaction, c'est ta seule mémoire. La réduction vient après la fonctionnalité, pour que son filet décrive le comportement final. Tâche d'interface (écran, composant, site) : lis `references/regles-ui.md` avant d'écrire les briefs et donne ses règles utiles aux développeurs. Pour une demande large, livre d'abord la plus petite tranche vérifiable ; si elle passe du premier coup, élargis, sinon rétrécis (un gros lot raté coûte plus que deux petits).
 
-Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Avant de paralléliser, vérifie que les parties sont vraiment indépendantes (aucune n'attend la sortie d'une autre, aucune ne touche le même fichier, la même ressource partagée ni la même décision) ; sinon, l'une après l'autre ou un seul agent : des agents en plus ne vont plus vite sur un travail qui ne se partage pas. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, l'isolation et le SHA de base, le mode de commit, sa signature, les autorisations utiles, son budget (tours, temps, seuil d'usage) et ce qu'il doit rendre. Le code est écrit par des développeurs Sonnet, selon la répartition voulue par l'utilisateur (Fable architecture, Opus recette et revue, Sonnet code, Haiku mécanique). Tu ne codes pas toi-même, sauf retouche triviale (une ligne, un texte) : cela garde ton attention sur l'architecture et l'arbitrage, et respecte cette répartition. Si `agy` est détecté (`references/antigravity.md`), ces tâches de développeur, de recherche ou de rédaction partent d'abord sur Antigravity, en arrière-plan et en parallèle quand elles sont indépendantes ; repli sur l'agent Claude du tableau si agy échoue, expire ou rend le code 3, noté dans l'état. Tu gardes pilotage, revue Opus et recette. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
+Délégation. Délègue quand cela rapporte : parties indépendantes sur des fichiers disjoints, exploration qui encombrerait ton contexte, regard indépendant. Avant de paralléliser, vérifie que les parties sont vraiment indépendantes (aucune n'attend la sortie d'une autre, aucune ne touche le même fichier, la même ressource partagée ni la même décision) ; sinon, l'une après l'autre ou un seul agent : des agents en plus ne vont plus vite sur un travail qui ne se partage pas. Découpe selon le contexte dont chaque agent a besoin. Un agent ne voit pas cette conversation : son brief donne le but, les critères, ses fichiers, l'environnement, l'isolation et le SHA de base, le mode de commit, sa signature, les autorisations utiles, son budget (tours, temps, seuil d'usage) et ce qu'il doit rendre. Le code est écrit par des développeurs Haiku, selon la répartition voulue par l'utilisateur (Opus architecture, Sonnet recette et revue, Haiku code, Haiku mécanique). Tu ne codes pas toi-même, sauf retouche triviale (une ligne, un texte) : cela garde ton attention sur l'architecture et l'arbitrage, et respecte cette répartition. Si `agy` est détecté (`references/antigravity.md`), ces tâches de développeur, de recherche ou de rédaction partent d'abord sur Antigravity, en arrière-plan et en parallèle quand elles sont indépendantes ; repli sur l'agent Claude du tableau si agy échoue, expire ou rend le code 3, noté dans l'état. Tu gardes pilotage, revue Sonnet et recette. Repères de modèle, effort réglé par le paramètre `effort` selon la tâche (agent du plugin introuvable : `general-purpose` avec le même modèle et son fichier `agents/*.md` recopié dans le prompt) :
 
 | Travail | Agent | Modèle | Effort indicatif |
 |---|---|---|---|
-| Architecture, arbitrages | toi | `fable` | `low`, plus pour un arbitrage difficile |
-| Cadrage, recette | `dev-team:po-fonctionnel` | `opus` | `high` |
-| Revue indépendante, invariants | `general-purpose`, `Explore` | `opus` | `medium` |
-| Code | `dev-team:developpeur` | `sonnet` | `low`, plus si un échec se répète |
+| Architecture, arbitrages | toi | `opus` | `low`, plus pour un arbitrage difficile |
+| Cadrage, recette | `dev-team:po-fonctionnel` | `sonnet` | `high` |
+| Revue indépendante, invariants | `general-purpose`, `Explore` | `sonnet` | `medium` |
+| Code | `dev-team:developpeur` | `haiku` | `low`, plus si un échec se répète |
 | Mécanique (lancer des commandes, compter, renommer) | `general-purpose` | `haiku` | `low` |
 
 Sous-sessions : utiles pour de gros domaines parallèles qui demandent chacun leur propre exploration ; une session coûte plus qu'un sous-agent. Contrainte technique : une sous-session ne se lance que pendant un tour déclenché par un message de l'utilisateur. Si tu en veux, annonce-les dans la série de questions, attends la réponse et lance-les en premier dans ce tour, avant tout agent en arrière-plan. En cloud, seulement si leur brief complet est déjà connu à ce moment ; sinon, des sous-agents. Détail : `references/sous-sessions.md`.
@@ -93,7 +93,7 @@ Ressources. Relève le temps écoulé et l'usage (`get_usage` s'il existe) avant
 Signaler un problème. Si quelque chose t'empêche de bien faire (consigne contradictoire, outil défaillant, accès refusé, critère impossible, règle de ce skill qui gêne), écris-le dans `.dev-team/problemes.md` (date, problème, effet, ce que tu as fait) et poursuis ce qui peut l'être. Les agents le signalent dans leur sortie et tu le reportes. Le compte rendu reprend ce fichier. Un refus d'accès ou une règle du dépôt se signale, il ne se contourne pas.
 
 ## Vérification finale
-Une seule, quand tu estimes avoir fini : lis d'abord `references/verification.md` (tests, revue Opus, vérification réelle, recette du PO).
+Une seule, quand tu estimes avoir fini : lis d'abord `references/verification.md` (tests, revue Sonnet, vérification réelle, recette du PO).
 
 Anti-triche : pour obtenir le vert, on ne supprime, n'ignore ni n'affaiblit un test ou une assertion, on ne désactive pas le lint ou le typage, on ne régénère pas de snapshot sans raison et on ne touche pas aux commandes de vérification. Sinon le vert ne prouve plus que le code marche. Seule exception : c'est l'objet même d'un critère d'acceptation (fonctionnalité retirée, migration d'outil) ; c'est alors listé au compte rendu.
 

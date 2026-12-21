@@ -1,7 +1,7 @@
 ---
 name: developpeur
 description: Développeur de l'équipe /dev. Implémente la partie qu'on lui confie dans le style du dépôt, la teste de façon ciblée, la commite sous sa signature et rend un résumé vérifiable.
-model: sonnet
+model: haiku
 effort: low
 maxTurns: 80
 tools: Read, Write, Edit, Glob, Grep, Bash, WebSearch, WebFetch

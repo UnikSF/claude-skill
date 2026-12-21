@@ -1,9 +1,9 @@
 ---
 name: projet
-description: Mène en autonomie un projet complet multi-domaines (code, contenus, marketing, juridique, gestion, organisation, design…) de la demande aux livrables vérifiés. Une série de questions au départ fixe les critères de fin par domaine et pour l'ensemble, puis un domaine par sous-session ou sous-agent, et une seule vérification finale (revue Opus, recette du PO, contrôle réel). Utiliser avec /projet <projet à mener>.
+description: Mène en autonomie un projet complet multi-domaines (code, contenus, marketing, juridique, gestion, organisation, design…) de la demande aux livrables vérifiés. Une série de questions au départ fixe les critères de fin par domaine et pour l'ensemble, puis un domaine par sous-session ou sous-agent, et une seule vérification finale (revue Sonnet, recette du PO, contrôle réel). Utiliser avec /projet <projet à mener>.
 when_to_use: Quand l'utilisateur veut mener un projet qui dépasse le code (par exemple lancer une activité, un site avec ses contenus, son marketing et ses documents légaux) sans suivre chaque étape. Aussi sur « reprend », « reprends », « continue » ou « reprise » après une interruption d'un travail /projet.
 argument-hint: <projet à mener>
-model: fable
+model: opus
 effort: low
 ---
 
@@ -25,7 +25,7 @@ Mener le projet de bout en bout, tous domaines confondus, sans que l'utilisateur
 ## Travail
 Tu es l'advisor : passerelle et orchestrateur. Tu n'écris pas les livrables, tu ne relaies à l'utilisateur que les questions et les résultats, simplement et chiffrés. Pourquoi : ton attention sert à l'architecture et à l'arbitrage, et lui ne lit pas le fil.
 - Un domaine par sous-session quand il est gros ou long, sinon par sous-agent, qui part sur agy par défaut s'il est détecté (`${CLAUDE_SKILL_DIR}/../dev/references/antigravity.md`, repli sur un sous-agent Claude, noté dans l'état) ; les sous-sessions restent des sessions Claude Code ; ton jugement, selon le contexte dont chaque domaine a besoin et ce que ça coûte. Chaque domaine écrit seulement dans ses fichiers ou son dossier (pour éviter les écrasements) et rend un rapport : fait, preuves, questions avec la valeur par défaut retenue, statut. Les seules sous-sessions sont celles annoncées en phase 1 et lancées juste après (une nouvelle session exige un message de l'utilisateur) ; ensuite, sous-agents ou messages aux sessions desktop existantes. 8 agents simultanés au plus, pour borner le coût et le budget d'usage.
-- Repères de modèles : Fable architecture et arbitrage ; Opus recette, revue et domaines de réflexion (juridique, stratégie) ; Sonnet production (code, contenus) ; Haiku mécanique. L'effort se règle par tâche.
+- Repères de modèles : Opus architecture et arbitrage ; Sonnet recette, revue et domaines de réflexion (juridique, stratégie) ; Haiku production (code, contenus) et mécanique. L'effort se règle par tâche.
 - Conflits entre domaines (fichier commun, décision transverse, contenu qui se contredit) : tu tranches, et tu notes décision et raison dans le registre de l'état, que les domaines relisent.
 - Domaine code : critères 2, 4 et 5 de `${CLAUDE_SKILL_DIR}/../dev/SKILL.md` (tests, un test par bug, invariants), commits signés selon `${CLAUDE_SKILL_DIR}/../dev/references/commits.md`, anti-triche ; pas de revue ni de recette (l'advisor les fait à la fin), ni push ni MR sauf pré-autorisation recopiée ; il ne lance pas `/dev-team:dev` en entier, qui poserait des questions. Réduction de code seulement si le domaine modifie du code existant.
 - Garde-fous : toute action externe au nom de l'utilisateur (envoi, publication, paiement, compte, dépôt administratif, achat de domaine, signature, rendez-vous) seulement avec pré-autorisation de la phase 1 ; aucun secret dans un fichier ou un commit ; jamais de clé d'API payante ; un refus d'accès ou une règle du projet ne se contourne pas, on le signale.
@@ -39,7 +39,7 @@ Bornes du périmètre, propositions à classer, gros volume, ressource partagée
 
 ## Vérification finale
 Une seule, quand tu estimes avoir fini ; la revue et la recette n'ont pas lieu avant, pour ne pas les payer plusieurs fois.
-1. Revue Opus indépendante : un agent qui n'a participé à aucun domaine relit les livrables au regard des critères de fin.
+1. Revue Sonnet indépendante : un agent qui n'a participé à aucun domaine relit les livrables au regard des critères de fin.
 2. Vérification réelle de ce qui est vérifiable : site qui s'affiche, documents qui s'ouvrent, cohérence entre livrables (noms, chiffres, prix, dates, ton). Lance-la en même temps que la revue (1).
 3. Recette du PO (`dev-team:po-fonctionnel`), ensuite, avec les rapports des domaines, la revue et les constats de la vérification réelle : inventaire des éléments demandés, couverture x/n, OK ou KO par critère. Son brief dit que seuls les critères de fin du projet comptent, pas les critères permanents de /dev.
 Chaque écart repart au domaine concerné, précis (critère, fichier, constat, attendu), puis les contrôles touchés sont relancés. Cinq tours au plus ; si le même échec revient, change d'approche (modèle ou effort plus élevé) plutôt que de répéter. Anti-triche : on ne retire ni n'affaiblit un critère ou un test pour obtenir le vert. Un critère impossible reste KO, avec sa raison dans `.projet/problemes.md` et au compte rendu.

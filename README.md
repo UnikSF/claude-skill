@@ -26,17 +26,17 @@ Le skill `/dev` livre en autonomie une fonctionnalité, une correction ou un ref
 
 | Rôle | Modèle (repère) | Responsabilité |
 |---|---|---|
-| Advisor (le skill) | Fable | Architecture et arbitrages ; décide quoi déléguer, à qui et quand |
-| PO fonctionnel (`dev-team:po-fonctionnel`) | Opus | Cadrage (critères d'acceptation, inventaire exhaustif) puis recette finale. Ne code pas |
-| Revue indépendante | Opus | Relit le diff complet à la vérification finale |
-| Développeur (`dev-team:developpeur`) | Sonnet | Code sa partie, la teste de façon ciblée, la commite sous sa signature |
+| Advisor (le skill) | Opus | Architecture et arbitrages ; décide quoi déléguer, à qui et quand |
+| PO fonctionnel (`dev-team:po-fonctionnel`) | Sonnet | Cadrage (critères d'acceptation, inventaire exhaustif) puis recette finale. Ne code pas |
+| Revue indépendante | Sonnet | Relit le diff complet à la vérification finale |
+| Développeur (`dev-team:developpeur`) | Haiku | Code sa partie, la teste de façon ciblée, la commite sous sa signature |
 | Tâches mécaniques | Haiku | Lancer des commandes, compter, renommer |
 
 Les modèles sont des repères : Claude délègue quand cela rapporte, découpe selon le contexte dont chaque agent a besoin et règle l'effort par tâche (paramètre `effort`). Depuis la 2.0.0, le skill suit l'article d'Anthropic « Unhobbling agent harnesses » : il donne le but, les critères de fin et la raison des règles gardées, plutôt qu'un déroulé figé. Le hook Stop de reconfirmation est retiré : c'était un rituel de double vérification, que l'article déconseille.
 
 - **Départ** : préparation silencieuse (état initial des tests, accès testés, cadrage du PO, invariants de la zone ; audit `claude-api` `prompt-audit` ou `harness-audit` si le dépôt contient des instructions pour Claude ou un harnais d'agent), puis une seule série de questions : choix fonctionnels, accès, livraison (par défaut « MR + vérification réelle »), actions à pré-autoriser (fusion, déploiement, production, réécriture d'historique…), budget, sous-sessions éventuelles.
 - **Critères de fin** : critères du PO et inventaire couverts ; tests, lint et build sans nouvel échec ; vérification réelle là où l'utilisateur regardera ; un test dédié par bug corrigé (rouge sans la correction, vert avec) ; invariants implicites de la zone prouvés ou contredits ; zone réduite d'environ moitié à comportement identique (sacrifiable) ; livraison faite.
-- **Vérification finale unique** : tests, lint, build, revue Opus indépendante, recette du PO et vérification réelle, une fois à la fin ; chaque écart est renvoyé précisément à l'agent concerné ; 5 tours au plus.
+- **Vérification finale unique** : tests, lint, build, revue Sonnet indépendante, recette du PO et vérification réelle, une fois à la fin ; chaque écart est renvoyé précisément à l'agent concerné ; 5 tours au plus.
 - **Garde-fous** : commits signés par agent (`dev-team/<rôle>-…`, chemins explicites, pas de `git add -A`), rien de poussé, fusionné ni déployé sans autorisation, aucun secret, anti-triche (pas de test affaibli ni de lint désactivé pour obtenir le vert), arrêt propre vers 70 % de la fenêtre d'usage de 5 h.
 - **Sous-sessions** : possibles pour de gros domaines parallèles, au choix de Claude ; elles ne se lancent que dans le tour qui suit un message de l'utilisateur (`skills/dev/references/sous-sessions.md`).
 - **Suivi** : `.dev-team/etat.md` pour reprendre après une compaction, `.dev-team/problemes.md` pour les problèmes que Claude signale (repris au compte rendu). Le compte rendu commence par `**Statut : VERT**` ou `**Statut : NON VERT**` et finit par au plus une proposition de suite.
@@ -44,7 +44,7 @@ Les modèles sont des repères : Claude délègue quand cela rapporte, découpe 
 
 Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navigateurs, CI, audits), `references/commits.md` (signatures, worktrees, intégration), `references/sous-sessions.md`, `references/execution.md` (bornes et classement, gros volumes, ressources partagées, ménage, commandes filtrées), `references/regles-ui.md` (règles d'interface, lu pour une tâche d'écran ou de site), et les modèles `templates/etat.md` et `templates/compte-rendu.md`.
 
-- **Antigravity (`agy`)** : l'installation n'est pas fournie. S'il est détecté, il est utilisé par défaut : les tâches que Claude confierait à des sous-agents (code, recherche, rédaction, générateurs) partent via `scripts/agy-tache.py` (statut et refus silencieux en mode non interactif vérifiés), en arrière-plan et en parallèle quand elles sont indépendantes, et il sert aussi de second avis d'une autre famille de modèles. Claude garde le pilotage, la revue Opus et la recette ; agy ne commite pas, Claude commite pour lui. Repli sur les agents Claude si agy est absent, échoue, expire ou renvoie le code 3. Les tâches partent chez Google : « sans Antigravity » le désactive. Voir `skills/dev/references/antigravity.md`.
+- **Antigravity (`agy`)** : l'installation n'est pas fournie. S'il est détecté, il est utilisé par défaut : les tâches que Claude confierait à des sous-agents (code, recherche, rédaction, générateurs) partent via `scripts/agy-tache.py` (statut et refus silencieux en mode non interactif vérifiés), en arrière-plan et en parallèle quand elles sont indépendantes, et il sert aussi de second avis d'une autre famille de modèles. Claude garde le pilotage, la revue Sonnet et la recette ; agy ne commite pas, Claude commite pour lui. Repli sur les agents Claude si agy est absent, échoue, expire ou renvoie le code 3. Les tâches partent chez Google : « sans Antigravity » le désactive. Voir `skills/dev/references/antigravity.md`.
 
 #### `/produit`
 
@@ -58,7 +58,7 @@ Annexes chargées à la demande : `skills/dev/references/outils.md` (revue, navi
 
 `/projet <projet à mener>` mène un projet complet multi-domaines (code, contenus, marketing, juridique, gestion, organisation, design…), sans personas ni note. Une série de questions au départ, puis travail autonome.
 - Les critères de fin sont fixés avec l'utilisateur, par domaine et pour l'ensemble ; chaque domaine tourne en sous-session ou en sous-agent, dans ses seuls fichiers, et rend un rapport. L'advisor relaie les questions et les résultats et règle les conflits entre domaines. Le domaine code suit `/dev`.
-- Une seule vérification finale : revue Opus indépendante, recette du PO (couverture x/n) et contrôle réel (site, documents, cohérence entre livrables) ; 5 tours de correction au plus, sinon NON VERT.
+- Une seule vérification finale : revue Sonnet indépendante, recette du PO (couverture x/n) et contrôle réel (site, documents, cohérence entre livrables) ; 5 tours de correction au plus, sinon NON VERT.
 - Garde-fous : aucun envoi, publication, paiement ni création de compte sans accord ; aucun secret ; arrêt propre vers 70 % de la fenêtre de 5 h. Suivi dans `.projet/etat.md` et `.projet/problemes.md`.
 
 `/dev`, `/produit` et `/projet` peuvent travailler en sous-sessions quand c'est utile (voir `skills/dev/references/sous-sessions.md`).

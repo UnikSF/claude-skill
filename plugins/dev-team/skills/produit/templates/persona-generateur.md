@@ -1,6 +1,6 @@
 # Création des 200 personas de la session
 
-Les personas sont créés une fois par session, pour la cible, par 10 générateurs indépendants (`G01` à `G10`, `general-purpose` ou tâches agy ; défaut agy avec un modèle fixé s'il est détecté, sinon `sonnet` effort `low`). Chacun ne reçoit que la description de la cible et ses 20 fiches de cadrage : ni le produit, ni son auteur, ni l'enjeu, ni la note visée, ni la méthode de notation. Ainsi les personas sont des gens de la cible, pas des gens écrits pour ce produit.
+Les personas sont créés une fois par session, pour la cible, par 10 générateurs indépendants (`G01` à `G10`, `general-purpose` ou tâches agy ; défaut agy avec un modèle fixé s'il est détecté, sinon `haiku` effort `low`). Chacun ne reçoit que la description de la cible et ses 20 fiches de cadrage : ni le produit, ni son auteur, ni l'enjeu, ni la note visée, ni la méthode de notation. Ainsi les personas sont des gens de la cible, pas des gens écrits pour ce produit.
 
 ## 1. Fiches de cadrage
 `<py> "${CLAUDE_SKILL_DIR}/scripts/personas.py" quotas --cible .produit/cible.json --graine <graine de session> --sortie .produit/personas-quotas`

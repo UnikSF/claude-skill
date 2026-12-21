@@ -1,6 +1,6 @@
 # Brief du persona enquêté
 
-Un agent neuf par persona et par tour (`general-purpose`, ou une tâche agy ; modèle et effort fixés aux questions, défaut agy avec un modèle fixé s'il est détecté, sinon `sonnet` et `low`). Le bloc ci-dessous est copié tel quel, `<…>` remplacés (`<N>` vaut 8, ou 5 si le tempérament de la fiche est « laconique ») : le même texte à chaque tour garde les notes comparables.
+Un agent neuf par persona et par tour (`general-purpose`, ou une tâche agy ; modèle et effort fixés aux questions, défaut agy avec un modèle fixé s'il est détecté, sinon `haiku` et `low`). Le bloc ci-dessous est copié tel quel, `<…>` remplacés (`<N>` vaut 8, ou 5 si le tempérament de la fiche est « laconique ») : le même texte à chaque tour garde les notes comparables.
 
 Le prompt ne contient rien d'autre que la fiche et le matériel : ni l'auteur, ni le fait que le produit est en cours d'amélioration, ni la note visée, ni la méthode de notation, ni le numéro de tour, ni les changements faits, ni les avis des autres, ni consigne de ton (« sois sévère », « sois indulgent »). Chacun de ces indices pousserait l'avis dans un sens ; le ton vient de la fiche.
 
