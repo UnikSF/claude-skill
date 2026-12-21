@@ -1,12 +1,12 @@
 ---
 name: modelisation-3d
-description: Modéliser, assembler ou corriger un objet 3D en code avec une boucle obligatoire script → rendu → regarder → corriger (Blender sans interface, Three.js, Roblox Studio, OpenSCAD, CadQuery, build123d, Unreal). Fournit rendu_4_vues.py (4 vues PNG avec grille, axes et cube de référence), verifier_maillage.py (trimesh : étanchéité, normales, chevauchements, sol), rendu_vitrine.py (rendu de présentation Cycles haut de gamme), une bibliothèque HDRI et matières PBR qui se remplit seule, et un directeur artistique en sous-agent.
+description: Modéliser, assembler ou corriger un objet 3D en code avec une boucle obligatoire script → rendu → regarder → corriger (Sculta en premier choix pour les objets en dur, Blender sans interface, Three.js, Roblox Studio, OpenSCAD, CadQuery, build123d, Unreal). Fournit rendu_4_vues.py (4 vues PNG avec grille, axes et cube de référence), verifier_maillage.py (trimesh : étanchéité, normales, chevauchements, sol), rendu_vitrine.py (rendu de présentation Cycles haut de gamme), une bibliothèque HDRI et matières PBR qui se remplit seule, et un directeur artistique en sous-agent.
 when_to_use: Quand Maxime demande de modéliser, assembler, retoucher ou corriger un objet 3D (véhicule, décor, pièce technique, personnage), d'exporter en .glb ou .fbx, de préparer un modèle pour Unreal, Roblox ou Three.js, ou veut un rendu 3D réaliste, convaincant ou haut de gamme.
 ---
 
 # Modélisation 3D
 
-Chaîne : Blender (modéliser) → export .glb / .fbx → Unreal, Roblox ou Three.js (utiliser).
+Chaîne : Sculta (objets en dur) ou Blender (le reste) → export .glb / .fbx → Unreal, Roblox ou Three.js (utiliser).
 Session conseillée : Opus ou Fable, effort élevé. Les détails sont chargés à la demande (`references/`).
 
 ## 1. Avant d'écrire une ligne
@@ -18,16 +18,25 @@ avant la suivante. Une pièce = un objet, origine à son point d'attache.
 
 ## 2. Boucle obligatoire : script → rendu → regarder → corriger
 Ne jamais livrer un modèle qui n'a pas été vu en rendu.
+- Sculta : `npx -y sculta-3d eval --strict --critique --scene --out m.glb --render m.png m.sculta` → chaque pièce
+  `WT=ok NM=0`, aucune ligne `lint`, puis lire m.png avec Read. Pendant les itérations, ce PNG et ces contrôles
+  suffisent ; avant de livrer, passer le .glb dans `rendu_4_vues.py` (échelle) et `verifier_maillage.py --axe y`.
 - Blender : `"<blender>" -b -P scripts/rendu_4_vues.py -- modele.glb dossier_rendus` → face, profil, dessus,
   3/4 en PNG, avec grille (10 cm et 1 m), axes X rouge, Y vert, Z bleu, cube orange de 1 m. Lire les PNG avec Read.
 - Three.js : page ouverte dans le navigateur intégré, puis capture ; même grille et mêmes axes (`GridHelper`, `AxesHelper`).
 - Roblox : outil `screen_capture` du MCP Roblox Studio, avec un bloc de 1 studs × 1 × 1 en repère.
-- Puis `py scripts/verifier_maillage.py modele.glb [--sol]` : code 0 = OK, 1 = problèmes, 2 = illisible.
+- Puis `py scripts/verifier_maillage.py modele.glb [--sol] [--axe y]` (`--axe y` pour un .glb) : code 0 = OK,
+  1 = problèmes, 2 = illisible.
 Comparer chaque nouveau rendu aux rendus refusés avant de le montrer.
 
 ## 3. Modéliser en code
-- Objets techniques : CAO paramétrique (OpenSCAD, CadQuery, build123d) → `references/cao.md`.
-- Blender : primitives et modificateurs (booléen, miroir, biseau, subdivision), courbes et lofts ; jamais sommet par
+- **Premier choix pour les objets en dur** (pièces, véhicules, décors) : Sculta, sans installation
+  (`npx`), contrôles d'étanchéité et de contacts intégrés → `references/sculta.md` (exemple testé, pièges).
+- Blender en repli pour ce que Sculta ne fait pas : animation, sculpture organique, textures peintes, rendu vitrine.
+  On peut enchaîner : géométrie Sculta → .glb → Blender.
+- Objets techniques hors de portée de Sculta (congés variables, projet CAO existant) : CAO paramétrique
+  (OpenSCAD, CadQuery, build123d) → `references/cao.md`.
+- Blender (repli) : primitives et modificateurs (booléen, miroir, biseau, subdivision), courbes et lofts ; jamais sommet par
   sommet → `references/blender.md`.
 - Formes organiques (personnages, créatures) : générateur (generate_mesh / generate_avatar du MCP Roblox, Meshy,
   Tripo, Hunyuan3D) ; Claude assemble, place et scripte → `references/organique.md`.
@@ -56,7 +65,7 @@ seul tenant, le détail vient des pièces lisibles et des matériaux, pas de cen
 
 ## Scripts (testés sur Windows, Blender 5.3.1, chemins avec accents et espaces)
 - `scripts/rendu_4_vues.py` : .blend, .glb, .gltf, .fbx, .obj, .stl ; options `--taille 900`, `--reference 1.0`.
-- `scripts/verifier_maillage.py` : .glb, .gltf, .obj, .stl, .ply, .off ; options `--sol`, `--axe z|y`, `--marge 0.002`,
+- `scripts/verifier_maillage.py` : .glb, .gltf, .obj, .stl, .ply, .off (`--axe y` pour un .glb) ; options `--sol`, `--axe z|y`, `--marge 0.002`,
   `--json`. Dépendances : `py -m pip install --user trimesh numpy rtree`.
 - `scripts/rendu_vitrine.py`, `scripts/bibliotheque.py`, `scripts/planche.py` (Pillow) : options en tête de chaque script.
 - Pièce mécanique ou éclaté : `--studio technique --usure 1` (fond noir, contre-jours orange et cyan, pièce usée),

@@ -37,6 +37,9 @@ def pieces(chemin):
         if not isinstance(m, trimesh.Trimesh) or len(m.faces) == 0:
             continue
         m = m.copy(); m.apply_transform(T)
+        # Souder par position : les .glb à arêtes vives (Sculta, Blender) dupliquent les sommets
+        # pour leurs normales et UV, ce qui faisait croire à des trous.
+        m.merge_vertices(merge_tex=True, merge_norm=True)
         cle, k = str(nom), 2
         while cle in out:
             cle = f"{nom}#{k}"; k += 1

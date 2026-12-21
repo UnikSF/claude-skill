@@ -52,8 +52,8 @@
     {
       "name": "modelisation-3d",
       "source": "./plugins/modelisation-3d",
-      "description": "Skill modelisation-3d : boucle script → rendu 4 vues → regarder → corriger, vérification trimesh, rendu vitrine Cycles, bibliothèque HDRI/PBR auto-alimentée, directeur artistique, export Blender → .glb/.fbx → Unreal, Roblox, Three.js.",
-      "version": "1.1.0"
+      "description": "Skill modelisation-3d : Sculta (objets en dur) et Blender, boucle script → rendu 4 vues → regarder → corriger, vérification trimesh, rendu vitrine Cycles, bibliothèque HDRI/PBR auto-alimentée, directeur artistique, export Blender → .glb/.fbx → Unreal, Roblox, Three.js.",
+      "version": "1.2.0"
     }
   ]
 }
