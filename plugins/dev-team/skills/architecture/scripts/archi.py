@@ -17,7 +17,7 @@ import stat
 import sys
 from pathlib import Path
 
-IGNORES = {".git", "node_modules", ".claude", "_tmp", "travail", "__pycache__"}
+IGNORES = {".git", "node_modules", ".claude", "_tmp", "travail", "__pycache__", "gabarits-agent"}
 ENTETE_AGENT = ["agent", "role", "modele", "lance_par", "mots"]
 SECTIONS_AGENT = ["Mission", "Lit", "Outils", "Fait", "Écrit", "Fin de tâche", "Vérification"]
 ENTETE_ETAT = ["statut", "maj", "tache"]
