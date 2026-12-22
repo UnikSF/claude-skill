@@ -20,8 +20,7 @@ On peut enchaîner : géométrie dans Sculta → .glb → Blender pour les textu
 ## Installation : aucune
 `npx -y sculta-3d …` (Node 18 ou plus) télécharge le paquet au premier appel (environ 2 Mo, 5 s) puis le garde en
 cache. Pas de droits admin, pas de Rust. Hors ligne : marche seulement si le cache npm l'a déjà.
-La version npm (WebAssembly) n'a pas `sculta inspect` ; le binaire natif (archive Windows des Releases) l'a, il
-n'est pas installé ici.
+La version npm (WebAssembly) n'a pas `sculta inspect` ; le binaire natif (archive Windows des Releases) l'a.
 
 ## Exemple minimal testé (chariot, 7 pièces)
 `chariot.sculta` :
@@ -77,13 +76,22 @@ corriger le script, relancer. Code de sortie : 0 = bon ; 1 = erreur de script ; 
 - Roblox : écrire le modèle avec 1 unité = 1 stud (le .glb garde l'unité) ; l'import réel dans Studio envoie
   les maillages sur le compte Roblox, donc seulement avec l'accord de Maxime.
 
-## Serveur MCP (facultatif, non installé)
-Utile pour de longues séances : l'état reste en mémoire entre deux appels (`eval`, `inspect`, `tx` pour annuler,
-`export`). Le CLI suffit pour la boucle ci-dessus. Ne l'ajouter que si Maxime le demande, dans le projet seulement :
-```
-claude mcp add sculta --scope project -- cmd /c npx -y -p sculta-3d sculta-mcp
-```
-(`cmd /c` est nécessaire sous Windows pour lancer `npx` depuis un serveur MCP.)
-Testé par le protocole (via `cmd /c npx`) : `eval` puis `export` avec `scene: true` écrivent le .glb et le PNG,
-et `export` renvoie aussi l'image dans sa réponse (l'agent la voit sans Read). Les chemins relatifs partent du
-dossier où le serveur a été lancé : donner des chemins absolus. Non testé dans une vraie session Claude Code.
+## Serveur MCP (facultatif)
+Utile pour de longues séances : l'état reste en mémoire entre deux appels. 4 outils : `eval`, `inspect`, `tx`
+(pour annuler), `export`. Le CLI suffit pour la boucle ci-dessus. Ne l'ajouter que si Maxime le demande.
+- **Binaire natif présent** (méthode testée) : marche hors ligne, sans demande d'approbation, en portée locale
+  (config privée de l'utilisateur pour ce dossier) :
+  ```
+  claude mcp add sculta --scope local -- <chemin>/sculta-mcp.exe
+  ```
+  Exemple chez Maxime : `D:/point/outils/sculta/target/release/sculta-mcp.exe`.
+- **Sinon** (npx), en portée projet seulement :
+  ```
+  claude mcp add sculta --scope project -- cmd /c npx -y -p sculta-3d sculta-mcp
+  ```
+  (`cmd /c` est nécessaire sous Windows pour lancer `npx` depuis un serveur MCP.)
+
+Testé par le protocole : `eval` strict, puis `export` avec `scene: true` écrivent le .glb et le PNG, même dans un
+dossier accentué ; `export` renvoie aussi l'image dans sa réponse (l'agent la voit sans Read). Les chemins relatifs
+partent du dossier où le serveur a été lancé : donner des chemins absolus. Non testé dans une vraie session Claude
+Code.

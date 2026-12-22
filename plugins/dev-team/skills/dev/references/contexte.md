@@ -15,6 +15,8 @@ Pourquoi : un agent qui reçoit tout d'un coup paie chaque jeton à chaque tour 
 7. **Le branchement se décide à un point de contrôle écrit.** Source : un humain décide entre deux étapes (continuer, relancer l'étape précédente, abandonner) et le branchement complexe piloté par l'IA est déconseillé. Adaptation : chez nous l'advisor prend cette décision en lisant le rapport de l'étape (ou Maxime à la série de questions du départ), pour ne pas l'interrompre ; un agent n'improvise pas un changement de direction au milieu d'une étape.
 8. **Texte brut.** Markdown ou JSON, lisibles et modifiables à la main.
 9. **Limites connues** : pas de temps réel multi-agents ni de déploiements très concurrents avec cette méthode.
+10. **Un agent = un dossier, avec une fiche et trois durées de vie** (tâche, étape, projet) : l'agent repart neuf à chaque tâche et le dossier est purgé à la fin.
+    Règles et outil : `../../architecture/references/cycle.md` (skill `/dev-team:architecture`).
 
 ## Compléments (veille de décembre 2026, idées d'usage, pas de la source ICM)
 - **Étape reproductible = script.** Une étape qui doit donner le même résultat à chaque fois (conversion, validation, export) devient un script rangé dans le dossier du skill ; le `SKILL.md` dit quand l'appeler.
