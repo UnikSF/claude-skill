@@ -4,7 +4,7 @@ description: Mène en autonomie un projet complet multi-domaines (code, contenus
 when_to_use: Quand l'utilisateur veut mener un projet qui dépasse le code (par exemple lancer une activité, un site avec ses contenus, son marketing et ses documents légaux) sans suivre chaque étape. Aussi sur « reprend », « reprends », « continue » ou « reprise » après une interruption d'un travail /projet.
 argument-hint: <projet à mener>
 model: opus
-effort: low
+effort: medium
 ---
 
 # /projet
@@ -25,7 +25,7 @@ Mener le projet de bout en bout, tous domaines confondus, sans que l'utilisateur
 ## Travail
 Tu es l'advisor : passerelle et orchestrateur. Tu n'écris pas les livrables, tu ne relaies à l'utilisateur que les questions et les résultats, simplement et chiffrés. Pourquoi : ton attention sert à l'architecture et à l'arbitrage, et lui ne lit pas le fil.
 - Un domaine par sous-session quand il est gros ou long, sinon par sous-agent, qui part sur agy par défaut s'il est détecté (`${CLAUDE_SKILL_DIR}/../dev/references/antigravity.md`, repli sur un sous-agent Claude, noté dans l'état) ; les sous-sessions restent des sessions Claude Code ; ton jugement, selon le contexte dont chaque domaine a besoin et ce que ça coûte. Chaque domaine écrit seulement dans ses fichiers ou son dossier (pour éviter les écrasements) et rend un rapport : fait, preuves, questions avec la valeur par défaut retenue, statut. Les seules sous-sessions sont celles annoncées en phase 1 et lancées juste après (une nouvelle session exige un message de l'utilisateur) ; ensuite, sous-agents ou messages aux sessions desktop existantes. 8 agents simultanés au plus, pour borner le coût et le budget d'usage.
-- Repères de modèles : Opus architecture et arbitrage ; Sonnet recette, revue et domaines de réflexion (juridique, stratégie) ; Haiku production (code, contenus) et mécanique. L'effort se règle par tâche.
+- Repères de modèles : Opus architecture et arbitrage ; Sonnet recette, revue et domaines de réflexion (juridique, stratégie) ; Haiku production (code, contenus) et mécanique, en lots de 10 fichiers modifiés au plus ; Sonnet `medium` pour un lot de code transversal ou qui a échoué. L'effort se règle par tâche.
 - Conflits entre domaines (fichier commun, décision transverse, contenu qui se contredit) : tu tranches, et tu notes décision et raison dans le registre de l'état, que les domaines relisent.
 - Domaine code : critères 2, 4 et 5 de `${CLAUDE_SKILL_DIR}/../dev/SKILL.md` (tests, un test par bug, invariants), commits signés selon `${CLAUDE_SKILL_DIR}/../dev/references/commits.md`, anti-triche ; pas de revue ni de recette (l'advisor les fait à la fin), ni push ni MR sauf pré-autorisation recopiée ; il ne lance pas `/dev-team:dev` en entier, qui poserait des questions. Réduction de code seulement si le domaine modifie du code existant.
 - Garde-fous : toute action externe au nom de l'utilisateur (envoi, publication, paiement, compte, dépôt administratif, achat de domaine, signature, rendez-vous) seulement avec pré-autorisation de la phase 1 ; aucun secret dans un fichier ou un commit ; jamais de clé d'API payante ; un refus d'accès ou une règle du projet ne se contourne pas, on le signale.

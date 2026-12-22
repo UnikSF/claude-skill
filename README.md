@@ -29,7 +29,7 @@ Le skill `/dev` livre en autonomie une fonctionnalité, une correction ou un ref
 | Advisor (le skill) | Opus | Architecture et arbitrages ; décide quoi déléguer, à qui et quand |
 | PO fonctionnel (`dev-team:po-fonctionnel`) | Sonnet | Cadrage (critères d'acceptation, inventaire exhaustif) puis recette finale. Ne code pas |
 | Revue indépendante | Sonnet | Relit le diff complet à la vérification finale |
-| Développeur (`dev-team:developpeur`) | Haiku | Code sa partie, la teste de façon ciblée, la commite sous sa signature |
+| Développeur (`dev-team:developpeur`) | Haiku ; Sonnet pour un lot transversal ou après un échec | Code sa partie (10 fichiers modifiés au plus par lot), la teste de façon ciblée, la commite sous sa signature |
 | Tâches mécaniques | Haiku | Lancer des commandes, compter, renommer |
 
 Les modèles sont des repères : Claude délègue quand cela rapporte, découpe selon le contexte dont chaque agent a besoin et règle l'effort par tâche (paramètre `effort`). Depuis la 2.0.0, le skill suit l'article d'Anthropic « Unhobbling agent harnesses » : il donne le but, les critères de fin et la raison des règles gardées, plutôt qu'un déroulé figé. Le hook Stop de reconfirmation est retiré : c'était un rituel de double vérification, que l'article déconseille.

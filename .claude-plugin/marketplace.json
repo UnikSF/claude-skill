@@ -11,7 +11,7 @@
       "name": "dev-team",
       "source": "./plugins/dev-team",
       "description": "Skills /dev, /produit, /projet et /architecture : équipe Opus/Sonnet/Haiku légère (critères de fin, vérification finale unique) ; /produit note le produit par enquête de personas (SSR) ; /projet mène un projet multi-domaines ; /architecture range un projet en dossiers d'agents (fiche, état, purge)",
-      "version": "2.9.0"
+      "version": "2.10.0"
     },
     {
       "name": "pc-insomnia",
