@@ -11,6 +11,7 @@ Dans Claude Code :
 /plugin install dev-team@uniksf-skills
 /plugin install pc-insomnia@uniksf-skills
 /plugin install cuisine@uniksf-skills
+/plugin install connecteurs-retires@uniksf-skills
 /plugin install cesi@uniksf-skills
 /plugin install session-grid@uniksf-skills
 /plugin install token-whip@uniksf-skills
@@ -73,6 +74,10 @@ Un mod qui garde le PC éveillé pendant que Claude travaille, et en option mêm
 
 Skill `stock-cuisine` : menus, plans batch cooking et listes de courses (drive E.Leclerc Pau Université) en partant du stock, et mise à jour du stock quand Maxime achète, cuisine ou annonce son stock. Les données (`cuisine/stock.md`, `cuisine/batch-cooking.md`) vivent dans le dépôt de mémoire privé [UnikSF/claude-memory](https://github.com/UnikSF/claude-memory), pas ici.
 
+### `connecteurs-retires`
+
+Skill unique pour les connecteurs retirés : un tableau besoin → remplacement → fiche (les fiches sont dans le dépôt de mémoire privé). Script fourni : `doc_claude.py`, recherche et lecture de la documentation publique de l'API Claude, sans connecteur ni clé.
+
 ### `cesi`
 
 - `prosit` : rédige le Cahier d'Études et de Recherche (CER) d'un prosit CESI dans Notion à partir d'une page Scenari (`/prosit <url>`, `/prosit cer`, `/prosit script`). Sa configuration (identifiants des pages Notion parentes) n'est pas versionnée : elle se lit dans `~/.claude/skills-data/prosit/config.json` (repli sur `config.json` dans le dossier du skill). Copier `skills/prosit/config.exemple.json` à cet endroit et remplacer les valeurs factices.
@@ -118,6 +123,9 @@ plugins/
   cuisine/
     .claude-plugin/plugin.json
     skills/stock-cuisine/SKILL.md
+  connecteurs-retires/
+    .claude-plugin/plugin.json
+    skills/connecteurs-retires/    (SKILL.md, doc_claude.py)
   cesi/
     .claude-plugin/plugin.json
     .gitignore

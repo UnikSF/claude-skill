@@ -1,0 +1,8 @@
+{
+  "name": "connecteurs-retires",
+  "version": "1.0.0",
+  "description": "Skill connecteurs-retires : remplacement ou réactivation des connecteurs retirés, dont un script de lecture de la doc publique de Claude.",
+  "author": { "name": "UnikSF" },
+  "repository": "https://github.com/UnikSF/claude-skill",
+  "keywords": ["connecteurs", "mcp", "documentation"]
+}

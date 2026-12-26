@@ -32,6 +32,12 @@
       "version": "1.0.0"
     },
     {
+      "name": "connecteurs-retires",
+      "source": "./plugins/connecteurs-retires",
+      "description": "Skill connecteurs-retires : remplacement ou réactivation des connecteurs retirés, dont la lecture de la doc publique de Claude.",
+      "version": "1.0.0"
+    },
+    {
       "name": "cesi",
       "source": "./plugins/cesi",
       "description": "Skills CESI : prosit (CER dans Notion) et relais-cesi (relais du générateur de questions).",
