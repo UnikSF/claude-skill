@@ -11,6 +11,10 @@ Statut : **activé le 2026-12-16** à la demande de Maxime. Il est dans `marketp
 | `rm -rf` (ou `rm -r`, `Remove-Item -Recurse`, `rd /s`) sur `/`, `~`, `$HOME`, un disque, un dossier système ou personnel de premier niveau, `*`, `.`, `..`, `.git`, `~/.ssh`, `~/.claude`, `~/claude-repos`… | refus |
 | même commande sur une variable ou une substitution (`rm -rf $DIR`) | confirmation |
 | `git reset --hard` | refus |
+| `git add` de tout le dossier (`-A`, `--all`, `.`), `git stash` (sauf `list`, `show`, `create`, `apply`, `branch`) | refus |
+| `git checkout` de fichiers (`-- fichier`, `.`) ou forcé, `git switch` forcé, `git restore .`, `git clean -f` | refus |
+| `git commit --no-verify` (ou `-n`), `git push --no-verify` | refus |
+| `git branch -D` | confirmation |
 | `git push --force`, `-f`, `--mirror`, refspec `+branche` | refus |
 | `git push --force-with-lease`, `--delete`, `:branche` | confirmation |
 | `git clone` | confirmation (rappel : dépôt tiers = sandbox WSL) |
@@ -22,7 +26,7 @@ Tout le reste passe sans avis : le circuit normal des permissions s'applique.
 
 ## Limites
 
-Un filet contre l'erreur, pas une frontière de sécurité. Le hook lit le texte de la commande : une commande cachée dans un script, un fichier ou un `eval` construit n'est pas vue. Les cibles de suppression sont jugées sur leur écriture (pas de résolution de `..` ni de lien symbolique). Une confirmation devient un refus en session non interactive. Panne du hook (Node absent, entrée illisible) : la commande passe, jamais de blocage du travail. Un refus se contourne par Maxime seul, en lançant la commande lui-même (préfixe `!`).
+Un filet contre l'erreur, pas une frontière de sécurité. Le hook lit le texte de la commande : une commande cachée dans un script, un fichier ou un `eval` construit n'est pas vue. Les cibles de suppression sont jugées sur leur écriture (pas de résolution de `..` ni de lien symbolique). `git checkout fichier` sans `--` passe (impossible à distinguer d'une branche). Une confirmation devient un refus en session non interactive. Panne du hook (Node absent, entrée illisible) : la commande passe, jamais de blocage du travail. Un refus se contourne par Maxime seul, en lançant la commande lui-même (préfixe `!`).
 
 ## Tests
 

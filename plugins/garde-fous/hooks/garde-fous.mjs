@@ -250,6 +250,59 @@ function regleSuppression(tete, args) {
 
 const OPTIONS_GIT_AVEC_VALEUR = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path', '--super-prefix', '--config-env'])
 
+const TOUT = new Set(['.', './', '*', ':/', ':/*', ':', '..'])
+
+/** Options courtes groupées de `git commit` (-anm) : la lettre `n` compte seulement avant une option à valeur. */
+function commitSansControle(reste) {
+  for (let i = 0; i < reste.length; i++) {
+    const a = reste[i]
+    if (a === '--') return false
+    if (a === '--no-verify') return true
+    if (['--message', '--file', '--author', '--date', '--template', '--fixup', '--squash', '--trailer', '--reuse-message', '--reedit-message', '--cleanup', '--pathspec-from-file'].includes(a)) { i++; continue }
+    if (!/^-[A-Za-z]/.test(a)) continue
+    const valeur = a.slice(1).search(/[mFCctuS]/)
+    if ((valeur < 0 ? a : a.slice(0, valeur + 1)).includes('n')) return true
+    if (valeur >= 0 && 'mFCct'.includes(a[valeur + 1]) && a.length === valeur + 2) i++ // valeur dans le mot suivant
+  }
+  return false
+}
+
+/** Commandes git qui effacent ou emportent le travail non validé, le sien ou celui d'une autre session. */
+function regleGitTravail(sous, reste) {
+  const fin = reste.indexOf('--')
+  const options = (fin < 0 ? reste : reste.slice(0, fin)).filter((a) => a.startsWith('-'))
+  const chemins = [...(fin < 0 ? reste : reste.slice(0, fin)).filter((a) => !a.startsWith('-')), ...(fin < 0 ? [] : reste.slice(fin + 1))]
+  const court = (lettre) => options.some((a) => /^-[A-Za-z]+$/.test(a) && a.includes(lettre))
+  const large = chemins.some((c) => TOUT.has(c))
+  if (sous === 'add' && !court('n') && !court('N') && !options.includes('--intent-to-add') && !options.includes('--dry-run')) {
+    const tout = court('A') || options.includes('--all')
+    if (large || (tout && chemins.length === 0)) return refus('`git add` de tout le dossier refusé : il emporte les fichiers des autres sessions et les secrets. Ajoute des chemins précis.')
+  }
+  if (sous === 'stash' && !['list', 'show', 'create', 'apply', 'branch'].includes(reste[0])) {
+    return refus('`git stash` refusé : la pile est partagée par tous les worktrees, une autre session peut la reprendre. Commite par chemins précis sur ta branche.')
+  }
+  if (sous === 'checkout' && (fin >= 0 && reste.length > fin + 1 || large || court('f') || options.includes('--force'))) {
+    return refus('`git checkout` de fichiers refusé : il efface les modifications non validées. Lis `git diff`, puis `git restore <fichier>` si le fichier est à toi.')
+  }
+  if (sous === 'switch' && (court('f') || options.includes('--force') || options.includes('--discard-changes'))) {
+    return refus('`git switch` forcé refusé : il efface les modifications non validées.')
+  }
+  if (sous === 'restore' && large) {
+    const indexSeul = (options.includes('--staged') || court('S')) && !(options.includes('--worktree') || court('W'))
+    if (!indexSeul) return refus('`git restore` de tout le dossier refusé : il efface les modifications non validées. Nomme les fichiers un par un.')
+  }
+  if (sous === 'clean' && (court('f') || options.includes('--force')) && !court('n') && !options.includes('--dry-run')) {
+    return refus('`git clean -f` refusé : il supprime sans retour les fichiers non suivis. Liste-les avec `git clean -n`, puis supprime les tiens un par un.')
+  }
+  if (sous === 'branch' && (court('D') || ((court('d') || options.includes('--delete')) && (court('f') || options.includes('--force'))))) {
+    return demande('`git branch -D` supprime une branche même non fusionnée : vérifie `git log main..<branche>` ; `git branch -d` refuse de lui-même si du travail serait perdu.')
+  }
+  if ((sous === 'commit' && commitSansControle(reste)) || (sous === 'push' && options.includes('--no-verify'))) {
+    return refus('`--no-verify` refusé : il saute les contrôles (secrets, tests). Corrige ce que le contrôle signale.')
+  }
+  return null
+}
+
 function regleGit(args) {
   let i = 0
   while (i < args.length && args[i].startsWith('-')) {
@@ -258,8 +311,10 @@ function regleGit(args) {
   const sous = args[i]
   const reste = args.slice(i + 1)
   if (sous === 'reset' && reste.includes('--hard')) {
-    return refus('`git reset --hard` refusé : il détruit les modifications non validées sans retour. Utilise `git stash`, `git restore <fichier>` ou `git switch`.')
+    return refus('`git reset --hard` refusé : il détruit les modifications non validées sans retour. Commite ce qui compte par chemins précis, puis `git restore <fichier>` fichier par fichier.')
   }
+  const travail = regleGitTravail(sous, reste)
+  if (travail) return travail
   if (sous === 'push') {
     const options = reste.filter((a) => a !== '--' )
     if (options.some((a) => a === '--force' || a === '--mirror' || /^-[A-Za-z]*f[A-Za-z]*$/.test(a) || /^\+[^\s]/.test(a))) {

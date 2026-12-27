@@ -192,3 +192,32 @@ test('programme : fonctionne aussi appelé par une jonction (chemin différent d
     rmSync(dossier, { recursive: true, force: true })
   }
 })
+
+// --- git : travail non validé ------------------------------------------------
+
+test('git : commandes qui effacent ou emportent le travail refusées', () => {
+  for (const c of [
+    'git add -A', 'git add --all', 'git add .', 'git add -Av', 'git -C ../x add -A', 'cd x && git add -A && git commit -m x', 'git add -- .',
+    'git stash', 'git stash push -u', 'git stash pop', 'git stash drop', 'git stash clear', 'git stash -u',
+    'git checkout .', 'git checkout -- a.txt', 'git checkout HEAD -- a.txt', 'git checkout -f main', 'git switch --discard-changes main',
+    'git restore .', 'git restore --staged --worktree .', 'git clean -fd', 'git clean -fdx', 'git clean --force',
+    'git commit --no-verify -m x', 'git commit -n -m x', 'git commit -anm x', 'git push --no-verify',
+  ]) assert.equal(bash(c), 'deny', c)
+  assert.equal(bash('git branch -D x'), 'ask')
+  assert.equal(bash('git branch -d --force x'), 'ask')
+  assert.equal(ps('git add -A'), 'deny')
+})
+
+test('git : commandes de travail ordinaires laissées passer', () => {
+  for (const c of [
+    'git add a.txt b/c.py', 'git add -A dossier/', 'git add -u src', 'git add -n .', 'git add -N .', 'git add -p a.txt', 'git add .gitignore', 'git add ./a.txt',
+    'git stash list', 'git stash show -p', 'git stash apply 1234abc', 'git checkout main', 'git checkout -b neuf', 'git checkout -B neuf origin/main',
+    'git switch -c neuf', 'git restore a.txt', 'git restore --staged .', 'git restore -S .', 'git clean -n', 'git clean -nfd', 'git branch -d x', 'git branch --list',
+    'git commit -m "non -n"', 'git commit -m -n', 'git commit -mnon', 'git commit -am x', 'git commit -F note.txt', 'git commit --amend --no-edit',
+    'git log --all', 'git diff -- .', 'git reset HEAD a.txt', 'git push origin HEAD:main', 'echo "git add -A"', 'grep -n "git stash" x.md',
+  ]) assert.equal(bash(c), null, c)
+})
+
+test('git reset --hard : le conseil ne propose plus stash', () => {
+  assert.doesNotMatch(evaluer('Bash', { command: 'git reset --hard' }).raison, /stash/)
+})
