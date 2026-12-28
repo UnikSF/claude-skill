@@ -11,6 +11,7 @@ Français concis ; plus de question après la phase de questions ; pas de récit
 ## Demande et réponses aux questions
 - Demande : `<mot pour mot>`
 - Réponses (ou hypothèses retenues) : `<produit et accès, cible, note cible, périmètre et interdits, livraison, pré-autorisations, budget, modèle des enquêtés>`
+- Équipe : `<équilibrée | légère | experts partout>` ; ampleur `<rapide | normal | à fond>` ; en parallèle `<oui | non>` ; huissier `<oui | non>`
 
 ## Protocole fixé (ne change plus)
 - Note cible : `<N>/10` (calibrée) · fin : cible atteinte puis confirmée sur un tour sans changement ; 6 tours au plus

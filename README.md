@@ -35,7 +35,8 @@ Le skill `/dev` livre en autonomie une fonctionnalité, une correction ou un ref
 
 Les modèles sont des repères : Claude délègue quand cela rapporte, découpe selon le contexte dont chaque agent a besoin et règle l'effort par tâche (paramètre `effort`). Depuis la 2.0.0, le skill suit l'article d'Anthropic « Unhobbling agent harnesses » : il donne le but, les critères de fin et la raison des règles gardées, plutôt qu'un déroulé figé. Le hook Stop de reconfirmation est retiré : c'était un rituel de double vérification, que l'article déconseille.
 
-- **Départ** : préparation silencieuse (état initial des tests, accès testés, cadrage du PO, invariants de la zone ; audit `claude-api` `prompt-audit` ou `harness-audit` si le dépôt contient des instructions pour Claude ou un harnais d'agent), puis une seule série de questions : choix fonctionnels, accès, livraison (par défaut « MR + vérification réelle »), actions à pré-autoriser (fusion, déploiement, production, réécriture d'historique…), budget, sous-sessions éventuelles.
+- **Choix de l'équipe** : tout au début, avant la préparation, quatre questions sans jargon : quelle équipe (équilibrée, légère, experts partout), jusqu'où aller (rapide, normal, à fond), plusieurs équipes en même temps ou non, un huissier ou non (un observateur extérieur qui note et fait vérifier sans rien modifier). Chacune a une réponse par défaut économe ; elles sont sautées pour une petite retouche ou si la demande y répond déjà. Voir `skills/dev/references/questions-equipe.md` et, pour une grande équipe, `equipe.md`.
+- **Départ** : après ce choix, préparation silencieuse (état initial des tests, accès testés, cadrage du PO, invariants de la zone ; audit `claude-api` `prompt-audit` ou `harness-audit` si le dépôt contient des instructions pour Claude ou un harnais d'agent), puis une seule série de questions : choix fonctionnels, accès, livraison (par défaut « MR + vérification réelle »), actions à pré-autoriser (fusion, déploiement, production, réécriture d'historique…), budget, sous-sessions éventuelles.
 - **Critères de fin** : critères du PO et inventaire couverts ; tests, lint et build sans nouvel échec ; vérification réelle là où l'utilisateur regardera ; un test dédié par bug corrigé (rouge sans la correction, vert avec) ; invariants implicites de la zone prouvés ou contredits ; zone réduite d'environ moitié à comportement identique (sacrifiable) ; livraison faite.
 - **Vérification finale unique** : tests, lint, build, revue Sonnet indépendante, recette du PO et vérification réelle, une fois à la fin ; chaque écart est renvoyé précisément à l'agent concerné ; 5 tours au plus.
 - **Garde-fous** : commits signés par agent (`dev-team/<rôle>-…`, chemins explicites, pas de `git add -A`), rien de poussé, fusionné ni déployé sans autorisation, aucun secret, anti-triche (pas de test affaibli ni de lint désactivé pour obtenir le vert), arrêt propre vers 70 % de la fenêtre d'usage de 5 h.
@@ -100,7 +101,7 @@ plugins/
     .claude-plugin/plugin.json
     skills/dev/SKILL.md
     scripts/                    (agy-tache.py, test_agy_tache.py)
-    skills/dev/references/      (outils.md, antigravity.md, commits.md, sous-sessions.md, regles-ui.md, execution.md)
+    skills/dev/references/      (outils.md, antigravity.md, commits.md, sous-sessions.md, regles-ui.md, execution.md, questions-equipe.md, equipe.md)
     skills/dev/templates/       (etat.md, compte-rendu.md)
     skills/produit/SKILL.md
     skills/produit/references/ssr.md

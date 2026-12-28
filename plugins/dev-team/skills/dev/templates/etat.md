@@ -10,6 +10,7 @@ Ta mémoire en cas de compaction ou de reprise : à la racine du dépôt, exclu 
 
 ## Réponses de phase 1
 `<question → réponse ou hypothèse ; livraison ; actions pré-autorisées ; outil manquant accepté ; budget>`
+Équipe : `<équilibrée | légère | experts partout>` ; ampleur `<rapide | normal | à fond>` ; en parallèle `<oui | non>` ; huissier `<oui | non>`
 
 ## Environnement
 `<OS, shell, interpréteurs, fins de ligne, hooks de commit, signature ; branche ; SHA de base ; fichiers de l'utilisateur à laisser intacts>`
