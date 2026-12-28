@@ -29,7 +29,7 @@ Le skill `/dev` livre en autonomie une fonctionnalité, une correction ou un ref
 |---|---|---|
 | Advisor (le skill) | Opus | Architecture et arbitrages ; décide quoi déléguer, à qui et quand |
 | PO fonctionnel (`dev-team:po-fonctionnel`) | Sonnet | Cadrage (critères d'acceptation, inventaire exhaustif) puis recette finale. Ne code pas |
-| Revue indépendante | Sonnet | Relit le diff complet à la vérification finale |
+| Revue indépendante (`dev-team:relecteur`) | Sonnet | Relit le diff complet à la vérification finale, sans outil d'écriture ; vérifie que les tests prouvent la demande |
 | Développeur (`dev-team:developpeur`) | Haiku ; Sonnet pour un lot transversal ou après un échec | Code sa partie (10 fichiers modifiés au plus par lot), la teste de façon ciblée, la commite sous sa signature |
 | Tâches mécaniques | Haiku | Lancer des commandes, compter, renommer |
 

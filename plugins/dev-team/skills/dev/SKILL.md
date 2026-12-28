@@ -47,13 +47,14 @@ Préparation, sans rien écrire à l'utilisateur. Le but est que la série de qu
 - Dépôt à jour (`GIT_TERMINAL_PROMPT=0 git fetch`), branche de travail si tu es sur la branche par défaut, environnement (OS, shell, interpréteurs, fins de ligne, hooks de commit (`core.hooksPath`, `.git/hooks` hors `*.sample`, `.husky/`, `.pre-commit-config.yaml`, `lint-staged`), signature GPG/SSH), état initial des tests, du lint et du build.
 - Accès testés par un vrai appel (`gh api repos/{owner}/{repo} --jq .permissions` plutôt que `gh auth status`, qui donne de faux négatifs ; GitLab ; SSH en `BatchMode`).
 - Cadrage par le PO (`dev-team:po-fonctionnel`) : critères d'acceptation et inventaire. Liste des invariants de la zone.
-- Méthode de vérification réelle ; captures « avant » si le changement est visuel.
+- Méthode de vérification réelle : suis `.claude/skills/verify/SKILL.md` du dépôt s'il existe ; captures « avant » si le changement est visuel.
 - Outils présents (`ToolSearch`) : sous-sessions, `get_usage`, `Monitor`, navigateurs, revue (voir `references/outils.md`), `agy` (Antigravity, `references/antigravity.md` : délégation par défaut s'il est détecté, sauf « sans Antigravity »).
 - Audit des instructions : si la demande touche des instructions pour Claude (CLAUDE.md, `.claude/skills`, `.claude/agents`) ou du code qui appelle l'API Claude, lance l'audit du skill `claude-api` s'il est disponible : `Skill(skill="claude-api", args="prompt-audit")` pour les prompts, skills et outils, `args="harness-audit"` pour le code du harnais.
 - Crée `.dev-team/etat.md` (modèle `templates/etat.md`) avec l'heure de début.
 
 Questions, en un seul message (AskUserQuestion en accepte 4 : au-delà, une liste numérotée). Chaque question porte l'hypothèse retenue sans réponse :
 - les questions du PO qui changent vraiment le résultat, et les choix techniques qui reviennent à l'utilisateur ; si le but n'est pas évident, une question facultative, avec l'hypothèse retenue : « quelle contrainte ce travail lève-t-il ? » (évite de livrer vite ce qui ne sert à rien) ;
+- une décision d'architecture coûteuse à défaire (format de données, API publique, découpage en modules, dépendance majeure) : deux ou trois conceptions vraiment différentes, une ligne d'avantage et d'inconvénient chacune, ta préférée en hypothèse. Rien de tel dans la demande : pas de question ;
 - les accès et jetons manquants, par les outils prévus pour ça et jamais en clair ;
 - la livraison : par défaut « MR + vérification réelle », qui vaut accord pour le push et la MR ; sinon « jusqu'au déploiement » ou « push seulement » ;
 - les actions à pré-autoriser (fusion, déploiement, écriture en production ou dans un `.env`, réécriture d'historique, publication, écriture dans Notion/Drive/Gmail, ajout d'un framework de test, push de branches de sous-session en cloud, suppression des branches distantes de session) : le classifieur de permissions les bloque en cours de route si elles n'ont pas été accordées ;
@@ -75,7 +76,8 @@ Délégation. Délègue quand cela rapporte : parties indépendantes sur des fic
 |---|---|---|---|
 | Architecture, arbitrages | toi | `opus` | `medium`, plus pour un arbitrage difficile |
 | Cadrage, recette | `dev-team:po-fonctionnel` | `sonnet` | `high` |
-| Revue indépendante, invariants | `general-purpose`, `Explore` | `sonnet` | `medium` |
+| Revue indépendante | `dev-team:relecteur` (sans écriture) | `sonnet` | `medium` |
+| Invariants | `Explore` | `sonnet` | `medium` |
 | Code, 10 fichiers au plus par lot | `dev-team:developpeur` | `haiku` | `low` |
 | Code, lot transversal ou après un échec | `dev-team:developpeur` avec `model: sonnet` | `sonnet` | `medium` |
 | Mécanique (lancer des commandes, compter, renommer) | `general-purpose` | `haiku` | `low` |
