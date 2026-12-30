@@ -15,7 +15,7 @@ Quand la même opération revient sur beaucoup d'éléments (pages, vidéos, fic
 ## Ressource partagée : un agent à la fois
 Navigateur, écran, port, base, build, compte d'un service : un seul agent à la fois ; les autres attendent ou travaillent sur des fichiers. Trois agents sur le même navigateur ont figé les pages et donné des relevés partiels.
 
-## Ménage après chaque vague
+## Ménage
 Après chaque vague et à la fin : supprime ce qui ne sert plus (temporaires, scripts d'essai, doublons, onglets ouverts par les agents) et liste-le au compte rendu.
 - Jamais un livrable, une note, un rapport, l'état ni les problèmes. Une source ne part qu'après contrôle de ce qui en a été tiré.
 - Avant de supprimer un outil ou un script : cherche-le dans les documents et les tests. S'il est cité, garde-le, ou retire la référence dans le même changement.

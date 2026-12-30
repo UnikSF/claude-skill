@@ -77,7 +77,7 @@ Skill `stock-cuisine` : menus, plans batch cooking et listes de courses (drive E
 
 ### `connecteurs-retires`
 
-Skill unique pour les connecteurs retirés : un tableau besoin → remplacement → fiche (les fiches sont dans le dépôt de mémoire privé). Script fourni : `doc_claude.py`, recherche et lecture de la documentation publique de l'API Claude, sans connecteur ni clé.
+Un tableau besoin → remplacement → fiche (les fiches sont dans le dépôt de mémoire privé). Script fourni : `doc_claude.py`, recherche et lecture de la documentation publique de l'API Claude, sans connecteur ni clé.
 
 ### `cesi`
 
